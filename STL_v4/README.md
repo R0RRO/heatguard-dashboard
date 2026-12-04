@@ -17,10 +17,11 @@ Rellenar el logo grabado con pintura o marcador y limpiar el sobrante.
 
 ## Cierre
 
-La base tiene una ceja que entra 5 mm en la tapa con 6 lengüetas flexibles (dos abajo, una arriba, dos a la
-izquierda, una a la derecha). Se cierra apretando hasta oír el clic. Para abrir: meter una uña o un destornillador
-plano en la muesca del borde inferior y girar. El diente tiene la cara de retención a ~45° para que se pueda
-abrir muchas veces sin romperse. Las lengüetas flexan en el plano de impresión (no entre capas).
+La base tiene una ceja que entra 5 mm en la tapa con 6 lengüetas tipo puente (tres abajo, dos arriba, una a la
+derecha), sujetas por los dos extremos y con el diente al centro. La ranura bajo cada lengüeta se imprime como
+puente, sin soportes. Se cierra apretando hasta oír el clic. Para abrir: meter una uña o un destornillador plano
+en la muesca del borde inferior y girar. El diente tiene la cara de retención a ~45° para que se pueda abrir
+muchas veces sin romperse. Las lengüetas flexan en el plano de impresión (no entre capas).
 
 ## Distribución interna
 

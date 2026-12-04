@@ -25,10 +25,12 @@ XI, ZI = L / 2 - WALL, H / 2 - WALL   # caras interiores: x = ±46, z = ±22
 FI, BI = FRONT + WALL, BACK - WALL    # cara interior frontal (-8) y trasera (9)
 CL = 0.4                          # holgura por lado para placas y piezas
 
-# Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas flexibles
+# Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas tipo puente (sujetas por los dos
+# extremos). Bajo cada una hay una ranura que se imprime como puente, sin soportes; la lengüeta flexa hacia
+# adentro en el plano de impresión (deformación ~2 %, dentro de lo que aguanta el PLA).
 LIP_H, LIP_T, LIP_C = 5.0, 1.2, 0.25
-SNAP_LEN, SNAP_H, SNAP_SLIT = 10.0, 3.2, 0.7
-BARB = 0.6                        # cuánto sobresale el diente
+SNAP_H, SNAP_SLIT, SNAP_T = 3.2, 1.0, 0.8   # alto de la lengüeta, ranura bajo ella, espesor flexible
+BARB = 0.45                       # cuánto sobresale el diente
 GROOVE = 0.9                      # profundidad de la ranura en la pared de la tapa
 
 # ───────── Piezas (posición y medidas; cambiar aquí si una pieza real es distinta) ─────────
@@ -122,37 +124,39 @@ for c in [box(-XI - 1, DIV_X0 + 1.0, -20, 5, ZI - 3, ZI + 1),          # botón 
     lip = lip.cut(c)
 
 
-def snap(u0, d):
-    """Lengüeta horizontal sobre la pared inferior (z = -d): fija en u0, libre en u0 + SNAP_LEN.
+def snap(u0, length, d):
+    """Lengüeta tipo puente sobre la pared inferior (z = -d), de u0 a u0 + length, con el diente al centro.
     Devuelve (cortes en la ceja, diente, ranura en la tapa) en coordenadas de la pared inferior."""
     zo = -(d - LIP_C)               # cara exterior de la ceja
     zi = zo + LIP_T                 # cara interior
     y_top = LIP_Y0
     y_bot = LIP_Y0 + SNAP_H
-    u1 = u0 + SNAP_LEN
-    cuts = U(box(u1, u1 + SNAP_SLIT, y_top - 1, y_bot + SNAP_SLIT, zo - 0.5, zi + 0.5),         # ranura del extremo libre
-             box(u0 + 0.8, u1 + SNAP_SLIT, y_bot, y_bot + SNAP_SLIT, zo - 0.5, zi + 0.5))     # ranura inferior
+    u1 = u0 + length
+    uc = (u0 + u1) / 2
+    cuts = U(box(u0, u1, y_bot, y_bot + SNAP_SLIT, zo - 0.5, zi + 0.5),                   # ranura (se imprime como puente)
+             box(u0, u1, y_top - 1, y_bot, zo + SNAP_T, zi + 0.5))                         # adelgaza la lengüeta a 0,8
     # Diente: rampa de entrada desde la punta de la ceja y cara de retención a ~45° (se puede volver a abrir)
-    barb = wedge_x(u1 - 4.0, u1 - 0.4, [(y_top + 0.05, zo + 0.05), (y_top + 1.2, zo - BARB),
-                                        (y_top + 1.9, zo - BARB), (y_top + 2.5, zo + 0.05)])
-    groove = box(u1 - 4.6, u1 + 0.2, y_top - 0.3, y_top + 2.9, -d - GROOVE, -d + 0.05)
+    barb = wedge_x(uc - 2.5, uc + 2.5, [(y_top + 0.05, zo + 0.05), (y_top + 1.0, zo - BARB),
+                                        (y_top + 1.6, zo - BARB), (y_top + 2.2, zo + 0.05)])
+    groove = box(uc - 3.1, uc + 3.1, y_top - 0.3, y_top + 2.6, -d - GROOVE, -d + 0.05)
     return cuts, barb, groove
 
 
-SNAPS = [  # (pared, centro a lo largo de la pared)
-    ('abajo', -16.0), ('abajo', 8.0), ('arriba', -8.0), ('izquierda', 14.0), ('izquierda', -14.0), ('derecha', 13.0)]
-for wall, c in SNAPS:
+SNAPS = [  # (pared, centro a lo largo de la pared, largo)
+    ('abajo', -18.0, 16.0), ('abajo', 6.0, 16.0), ('abajo', 30.0, 16.0),
+    ('arriba', -18.0, 16.0), ('arriba', 4.0, 16.0), ('derecha', 11.5, 14.0)]
+for wall, c, ln in SNAPS:
     d = ZI if wall in ('abajo', 'arriba') else XI
     # u a lo largo de la pared en el sistema local (pared inferior); después se rota
     if wall == 'abajo':
-        rot, u0 = 0, c - SNAP_LEN / 2
+        rot, u0 = 0, c - ln / 2
     elif wall == 'arriba':
-        rot, u0 = 180, -c - SNAP_LEN / 2
+        rot, u0 = 180, -c - ln / 2
     elif wall == 'derecha':
-        rot, u0 = -90, c - SNAP_LEN / 2
+        rot, u0 = -90, c - ln / 2
     else:
-        rot, u0 = 90, -c - SNAP_LEN / 2
-    cuts, barb, groove = snap(u0, d)
+        rot, u0 = 90, -c - ln / 2
+    cuts, barb, groove = snap(u0, ln, d)
     cuts, barb, groove = (o.rotate((0, 0, 0), (0, 1, 0), rot) for o in (cuts, barb, groove))
     lip = lip.cut(cuts).union(barb)
     tapa = tapa.cut(groove)
