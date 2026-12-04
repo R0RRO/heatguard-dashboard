@@ -46,8 +46,8 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,25 mm en el cierre.
 
 ## Supuestos a confirmar
 
-- Interruptor: cuerpo 16 × 7 × 7,5 mm, orejas con agujeros de Ø2,2 a 20 mm entre centros, palanca 3 × 2 mm con
-  4 mm de recorrido. Si el real es distinto, cambiar `SW` en el script.
+- Interruptor: cuerpo 16 × 7 × 7,5 mm, soporte metálico de 20 mm con agujeros de Ø2,2 a 18 mm entre centros
+  (supuesto: agujeros a 1 mm de cada extremo; medir y ajustar `pitch`), ranura de la palanca de 7,6 × 3,5 mm.
 - Botón: pulsador 6 × 6 × 5 mm (con vástago).
 - Micromotor 612: Ø6 × 12 mm de cuerpo y contrapeso de hasta Ø7,6.
 

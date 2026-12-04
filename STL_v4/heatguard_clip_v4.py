@@ -46,9 +46,9 @@ MOTOR = dict(x=17.5, d=6.0, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
 ANT = dict(x0=-28.0, x1=12.0, z0=1.8, z1=21.8)                           # antena FPC 40 x 20 (pegada)
 DIV_X0, DIV_X1 = -30.0, -28.4                                            # tabique de la cámara del sensor
 
-# Interruptor grande con orejas perforadas (SUPUESTO: medir el real y ajustar)
-SW = dict(cx=30.0, cy=-3.75, body=(16.0, 7.0, 7.5), pitch=20.0, hole_d=2.2,
-          lever=(3.0, 2.0), travel=4.0)
+# Interruptor grande con soporte metálico de 20 mm con agujeros en los extremos (pernos a 18 mm entre centros)
+SW = dict(cx=30.0, cy=-3.75, body=(16.0, 7.0, 7.5), bracket=20.0, pitch=18.0, hole_d=2.2,
+          lever=(3.0, 2.0), travel=4.0, slot_w=3.5)        # ranura: largo 7,6 (estaba bien), ancho 3,5
 # Botón de hidratación: pulsador 6 x 6 (alto 5 con el vástago) bajo una tapa impresa de 10 x 7
 BTN = dict(cx=-37.2, cy=-3.85, cap=(10.0, 7.4), tact=6.0)
 # Módulo TP4056 (USB-C) pegado al dorso, conector hacia la pared inferior
@@ -328,10 +328,10 @@ adds.append(label("D", 30.1, 2.4, 1.6))
 sx, sy = SW['cx'], SW['cy']
 lw, lt = SW['lever']
 cuts.append(box(sx - lw / 2 - SW['travel'] / 2 - 0.3, sx + lw / 2 + SW['travel'] / 2 + 0.3,
-                sy - lt / 2 - 0.3, sy + lt / 2 + 0.3, ZI - 0.5, H / 2 + 1))
+                sy - SW['slot_w'] / 2, sy + SW['slot_w'] / 2, ZI - 0.5, H / 2 + 1))
 for dx in (-SW['pitch'] / 2, SW['pitch'] / 2):
-    adds.append(cyl('Z', (sx + dx, sy), 2.3, ZI - 1.0, ZI + 0.01))                  # pilar Ø4,6 (1 mm)
-    adds.append(cyl('Z', (sx + dx, sy), SW['hole_d'] / 2 - 0.15, ZI - 4.5, ZI))     # perno Ø1,9 (largo 3,5)
+    adds.append(cyl('Z', (sx + dx, sy), 1.9, ZI - 1.0, ZI + 0.01))                  # pilar Ø3,8 (1 mm)
+    adds.append(cyl('Z', (sx + dx, sy), SW['hole_d'] / 2 - 0.15, ZI - 3.0, ZI))     # perno Ø1,9 (largo 2)
 
 # Botón de hidratación: ranura abierta hacia la unión, rebaje para la pestaña de la tapa y alojamiento del pulsador
 bx, by = BTN['cx'], BTN['cy']
