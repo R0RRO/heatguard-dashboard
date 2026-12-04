@@ -17,7 +17,7 @@ Rellenar el logo grabado con pintura o marcador y limpiar el sobrante.
 
 ## Cierre
 
-La base tiene una ceja que entra 5 mm en la tapa con 6 lengüetas tipo puente (tres abajo, dos arriba, una a la
+La base tiene una ceja que entra 6 mm en la tapa con 6 lengüetas tipo puente de 4,2 mm de alto (tres abajo, dos arriba, una a la
 derecha), sujetas por los dos extremos y con el diente al centro. La ranura bajo cada lengüeta se imprime como
 puente, sin soportes. Se cierra apretando hasta oír el clic. Para abrir: meter una uña o un destornillador plano
 en la muesca del borde inferior y girar. El diente tiene la cara de retención a ~45° para que se pueda abrir
@@ -30,7 +30,13 @@ Tapa (mirando por dentro): cámara aislada del sensor con la rejilla; botón de 
 micromotor 612 en dos abrazaderas en C; interruptor grande en la pared superior con dos pilares con perno para sus
 orejas; zonas marcadas en relieve para las resistencias de los LEDs (R, G, B, BAT), el divisor de batería
 (220k + 220k), la resistencia de base (1k), el 2N2222 (Q) y el 1N4148 (D); canal de cables desde la cámara del
-sensor hasta la XIAO; MPU6050 y XIAO con apoyos y ganchos; tubos porta-LED.
+sensor hasta la XIAO; tubos porta-LED.
+- XIAO: alojamiento de 23,1 mm de largo. El USB-C entra en la pared derecha bajo dos pestañas; en el borde
+  izquierdo una viga tipo puente con un diente la retiene con un clic (entrar primero el lado del USB, en ángulo,
+  y luego bajar el otro extremo).
+- MPU6050 (20 mm de largo): dos pilares con perno Ø2,5 que entran en sus agujeros del borde inferior y dos
+  ganchos en los extremos.
+- HTU21D: cuatro apoyos; el superior derecho (visto desde dentro) es 2,5 mm más corto.
 
 Base: bahía para la LiPo 50 × 40 × 6 con salida de cables; TP4056 con reborde a la derecha y dos ganchos
 flexibles integrados en el dorso (por eso hay ranuras en el dorso, quedan tapadas por el accesorio); abertura del

@@ -28,19 +28,21 @@ CL = 0.4                          # holgura por lado para placas y piezas
 # Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas tipo puente (sujetas por los dos
 # extremos). Bajo cada una hay una ranura que se imprime como puente, sin soportes; la lengüeta flexa hacia
 # adentro en el plano de impresión (deformación ~2 %, dentro de lo que aguanta el PLA).
-LIP_H, LIP_T, LIP_C = 5.0, 1.2, 0.25
-SNAP_H, SNAP_SLIT, SNAP_T = 3.2, 1.0, 0.8   # alto de la lengüeta, ranura bajo ella, espesor flexible
+LIP_H, LIP_T, LIP_C = 6.0, 1.2, 0.25
+SNAP_H, SNAP_SLIT, SNAP_T = 4.2, 1.0, 0.8   # alto de la lengüeta, ranura bajo ella, espesor flexible
 BARB = 0.45                       # cuánto sobresale el diente
 GROOVE = 0.9                      # profundidad de la ranura en la pared de la tapa
 
 # ───────── Piezas (posición y medidas; cambiar aquí si una pieza real es distinta) ─────────
 XIAO = dict(x0=24.6, x1=45.6, z0=-19.8, z1=-2.0, yf=-1.5, yb=-0.5)      # 21 x 17,8 x 1, componentes hacia el frente
-MPU = dict(x0=-26.7, x1=-5.5, z0=-19.0, z1=-2.8, yf=-3.6, yb=-2.0)      # GY-521 21,2 x 16,2 x 1,6
+XIAO_ROOM = 23.1                  # largo libre del alojamiento (pared derecha → viga del gancho); v4.0 tenía 21,8 y no cupo
+MPU = dict(x0=-26.1, x1=-6.1, z0=-19.0, z1=-2.8, yf=-3.6, yb=-2.0)      # GY-521 medido: 20 x 16,2 x 1,6
+MPU_HOLE_D = 3.0                  # dos agujeros, en las esquinas del borde largo inferior (lado opuesto a los pines)
 HTU = dict(x0=-43.95, x1=-30.45, z0=-6.25, z1=4.25, yf=-5.0, yb=-3.4)   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
 SENSOR_C = ((HTU['x0'] + HTU['x1']) / 2, (HTU['z0'] + HTU['z1']) / 2)
 LEDS = [(5.0, -12.0), (12.5, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
-MOTOR = dict(x=18.5, d=6.0, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
+MOTOR = dict(x=17.5, d=6.0, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
 ANT = dict(x0=-28.0, x1=12.0, z0=1.8, z1=21.8)                           # antena FPC 40 x 20 (pegada)
 DIV_X0, DIV_X1 = -30.0, -28.4                                            # tabique de la cámara del sensor
 
@@ -119,6 +121,7 @@ lip_root = ring(0.0, LIP_C + LIP_T, SPLIT, SPLIT + 2.0)     # une la ceja a las 
 for c in [box(-XI - 1, DIV_X0 + 1.0, -20, 5, ZI - 3, ZI + 1),          # botón (arriba, cámara del sensor)
           box(16.5, XI + 1, -20, 5, ZI - 3, ZI + 1),                   # interruptor (arriba)
           box(XI - 3, XI + 1, -20, 5, -ZI - 1, 4.0),                   # XIAO y su USB-C (derecha)
+          box(XI - XIAO_ROOM - 1.6, XI - XIAO_ROOM + 1.2, -20, 5, -ZI - 1, -ZI + 3),   # viga del gancho de la XIAO
           box(-XI - 1, -XI + 3, -20, 5, -8.0, 8.0),                    # sensor y ventilación lateral (izquierda)
           box(-XI - 1, DIV_X0, -20, 5, -ZI - 1, -ZI + 3)]:             # ventilación inferior
     lip = lip.cut(c)
@@ -143,7 +146,7 @@ def snap(u0, length, d):
 
 
 SNAPS = [  # (pared, centro a lo largo de la pared, largo)
-    ('abajo', -18.0, 16.0), ('abajo', 6.0, 16.0), ('abajo', 30.0, 16.0),
+    ('abajo', -18.0, 16.0), ('abajo', 6.0, 16.0), ('abajo', 32.5, 15.0),
     ('arriba', -18.0, 16.0), ('arriba', 4.0, 16.0), ('derecha', 11.5, 14.0)]
 for wall, c, ln in SNAPS:
     d = ZI if wall in ('abajo', 'arriba') else XI
@@ -241,20 +244,37 @@ cuts.append(cyl('Y', SENSOR_C, 6.4, FRONT - 1, FRONT + 0.6).cut(cyl('Y', SENSOR_
 # Logo grabado 0,7 mm (rellenar con pintura para que se lea)
 cuts.append(text_on("HEATGUARD CLIP", 4.4, (2.0, 11.5), FRONT, -0.7, inside=False))
 
-# XIAO: apoyos en el borde izquierdo, dos ganchos; el borde derecho lo ubica el USB-C
+# XIAO: alojamiento como el del TP4056. El conector USB-C entra en la pared derecha y dos pestañas sobre la placa la
+# retienen ahí; en el borde izquierdo una viga tipo puente (sujeta arriba y abajo, con una ranura debajo que se
+# imprime como puente) lleva el diente que hace clic. La viga flexa en el plano de impresión. Tope arriba; abajo
+# la ubica la ceja de la base.
 X = XIAO
-for z in (-15.0, -7.0):
-    adds.append(box(X['x0'] - CL, X['x0'] + 1.2, FI - 0.01, X['yf'] - 0.05, z - 1.0, z + 1.0))
-    adds.append(hook(X['x0'] - CL, 'x', z, +1, X['yb']))
+bx1 = XI - XIAO_ROOM                       # cara de la viga que mira a la placa
+BEAM_T, BEAM_Y0, BEAM_OVER = 0.8, -4.5, 1.0
+bz0, bz1 = X['z0'] - CL - 0.1, X['z1'] + CL # tramo libre de la viga
+for z in (-15.0, -7.0):                                                           # apoyos bajo la placa
+    adds.append(box(bx1 + 0.4, X['x0'] + 1.4, FI - 0.01, X['yf'] - 0.05, z - 1.0, z + 1.0))
+adds.append(box(bx1 - BEAM_T, bx1, BEAM_Y0, SPLIT, bz0, bz1))                     # viga (ranura debajo)
+adds.append(box(bx1 - BEAM_T - 0.6, bx1, FI - 0.01, SPLIT, -ZI - 0.01, bz0))      # pilar inferior (unido a la pared)
+adds.append(box(bx1 - BEAM_T - 0.6, bx1, FI - 0.01, SPLIT, bz1, bz1 + 1.6))       # pilar superior
+nz = (X['z0'] + X['z1']) / 2
+adds.append(cq.Workplane("XY").polyline([(bx1 - 0.01, X['yb'] + 0.05), (bx1 + BEAM_OVER, X['yb'] + 0.05),
+                                         (bx1 - 0.01, SPLIT)]).close().extrude(6.0).translate((0, 0, nz - 3.0)))
+adds.append(box(bx1 + 1.0, XI + 0.01, FI - 0.01, X['yb'] + 0.8, X['z1'] + CL, X['z1'] + CL + 1.0))   # tope superior
+uz0 = (X['z0'] + X['z1']) / 2
+for za, zb in ((X['z0'] - CL, uz0 - 6.3), (uz0 + 6.3, X['z1'] + CL)):           # pestañas sobre la placa (lado USB)
+    adds.append(box(XI - 0.8, XI + 0.01, X['yb'] + 0.2, SPLIT, za, zb))
+    adds.append(box(XI - 0.8, XI + 0.01, FI - 0.01, X['yf'] - 0.05, za, zb))     # apoyo bajo la placa
 uz, uy = (X['z0'] + X['z1']) / 2, X['yf'] - 1.63
 cuts.append(rbox_xz(XI - 1, L / 2 + 1, uy - 3.6, uy + 3.6, uz - 6.2, uz + 6.2, 1.2).rotate((XI, uy, uz), (XI + 1, uy, uz), 90)
             if False else box(XI - 1, L / 2 + 1, uy - 3.6, uy + 3.6, uz - 6.2, uz + 6.2))
 
-# MPU6050 (GY-521): cuatro apoyos y dos ganchos laterales
+# MPU6050 (GY-521): dos pilares con perno que entra en sus agujeros (esquinas del borde inferior) y dos ganchos
 M = MPU
 for x in (M['x0'] + 2.0, M['x1'] - 2.0):
-    for z in (M['z0'] + 2.0, M['z1'] - 2.0):
-        adds.append(standoff(x, z, M['yf'] - 0.05))
+    z = M['z0'] + 2.0
+    adds.append(standoff(x, z, M['yf'] - 0.05, r=2.0))
+    adds.append(cyl('Y', (x, z), MPU_HOLE_D / 2 - 0.25, FI, M['yb'] + 0.8))      # perno Ø2,5
 adds.append(hook(M['x0'] - CL, 'x', (M['z0'] + M['z1']) / 2, +1, M['yb']))
 adds.append(hook(M['x1'] + CL, 'x', (M['z0'] + M['z1']) / 2, -1, M['yb']))
 
@@ -262,7 +282,9 @@ adds.append(hook(M['x1'] + CL, 'x', (M['z0'] + M['z1']) / 2, -1, M['yb']))
 S = HTU
 for x in (S['x0'] + 1.6, S['x1'] - 1.6):
     for z in (S['z0'] + 1.6, S['z1'] - 1.6):
-        adds.append(standoff(x, z, S['yf'] - 0.05, r=1.2))
+        # el superior derecho (visto desde dentro de la tapa: x0, z1) va 2,5 mm más corto
+        short = 2.5 if (x < SENSOR_C[0] and z > SENSOR_C[1]) else 0.0
+        adds.append(standoff(x, z, S['yf'] - 0.05 - short, r=1.2))
 adds.append(hook(S['z0'] - CL, 'z', SENSOR_C[0], +1, S['yb'], width=4.0))
 adds.append(hook(S['z1'] + CL, 'z', SENSOR_C[0], -1, S['yb'], width=4.0))
 
@@ -291,8 +313,8 @@ cuts.append(box(DIV_X0 - 0.5, DIV_X1 + 0.5, FI + 0.6, -0.5, -1.9, 0.8))     # pa
 # Zonas marcadas para piezas sueltas (relieve 0,4 mm)
 # A: resistencias de los LEDs, entre el LED de batería y la XIAO
 for k, (txt, z) in enumerate((("R 220", -20.6), ("G 100", -16.6), ("B 100", -12.6), ("BAT 220", -8.6))):
-    adds.append(outline(16.6, 23.0, z, z + 2.8))
-    adds.append(label(txt, 19.8, z + 1.4, 1.3))
+    adds.append(outline(16.4, 21.2, z, z + 2.8))
+    adds.append(label(txt, 18.8, z + 1.4, 1.1))
 # B: divisor de batería, 2N2222 y diodo, entre la XIAO y el interruptor
 for (x0, z0, txt) in ((27.0, 10.2, "220k"), (36.2, 10.2, "220k"), (27.0, 6.0, "1k")):
     adds.append(outline(x0, x0 + 7.2, z0, z0 + 2.8))
