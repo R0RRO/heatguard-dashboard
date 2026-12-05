@@ -17,26 +17,26 @@ Rellenar el logo grabado con pintura o marcador y limpiar el sobrante.
 
 ## Cierre
 
-La base tiene una ceja que entra 6 mm en la tapa con 6 lengüetas tipo puente de 4,2 mm de alto (tres abajo, dos arriba, una a la
-derecha), sujetas por los dos extremos y con el diente al centro. La ranura bajo cada lengüeta se imprime como
-puente, sin soportes. Se cierra apretando hasta oír el clic. Para abrir: meter una uña o un destornillador plano
-en la muesca del borde inferior y girar. El diente tiene la cara de retención a ~45° para que se pueda abrir
-muchas veces sin romperse. Las lengüetas flexan en el plano de impresión (no entre capas).
+La base tiene una ceja que entra 6 mm en la tapa con 6 lengüetas tipo puente de 4,2 mm de alto (tres abajo, dos
+arriba, una a la derecha), sujetas por los dos extremos y con el diente al centro. Las de arriba y abajo miden
+20 mm, con 1,1 mm de espesor y diente de 0,6; la de la derecha 16 mm, 0,9 y 0,5. La ranura de la tapa termina
+justo donde el diente cruza la pared, así que al cerrar el diente tira las dos mitades una contra otra (sin juego).
+La ranura bajo cada lengüeta se imprime como puente, sin soportes. Para abrir: uña o destornillador plano en la
+muesca del borde inferior y girar. Las lengüetas flexan en el plano de impresión (no entre capas).
 
 ## Distribución interna
 
 Tapa (mirando por dentro): cámara aislada del sensor con la rejilla; botón de hidratación arriba, sobre la cámara
 (ranura abierta hacia la unión: la tapa azul se mete desde adentro antes de cerrar); antena (contorno marcado);
-micromotor 612 en dos abrazaderas en C; interruptor grande en la pared superior con dos pilares con perno para sus
+micromotor (Ø3) en dos abrazaderas en C; interruptor grande en la pared superior con dos pilares con perno para sus
 orejas; zonas marcadas en relieve para las resistencias de los LEDs (R, G, B, BAT), el divisor de batería
 (220k + 220k), la resistencia de base (1k), el 2N2222 (Q) y el 1N4148 (D); canal de cables desde la cámara del
 sensor hasta la XIAO; tubos porta-LED.
-- XIAO: alojamiento de 23,1 mm de largo. El USB-C entra en la pared derecha bajo dos pestañas; en el borde
-  izquierdo una viga tipo puente con un diente la retiene con un clic (entrar primero el lado del USB, en ángulo,
-  y luego bajar el otro extremo).
-- MPU6050 (20 mm de largo): dos pilares con perno Ø2,5 que entran en sus agujeros del borde inferior y dos
-  ganchos en los extremos.
-- HTU21D: cuatro apoyos; el superior derecho (visto desde dentro) es 2,5 mm más corto.
+- XIAO: hueco libre de 24,7 mm desde la pared derecha, marcado con un contorno, con dos apoyos y el USB-C en la
+  pared. Sin ganchos (fijarla con una gota de silicona o cinta doble faz si hace falta).
+- MPU6050 (20 mm de largo): apoyada directo en la cara interior, con dos pernos Ø2,5 que entran en sus agujeros
+  del borde inferior y dos ganchos a esa altura.
+- HTU21D: tres apoyos de 2 mm (el sensor queda a 2 mm de la rejilla); se eliminó el apoyo superior del lado de la XIAO.
 
 Base: bahía para la LiPo 50 × 40 × 6 con salida de cables; TP4056 con reborde a la derecha y dos ganchos
 flexibles integrados en el dorso (por eso hay ranuras en el dorso, quedan tapadas por el accesorio); abertura del
@@ -49,6 +49,6 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,25 mm en el cierre.
 - Interruptor: cuerpo 16 × 7 × 7,5 mm, soporte metálico de 20 mm con agujeros de Ø2,2 a 18 mm entre centros
   (supuesto: agujeros a 1 mm de cada extremo; medir y ajustar `pitch`), ranura de la palanca de 7,6 × 3,5 mm.
 - Botón: pulsador 6 × 6 × 5 mm (con vástago).
-- Micromotor 612: Ø6 × 12 mm de cuerpo y contrapeso de hasta Ø7,6.
+- Micromotor: Ø3 mm de cuerpo (medido por el usuario) y contrapeso de hasta Ø5.
 
 `revision/` tiene las tres piezas en posición de armado (para revisar choques o mostrarlas en el visor).
