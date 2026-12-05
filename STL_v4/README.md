@@ -22,7 +22,8 @@ abajo, dos arriba, una a la derecha), sujetas por los dos extremos y con el dien
 de largo, 1,1 de espesor, diente de 0,75 y 8 mm de ancho; derecha: 16 mm, 0,9 y 0,6. La cara de retención del
 diente es empinada (~65°) y la ranura de la tapa termina justo donde engancha, así que el cierre queda apretado y sin
 juego. Para abrir: destornillador plano en la muesca del borde inferior y hacer palanca. Deformación de las
-lengüetas al cerrar ≈ 2,5 % (límite razonable para PLA). Sin soportes: la ranura bajo cada lengüeta es un puente.
+lengüetas al cerrar ≈ 2,5 % (límite razonable para PLA). Sin soportes: la ranura bajo cada lengüeta es un puente. Refuerzos: la ceja se engruesa 1 mm hacia adentro en los
+3 mm a cada lado de cada lengüeta, y la unión de la ceja con la pared de la base tiene 3,7 mm de alto.
 
 ## Distribución interna
 
@@ -36,8 +37,9 @@ sensor hasta la XIAO; tubos porta-LED.
   plataforma central de 2 mm para pegarla. El USB-C sale por la pared.
 - MPU6050 (20 mm de largo): apoyada en la cara interior, dos pernos Ø2,5 en sus agujeros del borde inferior y
   dos ganchos con 0,15 mm de holgura por lado.
-- HTU21D: sin pilares, apoyada sobre su chip junto a la rejilla (7 agujeros de Ø2,2); ganchos arriba y abajo
-  con 1 mm más de margen por lado que la versión anterior.
+- AHT10 (módulo 16 × 11 mm, pines en un extremo corto): vertical en la cámara del sensor, con el chip hacia la
+  rejilla (0,4 mm) y los pines abajo. Cuatro apoyos en las esquinas, tope con pestaña arriba y dos ganchos
+  laterales. Para montarlo: meter el extremo del chip bajo la pestaña y bajar el de los pines hasta el clic.
 - Resistencias, 2N2222 y 1N4148: rebajes de 0,6 mm con el nombre en relieve en el fondo, para pegarlos dentro.
 - Paso de cables por el tabique del sensor: 4,4 mm de ancho y abierto hasta arriba.
 

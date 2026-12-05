@@ -40,8 +40,11 @@ XIAO = dict(x0=24.6, x1=45.6, z0=-19.8, z1=-2.0, yf=-1.5, yb=-0.5)      # 21 x 1
 XIAO_ROOM = 24.7                  # hueco libre desde la pared derecha (2 mm más allá de los apoyos izquierdos)
 MPU = dict(x0=-26.1, x1=-6.1, z0=-19.0, z1=-2.8, yf=-8.0, yb=-6.4)      # GY-521 medido: 20 x 16,2 x 1,6
 MPU_HOLE_D = 3.0                  # dos agujeros, en las esquinas del borde largo inferior (lado opuesto a los pines)
-HTU = dict(x0=-43.95, x1=-30.45, z0=-5.75, z1=3.75, yf=-7.0, yb=-5.4)   # 9,5 mm entre ganchos (+ holgura); apoya sobre el chip   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
-SENSOR_C = ((HTU['x0'] + HTU['x1']) / 2, (HTU['z0'] + HTU['z1']) / 2)
+SENSOR_C = (-37.2, -1.0)          # centro de la rejilla (y del chip del sensor)
+# AHT10 (módulo de 16 x 11 x 1,6 con pines de 2,54 en un extremo corto): vertical, chip hacia el frente sobre la
+# rejilla, pines abajo. Se mete primero el extremo del chip bajo la pestaña superior y se baja el de los pines.
+HTU = dict(x0=-42.7, x1=-31.7, z0=-14.0, z1=2.0, yf=-6.0, yb=-4.4)
+AHT_CHIP = (4.0, 5.0, 1.6, 3.0)   # chip: ancho (x), alto (z), espesor, distancia del centro al extremo superior   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
 LEDS = [(1.0, -12.0), (8.0, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
 MOTOR = dict(x=17.5, d=6.0, fit=0.0, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
@@ -118,7 +121,7 @@ def ring(inset_out, thick, y0, y1):
 
 LIP_Y0 = SPLIT - LIP_H
 lip = ring(LIP_C, LIP_T, LIP_Y0, SPLIT + 0.01)
-lip_root = ring(0.0, LIP_C + LIP_T, SPLIT, SPLIT + 2.0)     # une la ceja a las paredes de la base
+lip_root = ring(0.0, LIP_C + LIP_T, SPLIT, SPLIT + 3.7)     # une la ceja a las paredes de la base (3,7 mm de alto)
 # la ceja se interrumpe donde hay piezas junto a la pared
 for c in [box(-XI - 1, DIV_X0 + 1.0, -20, 5, ZI - 3, ZI + 1),          # botón (arriba, cámara del sensor)
           box(16.5, XI + 1, -20, 5, ZI - 3, ZI + 1),                   # interruptor (arriba)
@@ -148,9 +151,13 @@ def snap(u0, length, d, t, barb_h):
     # donde la cara de retención cruza la pared de la tapa (z = -d)
     y_hit = y_top + 1.6 + BARB_RUN * (barb_h - LIP_C) / (barb_h + 0.05)
     groove = box(uc - hw - 0.6, uc + hw + 0.6, y_top - 0.3, y_hit - 0.05, -d - GROOVE, -d + 0.05)
-    return U(*cuts), barb, groove
+    # refuerzos en los dos extremos de la lengüeta: la ceja se engruesa 1 mm hacia adentro cerca de la raíz
+    ribs = U(box(u0 - BUTT_L, u0, SPLIT - BUTT_H, SPLIT + 0.01, zi - 0.01, zi + BUTT_T),
+             box(u1, u1 + BUTT_L, SPLIT - BUTT_H, SPLIT + 0.01, zi - 0.01, zi + BUTT_T))
+    return U(*cuts), barb, groove, ribs
 
 
+BUTT_L, BUTT_H, BUTT_T = 3.0, 3.5, 1.0
 SNAPS = [  # (pared, centro a lo largo de la pared, largo, espesor, diente)  deformación ≈ 12·diente·espesor/largo² ≈ 2 %
     ('abajo', -18.0, 20.0, 1.1, 0.75), ('abajo', 6.0, 20.0, 1.1, 0.75), ('abajo', 32.0, 20.0, 1.1, 0.75),
     ('arriba', -18.0, 20.0, 1.1, 0.75), ('arriba', 4.0, 20.0, 1.1, 0.75), ('derecha', 11.5, 16.0, 0.9, 0.6)]
@@ -165,9 +172,13 @@ for wall, c, ln, t_s, b_s in SNAPS:
         rot, u0 = -90, c - ln / 2
     else:
         rot, u0 = 90, -c - ln / 2
-    cuts, barb, groove = snap(u0, ln, d, t_s, b_s)
-    cuts, barb, groove = (o.rotate((0, 0, 0), (0, 1, 0), rot) for o in (cuts, barb, groove))
-    lip = lip.cut(cuts).union(barb)
+    cuts, barb, groove, ribs = snap(u0, ln, d, t_s, b_s)
+    cuts, barb, groove, ribs = (o.rotate((0, 0, 0), (0, 1, 0), rot) for o in (cuts, barb, groove, ribs))
+    ribs = ribs.intersect(box(-XI + 2.5, XI - 2.5, -20, 20, -ZI + 2.5, ZI - 2.5) if wall in ('derecha', 'izquierda')
+                          else box(-XI + 2.5, XI - 2.5, -20, 20, -ZI - 1, ZI + 1))
+    ribs = ribs.cut(U(box(DIV_X0 - 0.4, DIV_X1 + 0.4, -20, 20, -ZI - 1, ZI + 1),                   # tabique del sensor
+                      box(XIAO['x0'] - 3.0, XI + 1, -20, 20, XIAO['z0'] - CL - 0.4, XIAO['z1'] + CL)))  # XIAO
+    lip = lip.cut(cuts).union(barb).union(ribs)
     tapa = tapa.cut(groove)
 
 base = base.union(lip).union(lip_root)
@@ -283,10 +294,17 @@ for x in (M['x0'] + 2.0, M['x1'] - 2.0):
 adds.append(hook(M['x0'] - CL + 0.25, 'x', (M['z0'] + M['z1']) / 2, +1, M['yb'], over_b=0.6))   # 0,15 mm de holgura por lado
 adds.append(hook(M['x1'] + CL - 0.25, 'x', (M['z0'] + M['z1']) / 2, -1, M['yb'], over_b=0.6))
 
-# Sensor HTU21D: sin pilares (la placa apoya sobre el chip, pegado a la rejilla) y ganchos arriba y abajo
+# Sensor AHT10: cuatro apoyos en las esquinas (el chip queda a 0,4 mm de la rejilla), pestaña fija sobre el extremo
+# del chip y dos ganchos laterales junto a los pines
 S = HTU
-adds.append(hook(S['z0'] - CL, 'z', SENSOR_C[0], +1, S['yb'], width=5.0, over_b=0.4))
-adds.append(hook(S['z1'] + CL, 'z', SENSOR_C[0], -1, S['yb'], width=5.0, over_b=0.4))
+for x in (S['x0'] + 0.9, S['x1'] - 0.9):
+    for z in (S['z0'] + 1.0, S['z1'] - 1.0):
+        adds.append(box(x - 0.9, x + 0.9, FI - 0.01, S['yf'] - 0.05, z - 1.0, z + 1.0))
+zt = S['z1'] + CL
+adds.append(box(SENSOR_C[0] - 4.0, SENSOR_C[0] + 4.0, FI - 0.01, S['yb'] + 1.2, zt, zt + 1.4))        # tope superior
+adds.append(box(SENSOR_C[0] - 4.0, SENSOR_C[0] + 4.0, S['yb'] + 0.2, S['yb'] + 1.2, zt - 0.8, zt + 0.01))  # pestaña
+for edge, side in ((S['x0'] - CL, +1), (S['x1'] + CL, -1)):
+    adds.append(hook(edge, 'x', -5.5, side, S['yb'], width=4.0, over_b=0.5))
 
 # Micromotor: dos abrazaderas en C que se cierran a presión (abertura 0,8 mm menor que el cuerpo);
 # el contrapeso queda abajo, con espacio libre para girar
