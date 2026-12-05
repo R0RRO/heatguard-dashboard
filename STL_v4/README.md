@@ -37,7 +37,7 @@ sensor hasta la XIAO; tubos porta-LED.
   plataforma central de 2 mm para pegarla. El USB-C sale por la pared.
 - MPU6050 (20 mm de largo): apoyada en la cara interior, dos pernos Ø2,5 en sus agujeros del borde inferior y
   dos ganchos con 0,15 mm de holgura por lado.
-- AHT10 (módulo 16 × 11 mm, pines en un extremo corto): vertical en la cámara del sensor, con el chip hacia la
+- AHT10 (módulo 16 × 11 mm, pines en un extremo corto): vertical y centrado sobre la rejilla, con el chip hacia la
   rejilla (0,4 mm) y los pines abajo. Cuatro apoyos en las esquinas, tope con pestaña arriba y dos ganchos
   laterales. Para montarlo: meter el extremo del chip bajo la pestaña y bajar el de los pines hasta el clic.
 - Resistencias, 2N2222 y 1N4148: rebajes de 0,6 mm con el nombre en relieve en el fondo, para pegarlos dentro.

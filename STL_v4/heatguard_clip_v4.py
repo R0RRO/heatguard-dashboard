@@ -41,9 +41,9 @@ XIAO_ROOM = 24.7                  # hueco libre desde la pared derecha (2 mm má
 MPU = dict(x0=-26.1, x1=-6.1, z0=-19.0, z1=-2.8, yf=-8.0, yb=-6.4)      # GY-521 medido: 20 x 16,2 x 1,6
 MPU_HOLE_D = 3.0                  # dos agujeros, en las esquinas del borde largo inferior (lado opuesto a los pines)
 SENSOR_C = (-37.2, -1.0)          # centro de la rejilla (y del chip del sensor)
-# AHT10 (módulo de 16 x 11 x 1,6 con pines de 2,54 en un extremo corto): vertical, chip hacia el frente sobre la
-# rejilla, pines abajo. Se mete primero el extremo del chip bajo la pestaña superior y se baja el de los pines.
-HTU = dict(x0=-42.7, x1=-31.7, z0=-14.0, z1=2.0, yf=-6.0, yb=-4.4)
+# AHT10 (módulo de 16 x 11 x 1,6 con pines de 2,54 en un extremo corto): vertical y centrado sobre la rejilla,
+# chip hacia el frente, pines abajo. Se mete primero el extremo superior bajo la pestaña y se baja el de los pines.
+HTU = dict(x0=-42.7, x1=-31.7, z0=-9.0, z1=7.0, yf=-6.0, yb=-4.4)
 AHT_CHIP = (4.0, 5.0, 1.6, 3.0)   # chip: ancho (x), alto (z), espesor, distancia del centro al extremo superior   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
 LEDS = [(1.0, -12.0), (8.0, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
@@ -304,7 +304,7 @@ zt = S['z1'] + CL
 adds.append(box(SENSOR_C[0] - 4.0, SENSOR_C[0] + 4.0, FI - 0.01, S['yb'] + 1.2, zt, zt + 1.4))        # tope superior
 adds.append(box(SENSOR_C[0] - 4.0, SENSOR_C[0] + 4.0, S['yb'] + 0.2, S['yb'] + 1.2, zt - 0.8, zt + 0.01))  # pestaña
 for edge, side in ((S['x0'] - CL, +1), (S['x1'] + CL, -1)):
-    adds.append(hook(edge, 'x', -5.5, side, S['yb'], width=4.0, over_b=0.5))
+    adds.append(hook(edge, 'x', -4.0, side, S['yb'], width=4.0, over_b=0.5))
 
 # Micromotor: dos abrazaderas en C que se cierran a presión (abertura 0,8 mm menor que el cuerpo);
 # el contrapeso queda abajo, con espacio libre para girar
