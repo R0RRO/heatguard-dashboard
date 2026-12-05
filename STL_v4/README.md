@@ -49,6 +49,6 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,25 mm en el cierre.
 - Interruptor: cuerpo 16 × 7 × 7,5 mm, soporte metálico de 20 mm con agujeros de Ø2,2 a 18 mm entre centros
   (supuesto: agujeros a 1 mm de cada extremo; medir y ajustar `pitch`), ranura de la palanca de 7,6 × 3,5 mm.
 - Botón: pulsador 6 × 6 × 5 mm (con vástago).
-- Micromotor: Ø6 mm de cuerpo, aros con hueco Ø6,2 (ajuste apretado) y abertura de 5,2; contrapeso de hasta Ø7,6.
+- Micromotor: Ø6 mm de cuerpo, aros con hueco Ø6,0 (se inserta deslizando desde abajo) y abertura de 5,2; contrapeso de hasta Ø7,6.
 
 `revision/` tiene las tres piezas en posición de armado (para revisar choques o mostrarlas en el visor).
