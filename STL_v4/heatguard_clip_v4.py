@@ -43,7 +43,7 @@ HTU = dict(x0=-43.95, x1=-30.45, z0=-6.25, z1=4.25, yf=-6.0, yb=-4.4)   # GY-21 
 SENSOR_C = ((HTU['x0'] + HTU['x1']) / 2, (HTU['z0'] + HTU['z1']) / 2)
 LEDS = [(1.0, -12.0), (8.0, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
-MOTOR = dict(x=17.5, d=3.5, z0=1.5, z1=13.5, weight_r=2.5, weight_len=4.0)
+MOTOR = dict(x=17.5, d=6.0, fit=0.1, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
 ANT = dict(x0=-28.0, x1=12.0, z0=1.8, z1=21.8)                           # antena FPC 40 x 20 (pegada)
 DIV_X0, DIV_X1 = -30.0, -28.4                                            # tabique de la cámara del sensor
 
@@ -282,11 +282,11 @@ adds.append(hook(S['z1'] + CL, 'z', SENSOR_C[0], -1, S['yb'], width=4.0))
 # Micromotor: dos abrazaderas en C que se cierran a presión (abertura 0,8 mm menor que el cuerpo);
 # el contrapeso queda abajo, con espacio libre para girar
 mx, mr = MOTOR['x'], MOTOR['d'] / 2
-my = FI + 0.8 + mr + 0.2                          # eje del motor, a 0,8 mm de la cara interior
+my = FI + 0.8 + mr + MOTOR['fit']                       # eje del motor, a 0,8 mm de la cara interior
 for zc in (MOTOR['z0'] + 2.0, MOTOR['z1'] - 2.0):
-    clip_c = cyl('Z', (mx, my), mr + 0.2 + 1.3, zc - 1.25, zc + 1.25)
+    clip_c = cyl('Z', (mx, my), mr + MOTOR['fit'] + 1.3, zc - 1.25, zc + 1.25)
     clip_c = clip_c.union(box(mx - mr - 1.5, mx + mr + 1.5, FI - 0.01, my, zc - 1.25, zc + 1.25))
-    clip_c = clip_c.cut(cyl('Z', (mx, my), mr + 0.2, zc - 2, zc + 2))
+    clip_c = clip_c.cut(cyl('Z', (mx, my), mr + MOTOR['fit'], zc - 2, zc + 2))
     clip_c = clip_c.cut(box(mx - (mr - 0.4), mx + (mr - 0.4), my + mr * 0.4, my + 6, zc - 2, zc + 2))   # abertura de entrada
     adds.append(clip_c)
 adds.append(box(mx - 1.0, mx + 1.0, FI - 0.01, FI + 0.8, MOTOR['z0'] + 3.25, MOTOR['z1'] - 3.25))   # apoyo central
