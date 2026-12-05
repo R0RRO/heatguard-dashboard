@@ -28,7 +28,7 @@ CL = 0.4                          # holgura por lado para placas y piezas
 # Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas tipo puente (sujetas por los dos
 # extremos). Bajo cada una hay una ranura que se imprime como puente, sin soportes; la lengüeta flexa hacia
 # adentro en el plano de impresión (deformación ~2 %, dentro de lo que aguanta el PLA).
-LIP_H, LIP_T, LIP_C = 6.0, 1.2, 0.2
+LIP_H, LIP_T, LIP_C = 6.0, 1.5, 0.2
 SNAP_H, SNAP_SLIT = 4.2, 1.0        # alto de la lengüeta y ranura bajo ella
 # espesor y diente por lengüeta (en SNAPS); la ranura de la tapa termina justo donde el diente cruza la pared,
 # así el diente tira las dos mitades una contra otra y no queda juego
@@ -39,16 +39,16 @@ XIAO = dict(x0=24.6, x1=45.6, z0=-19.8, z1=-2.0, yf=-1.5, yb=-0.5)      # 21 x 1
 XIAO_ROOM = 24.7                  # hueco libre desde la pared derecha (2 mm más allá de los apoyos izquierdos)
 MPU = dict(x0=-26.1, x1=-6.1, z0=-19.0, z1=-2.8, yf=-8.0, yb=-6.4)      # GY-521 medido: 20 x 16,2 x 1,6
 MPU_HOLE_D = 3.0                  # dos agujeros, en las esquinas del borde largo inferior (lado opuesto a los pines)
-HTU = dict(x0=-43.95, x1=-30.45, z0=-6.25, z1=4.25, yf=-6.0, yb=-4.4)   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
+HTU = dict(x0=-43.95, x1=-30.45, z0=-4.75, z1=2.75, yf=-7.0, yb=-5.4)   # ganchos 1,5 mm más juntos; apoya sobre el chip   # GY-21 (HTU21D) 13,5 x 10,5 x 1,6
 SENSOR_C = ((HTU['x0'] + HTU['x1']) / 2, (HTU['z0'] + HTU['z1']) / 2)
 LEDS = [(1.0, -12.0), (8.0, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
-MOTOR = dict(x=17.5, d=6.0, fit=0.0, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
+MOTOR = dict(x=17.5, d=6.0, fit=0.25, z0=1.5, z1=13.5, weight_r=3.8, weight_len=4.5)
 ANT = dict(x0=-28.0, x1=12.0, z0=1.8, z1=21.8)                           # antena FPC 40 x 20 (pegada)
 DIV_X0, DIV_X1 = -30.0, -28.4                                            # tabique de la cámara del sensor
 
-# Interruptor grande con soporte metálico de 20 mm con agujeros en los extremos (pernos a 16,5 mm entre centros)
-SW = dict(cx=29.25, cy=-3.75, body=(14.0, 7.0, 7.5), bracket=20.0, pitch=16.5, hole_d=2.2,
+# Interruptor grande con soporte metálico de 20 mm con agujeros en los extremos (pernos a 12,7 mm entre centros)
+SW = dict(cx=29.25, cy=-3.75, body=(10.0, 7.0, 7.5), bracket=20.0, pitch=12.7, hole_d=2.2,
           lever=(3.0, 2.0), travel=2.5, slot_w=3.5)        # ranura: largo 6,1, ancho 3,5
 # Botón de hidratación: pulsador 6 x 6 (alto 5 con el vástago) bajo una tapa impresa de 10 x 7
 BTN = dict(cx=-37.2, cy=-3.85, cap=(10.0, 7.4), tact=6.0)
@@ -141,7 +141,7 @@ def snap(u0, length, d, t, barb_h):
     if t < LIP_T:
         cuts.append(box(u0, u1, y_top - 1, y_bot, zo + t, zi + 0.5))                    # adelgaza la lengüeta
     # Diente: rampa de entrada desde la punta de la ceja y cara de retención a ~45° (se puede volver a abrir)
-    hw = min(3.0, length / 2 - 3.0)
+    hw = min(4.0, length / 2 - 3.0)
     barb = wedge_x(uc - hw, uc + hw, [(y_top + 0.05, zo + 0.05), (y_top + 1.0, zo - barb_h),
                                       (y_top + 1.6, zo - barb_h), (y_top + 2.2, zo + 0.05)])
     # donde la cara de retención cruza la pared de la tapa (z = -d)
@@ -151,8 +151,8 @@ def snap(u0, length, d, t, barb_h):
 
 
 SNAPS = [  # (pared, centro a lo largo de la pared, largo, espesor, diente)  deformación ≈ 12·diente·espesor/largo² ≈ 2 %
-    ('abajo', -18.0, 20.0, 1.1, 0.6), ('abajo', 6.0, 20.0, 1.1, 0.6), ('abajo', 32.0, 20.0, 1.1, 0.6),
-    ('arriba', -18.0, 20.0, 1.1, 0.6), ('arriba', 4.0, 20.0, 1.1, 0.6), ('derecha', 11.5, 16.0, 0.9, 0.5)]
+    ('abajo', -18.0, 20.0, 1.3, 0.6), ('abajo', 6.0, 20.0, 1.3, 0.6), ('abajo', 32.0, 20.0, 1.3, 0.6),
+    ('arriba', -18.0, 20.0, 1.3, 0.6), ('arriba', 4.0, 20.0, 1.3, 0.6), ('derecha', 11.5, 16.0, 1.1, 0.5)]
 for wall, c, ln, t_s, b_s in SNAPS:
     d = ZI if wall in ('abajo', 'arriba') else XI
     # u a lo largo de la pared en el sistema local (pared inferior); después se rota
@@ -189,17 +189,17 @@ base = base.cut(tc)
 
 
 # ───────── 4. Tapa frontal: piezas y guías ─────────
-def hook(edge, a, along, side, y_b, width=3.2):
+def hook(edge, a, along, side, y_b, width=4.0, over_b=0.5):
     """Gancho sobre la cara interior frontal que retiene el borde de una placa.
     edge: posición del borde (con holgura) en el eje 'a' ('x' o 'z'); along: centro en el otro eje;
     side: +1 si la placa está hacia +a; y_b: cara trasera de la placa."""
-    t = 1.0
+    t = 1.4
     p0, p1 = (edge - side * t, edge) if side > 0 else (edge, edge - side * t)
     p0, p1 = min(p0, p1), max(p0, p1)
     top = y_b + 1.2
     post = box(p0, p1, FI - 0.01, top, along - width / 2, along + width / 2) if a == 'x' else \
         box(along - width / 2, along + width / 2, FI - 0.01, top, p0, p1)
-    over = CL + 0.5                         # sobresale 0,5 mm sobre la placa
+    over = CL + over_b                      # sobresale over_b sobre la placa
     face = edge if side > 0 else edge
     prof = [(y_b + 0.05, face), (y_b + 0.05, face + side * over), (top, face)]   # (y, a): rampa hacia +Y
     if a == 'x':
@@ -237,13 +237,13 @@ for x, z in LEDS:
     adds.append(t)
 
 # Rejilla hexagonal del sensor + anillo grabado
-p = 1.9
+p = 3.0
 for i in range(-4, 5):
     for j in range(-4, 5):
         dx = i * p + (p / 2 if j % 2 else 0)
         dz = j * p * 0.866
-        if math.hypot(dx, dz) <= 4.3:
-            cuts.append(cyl('Y', (SENSOR_C[0] + dx, SENSOR_C[1] + dz), 0.7, FRONT - 1, FI + 0.1))
+        if math.hypot(dx, dz) <= 4.0:
+            cuts.append(cyl('Y', (SENSOR_C[0] + dx, SENSOR_C[1] + dz), 1.1, FRONT - 1, FI + 0.1))
 cuts.append(cyl('Y', SENSOR_C, 6.4, FRONT - 1, FRONT + 0.6).cut(cyl('Y', SENSOR_C, 5.6, FRONT - 2, FRONT + 2)))
 
 # Logo grabado 0,7 mm (rellenar con pintura para que se lea)
@@ -253,8 +253,10 @@ cuts.append(text_on("HEATGUARD CLIP", 4.4, (2.0, 11.5), FRONT, -0.7, inside=Fals
 X = XIAO
 hx0 = XI - XIAO_ROOM
 for z in (-15.0, -7.0):                                                           # apoyos bajo la placa
-    adds.append(box(hx0 + 2.0, X['x0'] + 1.4, FI - 0.01, X['yf'] - 0.05, z - 1.0, z + 1.0))
-adds.append(outline(hx0, XI - 0.6, X['z0'] - CL, X['z1'] + CL))
+    adds.append(box(hx0 + 2.0, X['x0'] + 1.8, FI - 0.01, X['yf'] - 0.05, z - 1.5, z + 1.5))
+adds.append(outline(hx0 - 1.0, XI, X['z0'] - CL - 1.0, X['z1'] + CL + 1.0))                  # marco (+1 mm por lado)
+xc, zc_x = (X['x0'] + X['x1']) / 2, (X['z0'] + X['z1']) / 2
+adds.append(box(xc - 6.0, xc + 6.0, FI - 0.01, FI + 2.0, zc_x - 4.5, zc_x + 4.5))         # plataforma de 2 mm para pegarla
 uz, uy = (X['z0'] + X['z1']) / 2, X['yf'] - 1.63
 cuts.append(rbox_xz(XI - 1, L / 2 + 1, uy - 3.6, uy + 3.6, uz - 6.2, uz + 6.2, 1.2).rotate((XI, uy, uz), (XI + 1, uy, uz), 90)
             if False else box(XI - 1, L / 2 + 1, uy - 3.6, uy + 3.6, uz - 6.2, uz + 6.2))
@@ -265,27 +267,21 @@ M = MPU
 for x in (M['x0'] + 2.0, M['x1'] - 2.0):
     z = M['z0'] + 2.0
     adds.append(cyl('Y', (x, z), MPU_HOLE_D / 2 - 0.25, FI, M['yb'] + 0.8))      # perno Ø2,5
-adds.append(hook(M['x0'] - CL, 'x', (M['z0'] + M['z1']) / 2, +1, M['yb']))
-adds.append(hook(M['x1'] + CL, 'x', (M['z0'] + M['z1']) / 2, -1, M['yb']))
+adds.append(hook(M['x0'] - CL - 0.75, 'x', (M['z0'] + M['z1']) / 2, +1, M['yb'], over_b=0.6))   # +1,5 mm de espacio
+adds.append(hook(M['x1'] + CL + 0.75, 'x', (M['z0'] + M['z1']) / 2, -1, M['yb'], over_b=0.6))
 
-# Sensor HTU21D: tres apoyos de 2 mm (el sensor queda a 2 mm de la rejilla) y ganchos arriba y abajo
+# Sensor HTU21D: sin pilares (la placa apoya sobre el chip, pegado a la rejilla) y ganchos arriba y abajo
 S = HTU
-for x in (S['x0'] + 1.6, S['x1'] - 1.6):
-    for z in (S['z0'] + 1.6, S['z1'] - 1.6):
-        # el superior del lado de x1 se elimina (iba 2,5 mm más corto y ya no queda altura)
-        if x > SENSOR_C[0] and z > SENSOR_C[1]:
-            continue
-        adds.append(standoff(x, z, S['yf'] - 0.05, r=1.2))
-adds.append(hook(S['z0'] - CL, 'z', SENSOR_C[0], +1, S['yb'], width=4.0))
-adds.append(hook(S['z1'] + CL, 'z', SENSOR_C[0], -1, S['yb'], width=4.0))
+adds.append(hook(S['z0'] - CL, 'z', SENSOR_C[0], +1, S['yb'], width=5.0, over_b=0.4))
+adds.append(hook(S['z1'] + CL, 'z', SENSOR_C[0], -1, S['yb'], width=5.0, over_b=0.4))
 
 # Micromotor: dos abrazaderas en C que se cierran a presión (abertura 0,8 mm menor que el cuerpo);
 # el contrapeso queda abajo, con espacio libre para girar
 mx, mr = MOTOR['x'], MOTOR['d'] / 2
 my = FI + 0.8 + mr + MOTOR['fit']                       # eje del motor, a 0,8 mm de la cara interior
 for zc in (MOTOR['z0'] + 2.0, MOTOR['z1'] - 2.0):
-    clip_c = cyl('Z', (mx, my), mr + MOTOR['fit'] + 1.3, zc - 1.25, zc + 1.25)
-    clip_c = clip_c.union(box(mx - mr - 1.5, mx + mr + 1.5, FI - 0.01, my, zc - 1.25, zc + 1.25))
+    clip_c = cyl('Z', (mx, my), mr + MOTOR['fit'] + 1.8, zc - 1.75, zc + 1.75)
+    clip_c = clip_c.union(box(mx - mr - 2.0, mx + mr + 2.0, FI - 0.01, my, zc - 1.75, zc + 1.75))
     clip_c = clip_c.cut(cyl('Z', (mx, my), mr + MOTOR['fit'], zc - 2, zc + 2))
     clip_c = clip_c.cut(box(mx - (mr - 0.4), mx + (mr - 0.4), my + mr * 0.4, my + 6, zc - 2, zc + 2))   # abertura de entrada
     adds.append(clip_c)

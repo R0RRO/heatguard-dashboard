@@ -19,7 +19,7 @@ Rellenar el logo grabado con pintura o marcador y limpiar el sobrante.
 
 La base tiene una ceja que entra 6 mm en la tapa con 6 lengüetas tipo puente de 4,2 mm de alto (tres abajo, dos
 arriba, una a la derecha), sujetas por los dos extremos y con el diente al centro. Las de arriba y abajo miden
-20 mm, con 1,1 mm de espesor y diente de 0,6; la de la derecha 16 mm, 0,9 y 0,5. La ranura de la tapa termina
+20 mm, con 1,3 mm de espesor y diente de 0,6 y 8 mm de ancho; la de la derecha 16 mm, 1,1 y 0,5. La ceja es de 1,5 mm. La ranura de la tapa termina
 justo donde el diente cruza la pared, así que al cerrar el diente tira las dos mitades una contra otra (sin juego).
 La ranura bajo cada lengüeta se imprime como puente, sin soportes. Para abrir: uña o destornillador plano en la
 muesca del borde inferior y girar. Las lengüetas flexan en el plano de impresión (no entre capas).
@@ -32,11 +32,12 @@ micromotor (Ø6) en dos abrazaderas en C; interruptor grande en la pared superio
 orejas; zonas marcadas en relieve para las resistencias de los LEDs (R, G, B, BAT), el divisor de batería
 (220k + 220k), la resistencia de base (1k), el 2N2222 (Q) y el 1N4148 (D); canal de cables desde la cámara del
 sensor hasta la XIAO; tubos porta-LED.
-- XIAO: hueco libre de 24,7 mm desde la pared derecha, marcado con un contorno, con dos apoyos y el USB-C en la
-  pared. Sin ganchos (fijarla con una gota de silicona o cinta doble faz si hace falta).
-- MPU6050 (20 mm de largo): apoyada directo en la cara interior, con dos pernos Ø2,5 que entran en sus agujeros
-  del borde inferior y dos ganchos a esa altura.
-- HTU21D: tres apoyos de 2 mm (el sensor queda a 2 mm de la rejilla); se eliminó el apoyo superior del lado de la XIAO.
+- XIAO: hueco libre desde la pared derecha con un marco 1 mm más grande por lado, dos apoyos y una plataforma
+  central de 2 mm para pegarla (silicona caliente). El USB-C sale por la pared.
+- MPU6050 (20 mm de largo): apoyada en la cara interior, dos pernos Ø2,5 en sus agujeros del borde inferior y
+  dos ganchos con 1,5 mm más de espacio entre ellos.
+- HTU21D: sin pilares, apoyada sobre su chip junto a la rejilla (7 agujeros de Ø2,2); ganchos arriba y abajo
+  1,5 mm más juntos.
 
 Base: bahía para la LiPo 50 × 40 × 6 con salida de cables; TP4056 con reborde a la derecha y dos ganchos
 flexibles integrados en el dorso (por eso hay ranuras en el dorso, quedan tapadas por el accesorio); abertura del
@@ -46,9 +47,8 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,25 mm en el cierre.
 
 ## Supuestos a confirmar
 
-- Interruptor: cuerpo 16 × 7 × 7,5 mm, soporte metálico de 20 mm con agujeros de Ø2,2 a 18 mm entre centros
-  (supuesto: agujeros a 1 mm de cada extremo; medir y ajustar `pitch`), ranura de la palanca de 7,6 × 3,5 mm.
+- Interruptor: soporte metálico de 20 mm con agujeros de Ø2,2; pernos a 12,7 mm entre centros (el centro de los pilares anteriores pasó a ser su borde exterior). Ranura de la palanca 6,1 × 3,5 mm.
 - Botón: pulsador 6 × 6 × 5 mm (con vástago).
-- Micromotor: Ø6 mm de cuerpo, aros con hueco Ø6,0 (se inserta deslizando desde abajo) y abertura de 5,2; contrapeso de hasta Ø7,6.
+- Micromotor: Ø6 mm de cuerpo, aros con hueco Ø6,5, paredes de 1,8 y 3,5 mm de alto (se inserta deslizando desde abajo) y abertura de 5,2; contrapeso de hasta Ø7,6.
 
 `revision/` tiene las tres piezas en posición de armado (para revisar choques o mostrarlas en el visor).
