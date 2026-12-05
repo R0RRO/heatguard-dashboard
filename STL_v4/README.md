@@ -28,7 +28,7 @@ muesca del borde inferior y girar. Las lengüetas flexan en el plano de impresi�
 
 Tapa (mirando por dentro): cámara aislada del sensor con la rejilla; botón de hidratación arriba, sobre la cámara
 (ranura abierta hacia la unión: la tapa azul se mete desde adentro antes de cerrar); antena (contorno marcado);
-micromotor (Ø3) en dos abrazaderas en C; interruptor grande en la pared superior con dos pilares con perno para sus
+micromotor (Ø3,5) en dos abrazaderas en C; interruptor grande en la pared superior con dos pilares con perno para sus
 orejas; zonas marcadas en relieve para las resistencias de los LEDs (R, G, B, BAT), el divisor de batería
 (220k + 220k), la resistencia de base (1k), el 2N2222 (Q) y el 1N4148 (D); canal de cables desde la cámara del
 sensor hasta la XIAO; tubos porta-LED.
@@ -49,6 +49,6 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,25 mm en el cierre.
 - Interruptor: cuerpo 16 × 7 × 7,5 mm, soporte metálico de 20 mm con agujeros de Ø2,2 a 18 mm entre centros
   (supuesto: agujeros a 1 mm de cada extremo; medir y ajustar `pitch`), ranura de la palanca de 7,6 × 3,5 mm.
 - Botón: pulsador 6 × 6 × 5 mm (con vástago).
-- Micromotor: Ø3 mm de cuerpo (medido por el usuario) y contrapeso de hasta Ø5.
+- Micromotor: aros para Ø3,5 mm (hueco Ø3,9; el usuario pidió 0,5 más sobre Ø3) y contrapeso de hasta Ø5.
 
 `revision/` tiene las tres piezas en posición de armado (para revisar choques o mostrarlas en el visor).

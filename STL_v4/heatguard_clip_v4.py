@@ -43,7 +43,7 @@ HTU = dict(x0=-43.95, x1=-30.45, z0=-6.25, z1=4.25, yf=-6.0, yb=-4.4)   # GY-21 
 SENSOR_C = ((HTU['x0'] + HTU['x1']) / 2, (HTU['z0'] + HTU['z1']) / 2)
 LEDS = [(1.0, -12.0), (8.0, -12.0)]                                     # LED de estado RGB y LED de batería (5 mm)
 # Micromotor vibrador tipo 612 (Ø6 x 12 de cuerpo, ~15 con el contrapeso; hubot.cl SKU 126), eje vertical
-MOTOR = dict(x=17.5, d=3.0, z0=1.5, z1=13.5, weight_r=2.5, weight_len=4.0)
+MOTOR = dict(x=17.5, d=3.5, z0=1.5, z1=13.5, weight_r=2.5, weight_len=4.0)
 ANT = dict(x0=-28.0, x1=12.0, z0=1.8, z1=21.8)                           # antena FPC 40 x 20 (pegada)
 DIV_X0, DIV_X1 = -30.0, -28.4                                            # tabique de la cámara del sensor
 
