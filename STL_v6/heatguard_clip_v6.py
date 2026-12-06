@@ -30,8 +30,8 @@ CL = 0.4                          # holgura por lado para placas y piezas
 # Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas tipo puente (sujetas por los dos
 # extremos). Bajo cada una hay una ranura que se imprime como puente, sin soportes; la lengüeta flexa hacia
 # adentro en el plano de impresión (deformación ~2 %, dentro de lo que aguanta el PLA).
-LIP_H, LIP_T, LIP_C = 6.0, 1.5, 0.2
-SNAP_H, SNAP_SLIT = 4.8, 1.0
+LIP_H, LIP_T, LIP_C = 7.0, 2.0, 0.2        # ceja de 2 mm que entra 7 mm en la tapa
+SNAP_H, SNAP_SLIT = 5.5, 1.0
 BARB_RUN = 0.35                   # cara de retención empinada (~65°): sujeta más fuerte, se abre haciendo palanca        # alto de la lengüeta y ranura bajo ella
 # espesor y diente por lengüeta (en SNAPS); la ranura de la tapa termina justo donde el diente cruza la pared,
 # así el diente tira las dos mitades una contra otra y no queda juego
@@ -44,7 +44,7 @@ DIV_X0 = -XI + 20.0                                                      # tabiq
 DIV_X1 = DIV_X0 + 1.6
 # Placa perforada: 8 x 12 agujeros, 1,6 mm, sobre cuatro apoyos de 2 mm (soldaduras hacia la tapa)
 PB_COLS = 8
-PB = dict(x0=XI - 2.0 - PB_COLS * 2.54, x1=XI - 2.0, z0=-18.1, z1=-18.1 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
+PB = dict(x0=XI - 2.0 - PB_COLS * 2.54, x1=XI - 2.0, z0=-17.5, z1=-17.5 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
 # XIAO ESP32-C6 soldada con pines macho: plástico de 2,5 mm entre la placa perforada y la XIAO. Filas de pines en
 # las filas superior y 7.ª de la placa; el USB-C (cara de componentes, hacia el dorso) sobresale 1,6 mm del borde.
 _row_top = PB['z1'] - 1.27
@@ -134,11 +134,11 @@ def ring(inset_out, thick, y0, y1):
 
 LIP_Y0 = SPLIT - LIP_H
 lip = ring(LIP_C, LIP_T, LIP_Y0, SPLIT + 0.01)
-lip_root = ring(0.0, LIP_C + LIP_T, SPLIT, SPLIT + 3.7)     # une la ceja a las paredes de la base (3,7 mm de alto)
+lip_root = ring(0.0, LIP_C + LIP_T, SPLIT, BI - BAT['t'] - 0.15)   # une la ceja a las paredes de la base (hasta la batería)
 # la ceja se interrumpe donde hay piezas junto a la pared
 for c in [box(-XI - 1, DIV_X0 + 1.0, -20, 5, ZI - 3, ZI + 1),          # botón (arriba, cámara del sensor)
           box(SW['cx'] - 11.0, XI + 1, -20, 5, ZI - 3, ZI + 1),        # interruptor (arriba)
-          box(XI - 3, XI + 1, -20, 5, XIAO['z0'] - 1.0, XIAO['z1'] + 1.0),  # XIAO y su USB-C (derecha)
+          box(XI - 3, XI + 1, -20, 5, PB['z0'] - 1.0, ZI + 1.0),          # placa perforada, XIAO y USB-C (derecha)
           box(-XI - 1, -XI + 3, -20, 5, -8.0, 8.0),                    # sensor y ventilación lateral (izquierda)
           box(-XI - 1, DIV_X0, -20, 5, -ZI - 1, -ZI + 3)]:             # ventilación inferior
     lip = lip.cut(c)
@@ -158,7 +158,7 @@ def snap(u0, length, d, t, barb_h):
     if t < LIP_T:
         cuts.append(box(u0, u1, y_top - 1, y_bot, zo + t, zi + 0.5))                    # adelgaza la lengüeta
     # Diente: rampa de entrada desde la punta de la ceja y cara de retención a ~45° (se puede volver a abrir)
-    hw = min(4.0, length / 2 - 3.0)
+    hw = min(5.0, length / 2 - 3.0)
     barb = wedge_x(uc - hw, uc + hw, [(y_top + 0.05, zo + 0.05), (y_top + 1.0, zo - barb_h),
                                       (y_top + 1.6, zo - barb_h), (y_top + 1.6 + BARB_RUN, zo + 0.05)])
     # donde la cara de retención cruza la pared de la tapa (z = -d)
@@ -170,10 +170,10 @@ def snap(u0, length, d, t, barb_h):
     return U(*cuts), barb, groove, ribs
 
 
-BUTT_L, BUTT_H, BUTT_T = 3.0, 3.5, 1.0
+BUTT_L, BUTT_H, BUTT_T = 3.0, 4.0, 1.2
 SNAPS = [  # (pared, centro a lo largo de la pared, largo, espesor, diente)  deformación ≈ 12·diente·espesor/largo² ≈ 2 %
-    ('abajo', DIV_X0 + 11.5, 20.0, 1.1, 0.75), ('abajo', DIV_X0 + 36.5, 20.0, 1.1, 0.75),
-    ('arriba', (DIV_X0 + 1.0 + SW['cx'] - 11.0) / 2, 20.0, 1.1, 0.75)]
+    ('abajo', DIV_X0 + 11.5, 22.0, 1.3, 0.7), ('abajo', DIV_X0 + 35.5, 22.0, 1.3, 0.7),
+    ('arriba', (DIV_X0 + 1.0 + SW['cx'] - 11.0) / 2, 24.0, 1.3, 0.8)]
 for wall, c, ln, t_s, b_s in SNAPS:
     d = ZI if wall in ('abajo', 'arriba') else XI
     # u a lo largo de la pared en el sistema local (pared inferior); después se rota
@@ -266,7 +266,7 @@ def label(s, cx, cz, size=1.6):
 adds, cuts = [], []
 
 # Tabique de la cámara del sensor (con paso de cables a la altura del canal)
-adds.append(box(DIV_X0, DIV_X1, FI - 0.01, SPLIT, -ZI + 1.8, ZI - 1.8))
+adds.append(box(DIV_X0, DIV_X1, FI - 0.01, SPLIT, -ZI + LIP_C + LIP_T + 0.3, ZI - LIP_C - LIP_T - 0.3))
 
 # LEDs: agujeros y tubos porta-LED
 for x, z in LEDS:

@@ -16,7 +16,11 @@ LEDs RGB de 5 mm cátodo común, pulsadores 6 × 6 × 5, placa perforada doble c
 - LED de batería: un LED RGB más, usando solo rojo (D9) y azul (D10); el verde queda sin conectar.
 - Sin TP4056: la LiPo (con protección) carga por el USB-C de la XIAO (~100–120 mA). Batería → interruptor → BAT+.
 - Espesor 22 mm (1 mm más) para que el módulo vibrador quepa entre los LEDs y la batería.
-- Cierre con 3 lengüetas (2 abajo, 1 arriba). Pilares para accesorios en (±30,5; 16) y (−30,5; −16).
+- Cierre reforzado: ceja de 2 mm que entra 7 mm en la tapa; 3 lengüetas puente de 5,5 mm de alto y 1,3 mm de
+  espesor (dos de 22 mm abajo con diente de 0,7 y una de 24 mm arriba con diente de 0,8; dientes de 10 mm de ancho),
+  cara de retención a ~65° y sin juego; refuerzos de 1,2 mm en los extremos de cada lengüeta y unión ceja-pared
+  hasta la batería. Deformación al cerrar ≈ 2,2 %. A la derecha la ceja se corta junto a la placa perforada.
+- Pilares para accesorios en (±30,5; 16) y (−30,5; −16).
 - La bornera 2EDG no va adentro: con el enchufe mide ~18 mm de alto y no cabe.
 
 ## Imprimir (PLA blanco, Creality Hi)
@@ -32,13 +36,11 @@ Rellenar el logo grabado con pintura o marcador y limpiar el sobrante.
 
 ## Cierre
 
-La base tiene una ceja de 1,5 mm que entra 6 mm en la tapa con 6 lengüetas tipo puente de 4,8 mm de alto (tres
-abajo, dos arriba, una a la derecha), sujetas por los dos extremos y con el diente al centro. Arriba y abajo: 20 mm
-de largo, 1,1 de espesor, diente de 0,75 y 8 mm de ancho; derecha: 16 mm, 0,9 y 0,6. La cara de retención del
-diente es empinada (~65°) y la ranura de la tapa termina justo donde engancha, así que el cierre queda apretado y sin
-juego. Para abrir: destornillador plano en la muesca del borde inferior y hacer palanca. Deformación de las
-lengüetas al cerrar ≈ 2,5 % (límite razonable para PLA). Sin soportes: la ranura bajo cada lengüeta es un puente. Refuerzos: la ceja se engruesa 1 mm hacia adentro en los
-3 mm a cada lado de cada lengüeta, y la unión de la ceja con la pared de la base tiene 3,7 mm de alto.
+La base tiene una ceja de 2 mm que entra 7 mm en la tapa, con 3 lengüetas tipo puente (dos abajo, una arriba)
+sujetas por los dos extremos y con el diente al centro. La cara de retención del diente es empinada (~65°) y la
+ranura de la tapa termina justo donde engancha, así que el cierre queda apretado y sin juego. Para abrir:
+destornillador plano en la muesca del borde inferior y hacer palanca. Sin soportes: la ranura bajo cada lengüeta
+se imprime como puente.
 
 ## Distribución interna
 
