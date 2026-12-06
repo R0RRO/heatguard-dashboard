@@ -19,12 +19,12 @@ import cadquery as cq
 
 # ───────── Medidas generales ─────────
 L, H = 74.0, 48.0                 # exterior: largo (X) y alto (Z); el alto lo fija la batería de 50 x 40
-FRONT, BACK = -10.0, 11.0         # caras frontal y trasera → espesor 21
+FRONT, BACK = -10.0, 12.0         # caras frontal y trasera → espesor 22 (el módulo vibrador va bajo la batería)
 WALL = 2.0
 R_OUT = 4.0
 SPLIT = 0.5                       # plano de unión tapa / base
 XI, ZI = L / 2 - WALL, H / 2 - WALL   # caras interiores: x = ±35, z = ±22
-FI, BI = FRONT + WALL, BACK - WALL    # cara interior frontal (-8) y trasera (9)
+FI, BI = FRONT + WALL, BACK - WALL    # cara interior frontal (-8) y trasera (10)
 CL = 0.4                          # holgura por lado para placas y piezas
 
 # Cierre a presión: ceja de la base que entra 5 mm en la tapa, con lengüetas tipo puente (sujetas por los dos
@@ -38,28 +38,31 @@ BARB_RUN = 0.35                   # cara de retención empinada (~65°): sujeta 
 GROOVE = 0.9                      # profundidad de la ranura en la pared de la tapa
 
 # ───────── Piezas (posición y medidas; cambiar aquí si una pieza real es distinta) ─────────
-# Distribución de izquierda a derecha (vista de frente): cámara del sensor | MPU6050 (abajo), LEDs y motor (arriba) |
+# Distribución de izquierda a derecha (vista de frente): cámara del sensor | MPU6050 (abajo), LEDs y módulo vibrador (arriba) |
 # placa perforada con la XIAO (USB-C a la pared derecha). La batería va en la base, centrada.
-DIV_X0 = -XI + 15.0                                                      # tabique de la cámara del sensor
+DIV_X0 = -XI + 20.0                                                      # tabique de la cámara del sensor
 DIV_X1 = DIV_X0 + 1.6
-# Placa perforada: 10 x 12 agujeros, 1,6 mm, sobre cuatro apoyos de 2 mm (soldaduras hacia la tapa)
-PB = dict(x0=XI - 2.0 - 25.4, x1=XI - 2.0, z0=-18.6, z1=-18.6 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
+# Placa perforada: 8 x 12 agujeros, 1,6 mm, sobre cuatro apoyos de 2 mm (soldaduras hacia la tapa)
+PB_COLS = 8
+PB = dict(x0=XI - 2.0 - PB_COLS * 2.54, x1=XI - 2.0, z0=-18.1, z1=-18.1 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
 # XIAO ESP32-C6 soldada con pines macho: plástico de 2,5 mm entre la placa perforada y la XIAO. Filas de pines en
 # las filas superior y 7.ª de la placa; el USB-C (cara de componentes, hacia el dorso) sobresale 1,6 mm del borde.
 _row_top = PB['z1'] - 1.27
 _xc_z = _row_top - 7.62
 XIAO = dict(x0=PB['x1'] + 1.63 - 21.0, x1=PB['x1'] + 1.63, z0=_xc_z - 8.9, z1=_xc_z + 8.9,
             yf=PB['yb'] + 2.5, yb=PB['yb'] + 3.5)
-MPU = dict(x0=DIV_X1 + 1.75, x1=DIV_X1 + 21.75, z0=-19.0, z1=-2.8, yf=-8.0, yb=-6.4)   # GY-521 medido: 20 x 16,2 x 1,6
+MPU = dict(x0=DIV_X1 + 2.1, x1=DIV_X1 + 22.1, z0=-19.0, z1=-2.8, yf=-8.0, yb=-6.4)   # GY-521 medido: 20 x 16,2 x 1,6
 MPU_HOLE_D = 3.0                  # dos agujeros, en las esquinas del borde largo inferior (lado opuesto a los pines)
-SENSOR_C = (-XI + 7.5, -1.0)      # centro de la rejilla (y del chip del sensor)
-# AHT10 (módulo de 16 x 11 x 1,6 con pines de 2,54 en un extremo corto): vertical y centrado sobre la rejilla,
-# chip hacia el frente, pines abajo. Se mete primero el extremo superior bajo la pestaña y se baja el de los pines.
-HTU = dict(x0=SENSOR_C[0] - 5.5, x1=SENSOR_C[0] + 5.5, z0=-9.0, z1=7.0, yf=-6.0, yb=-4.4)
+SENSOR_C = (-XI + 10.0, -1.0)      # centro de la rejilla (y del chip del sensor)
+# AHT20 + BMP280 (módulo morado de ~15,5 x 16, 4 pines VCC GND SCL SDA en un borde): vertical y centrado sobre la
+# rejilla, sensores hacia el frente, pines abajo. Se mete primero el extremo superior bajo la pestaña y se baja el de
+# los pines. (Medidas de catálogo: confirmar con el módulo en mano.)
+HTU = dict(x0=SENSOR_C[0] - 7.75, x1=SENSOR_C[0] + 7.75, z0=-9.0, z1=7.0, yf=-6.0, yb=-4.4)
 _mc = (MPU['x0'] + MPU['x1']) / 2
 LEDS = [(_mc - 5.0, 5.3), (_mc + 5.0, 5.3)]                              # LED de estado RGB y LED de batería (5 mm)
-# Micromotor Ø6 x 12 (+ contrapeso), eje horizontal sobre el MPU; se mete deslizando desde el lado del contrapeso
-MOTOR = dict(x0=DIV_X1 + 1.5, x1=DIV_X1 + 13.5, z=14.0, d=6.0, fit=0.0, weight_r=3.8, weight_len=4.5)
+# Módulo vibrador PWM (placa de ~23 x 21 x 1,6 con motor plano de Ø10 x 2,7; ~5 mm en total; pines VCC GND IN):
+# sobre los LEDs, con el motor hacia la batería. Dos agujeros de Ø3 a 15 mm en el borde superior (supuesto).
+VIB = dict(x0=_mc - 11.5, x1=_mc + 11.5, z0=-2.0, z1=19.0, y0=-1.6, t=1.6, h=5.0, pitch=15.0, hole_d=3.0, hole_in=2.5)
 
 # Interruptor grande con soporte metálico de 20 mm con agujeros en los extremos (pernos a 14,6 mm entre centros)
 SW = dict(cx=(PB['x0'] + PB['x1']) / 2, cy=-3.75, body=(10.0, 7.0, 7.5), bracket=20.0, pitch=14.6, hole_d=2.2,
@@ -198,7 +201,7 @@ base = base.union(lip).union(lip_root)
 # ───────── 3. Aberturas (ambas mitades) ─────────
 def through_cuts():
     cuts = []
-    for x in (-XI + 3.8, -XI + 7.8, -XI + 11.8):                       # ventilación inferior (cámara del sensor)
+    for x in (-XI + 5.0, -XI + 10.0, -XI + 15.0):                      # ventilación inferior (cámara del sensor)
         cuts.append(box(x - 0.8, x + 0.8, -4.5, 4.5, -H / 2 - 1, -ZI + 0.5))
     for z in (-6.0, -2.0, 2.0, 6.0):                                    # ventilación lateral izquierda
         cuts.append(box(-L / 2 - 1, -XI + 0.5, -4.5, 4.5, z - 0.8, z + 0.8))
@@ -284,15 +287,14 @@ cuts.append(cyl('Y', SENSOR_C, 6.4, FRONT - 1, FRONT + 0.6).cut(cyl('Y', SENSOR_
 # Logo grabado 0,7 mm (rellenar con pintura para que se lea)
 cuts.append(text_on("HEATGUARD CLIP", 4.0, (0.0, 15.5), FRONT, -0.7, inside=False))
 
-# Placa perforada: cuatro apoyos de 2 mm en las esquinas, dos ganchos en el borde izquierdo y uno en el superior
-# (cerca del extremo izquierdo, lejos del interruptor). A la derecha la sujetan la ceja de la base y el USB-C.
+# Placa perforada: cuatro apoyos de 2 mm en las esquinas, dos ganchos en el borde izquierdo y uno en el inferior. A la derecha la sujetan la ceja de la base y el USB-C.
 P = PB
 for x in (P['x0'] + 1.3, P['x1'] - 1.3):
     for z in (P['z0'] + 1.3, P['z1'] - 1.3):
         adds.append(box(x - 1.25, x + 1.25, FI - 0.01, P['yf'] - 0.05, z - 1.25, z + 1.25))
 for z in (P['z0'] + 6.0, P['z1'] - 6.0):
     adds.append(hook(P['x0'] - CL, 'x', z, +1, P['yb'], width=4.0, over_b=0.5))
-adds.append(hook(P['z1'] + CL, 'z', P['x0'] + 3.5, -1, P['yb'], width=4.0, over_b=0.5))
+adds.append(hook(P['z0'] - CL, 'z', (P['x0'] + P['x1']) / 2, +1, P['yb'], width=4.0, over_b=0.5))
 adds.append(outline(P['x0'] - CL, P['x1'] + CL, P['z0'] - CL, P['z1'] + CL))
 X = XIAO
 uz, uy = (X['z0'] + X['z1']) / 2, X['yb'] + 1.63                    # USB-C en la cara de componentes (hacia el dorso)
@@ -320,18 +322,15 @@ adds.append(box(SENSOR_C[0] - 4.0, SENSOR_C[0] + 4.0, S['yb'] + 0.2, S['yb'] + 1
 for edge, side in ((S['x0'] - CL, +1), (S['x1'] + CL, -1)):
     adds.append(hook(edge, 'x', -4.0, side, S['yb'], width=4.0, over_b=0.5))
 
-# Micromotor: eje horizontal, dos abrazaderas en C (abertura 0,8 mm menor que el cuerpo); el contrapeso queda
-# hacia la derecha, con espacio libre para girar
-mr = MOTOR['d'] / 2
-my = FI + MOTOR['weight_r'] + 0.4                       # eje: el contrapeso gira sin tocar la cara interior
-mz = MOTOR['z']
-for xc_m in (MOTOR['x0'] + 2.0, MOTOR['x1'] - 2.0):
-    clip_c = cyl('X', (my, mz), mr + MOTOR['fit'] + 1.8, xc_m - 1.75, xc_m + 1.75)
-    clip_c = clip_c.union(box(xc_m - 1.75, xc_m + 1.75, FI - 0.01, my, mz - mr - 2.0, mz + mr + 2.0))
-    clip_c = clip_c.cut(cyl('X', (my, mz), mr + MOTOR['fit'], xc_m - 2, xc_m + 2))
-    clip_c = clip_c.cut(box(xc_m - 2, xc_m + 2, my + mr * 0.4, my + 6, mz - (mr - 0.4), mz + (mr - 0.4)))   # abertura
-    adds.append(clip_c)
-adds.append(label("MOTOR", (MOTOR['x0'] + MOTOR['x1']) / 2, mz + mr + 2.6, 1.4))
+# Módulo vibrador: dos pilares con perno en sus agujeros (borde superior) y dos apoyos en el borde inferior, por fuera
+# de los tubos de los LEDs y por encima del canal de cables
+V_ = VIB
+for dx in (-V_['pitch'] / 2, V_['pitch'] / 2):
+    xh, zh = (V_['x0'] + V_['x1']) / 2 + dx, V_['z1'] - V_['hole_in']
+    adds.append(cyl('Y', (xh, zh), 2.6, FI - 0.01, V_['y0']))
+    adds.append(cyl('Y', (xh, zh), V_['hole_d'] / 2 - 0.2, V_['y0'] - 0.1, V_['y0'] + V_['t'] + 0.6))
+for xs in (V_['x0'] + 0.5, V_['x1'] - 0.5):
+    adds.append(box(xs - 1.25, xs + 1.25, FI - 0.01, V_['y0'], V_['z0'] + 3.25, V_['z0'] + 5.75))
 
 
 # Canal de cables: de la cámara del sensor a la XIAO, entre la antena y el MPU6050
