@@ -176,6 +176,7 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def export_clean(obj, path):
+    cq.exporters.export(obj, path.replace('.stl', '.step'))
     cq.exporters.export(obj, path, tolerance=0.01, angularTolerance=0.1)
     try:
         import trimesh
