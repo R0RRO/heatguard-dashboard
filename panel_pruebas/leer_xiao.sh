@@ -11,7 +11,7 @@ PORT=$(ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null | head -n 1)
     lsusb 2>/dev/null
   elif [ ! -r "$PORT" ]; then
     echo "ERROR: sin permiso para leer $PORT ($(ls -l "$PORT"))."
-    echo "Solucion: sudo usermod -aG dialout \$USER  (y reiniciar sesion), o ejecutar: sudo ./leer_xiao.sh"
+    echo "Solucion: sudo usermod -aG $(stat -c %G "$PORT") \$USER  (y reiniciar sesion), o ejecutar: sudo ./leer_xiao.sh"
   else
     echo "puerto: $PORT"
     stty -F "$PORT" 115200 raw -echo -hupcl 2>&1

@@ -30,7 +30,7 @@ fi
 
 PORT=$(ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null | head -n 1)
 if [ -z "$PORT" ]; then echo "ERROR: no encuentro la XIAO por USB. Desconéctala, mantén el botón B, conéctala y suelta."; exit 1; fi
-if [ ! -w "$PORT" ]; then echo "ERROR: sin permiso sobre $PORT. Ejecuta: sudo usermod -aG dialout $USER  (y cierra sesión), o usa sudo."; exit 1; fi
+if [ ! -w "$PORT" ]; then echo "ERROR: sin permiso sobre $PORT. Ejecuta: sudo usermod -aG $(stat -c %G "$PORT") $USER  (y cierra sesión), o usa sudo."; exit 1; fi
 
 echo ">> Compilando $SKETCH para la XIAO ESP32-$PLACA ..."
 arduino-cli compile --fqbn "$FQBN" "$SKETCH"
