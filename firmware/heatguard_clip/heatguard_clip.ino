@@ -182,7 +182,7 @@ uint32_t tCambio = 0, tPresion = 0;
 // Equilibrio de brillo del LED de estado: el rojo (220 Ω) se ve más débil que el verde y el azul (100 Ω), así que
 // se bajan verde y azul para que los tres se vean parejos y el amarillo (rojo + verde) no tire a verde.
 // Si se cambia la resistencia del rojo a 100 Ω, volver estos valores a 1.0.
-const float BRILLO_R = 1.0f, BRILLO_G = 0.45f, BRILLO_B = 0.55f;
+const float BRILLO_R = 1.0f, BRILLO_G = 0.25f, BRILLO_B = 0.35f;
 
 void ponerColor(uint8_t r, uint8_t g, uint8_t b) {
   analogWrite(LED_R, (uint8_t)(r * BRILLO_R + 0.5f));
@@ -223,11 +223,11 @@ void tareaLed(uint32_t ahora) {
     return;
   }
   switch (estado) {
-    case OPTIMO:         if (ahora % 3000 < 150) ponerColor(0, 120, 0); else ponerColor(0, 0, 0); break;   // verde parpadeante
-    case CANSANCIO:      ponerColor(200, 90, 0); break;                                                    // amarillo
-    case DESCANSO:       ponerColor(220, 0, 0); break;                                                     // rojo
-    case EN_PAUSA:       ponerColor(0, 0, 160); break;                                                     // azul fijo
-    case PAUSA_CUMPLIDA: if (ahora % 1000 < 500) ponerColor(0, 0, 200); else ponerColor(0, 0, 0); break;   // azul parpadeante
+    case OPTIMO:         if (ahora % 3000 < 150) ponerColor(0, 255, 0); else ponerColor(0, 0, 0); break;   // verde parpadeante
+    case CANSANCIO:      ponerColor(255, 90, 0); break;                                                    // amarillo
+    case DESCANSO:       ponerColor(255, 0, 0); break;                                                     // rojo
+    case EN_PAUSA:       ponerColor(0, 0, 255); break;                                                     // azul fijo
+    case PAUSA_CUMPLIDA: if (ahora % 1000 < 500) ponerColor(0, 0, 255); else ponerColor(0, 0, 0); break;   // azul parpadeante
   }
 }
 
