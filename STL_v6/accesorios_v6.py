@@ -6,9 +6,10 @@ Piezas (CadQuery: python3 accesorios_v6.py):
                                      tornillos M2 x 6. Imprimir con la placa sobre la cama.
   HeatGuard_v6_Placa_Casco.stl       receptor con dorso cóncavo (casco de radio ~110 mm) para cinta VHB o pegamento.
                                      Imprimir con la cara de la montura sobre la cama (el dorso cóncavo queda arriba).
-  HeatGuard_v6_Clip_Receptor.stl     receptor del clip de chaleco (misma orientación que la placa de casco).
-  HeatGuard_v6_Clip_Pinza.stl        lengüeta del chaleco; se desliza en el rebaje del dorso del receptor y se pega con
-                                     gotita. Imprimir de canto (tal como sale), así las capas siguen el perfil de la lengüeta.
+  HeatGuard_v6_Clip_Receptor.stl     receptor redondo (Ø37) del clip de chaleco (misma orientación que la placa de casco).
+  HeatGuard_v6_Clip_Pinza.stl        pinza tipo clip de cinturón (20 mm de ancho); su base plana se pega con gotita al dorso
+                                     del receptor, centrada y con el puente arriba. Imprimir de canto (tal como sale), así
+                                     las capas siguen el perfil de la lengüeta.
 
 Uso: el clip se presenta en vertical (girado 90°), se apoya en el receptor y se gira un cuarto de vuelta hasta que
 queda horizontal y hace clic. Para sacarlo, se gira de vuelta (con algo de fuerza) y se separa.
@@ -53,9 +54,8 @@ BUMP = dict(th=29.0, r=13.2, rs=1.2, h=0.7)   # resalte: esfera de Ø2,4 que sob
 
 HELMET_R = 110.0
 DISC_R = 21.0
-CLIP = dict(x=23.0, z0=-21.0, z1=27.0, r=6.0)
-POCKET = dict(x=13.2, z0=16.0, d=1.5)        # rebaje para la base de la pinza (abierto arriba)
-PINZA = dict(x=13.0, gap_root=3.0, gap_tip=0.6, t=2.2, z_tip=-1.0)
+CLIP = dict(r=18.5)                          # receptor del clip: Ø37 (ranura de la lámina a 15,6 → pared de 2,9)
+PINZA = dict(x=10.0, z0=-15.5, z1=15.5, base_t=1.2, gap_root=3.0, gap_tip=0.6, t=2.2, z_tip=-11.0)
 
 
 # ───────── Utilidades ─────────
@@ -146,28 +146,26 @@ disc = disc.faces("<Y").edges().chamfer(0.8)
 disc = disc.cut(cq.Workplane(obj=cq.Solid.makeSphere(HELMET_R, cq.Vector(0, W_BACK + HELMET_R, 0))))
 casco = receptor(disc)
 
-# Clip de chaleco: receptor rectangular con rebaje abierto arriba para la pinza
-clip_body = rrect_y(-CLIP['x'], CLIP['x'], CLIP['z0'], CLIP['z1'], W_F0, W_BACK, CLIP['r'])
-clip_body = clip_body.faces("<Y").edges().chamfer(0.8)
-clip_body = clip_body.cut(cq.Workplane().box(2 * POCKET['x'], POCKET['d'] + 1, CLIP['z1'] - POCKET['z0'] + 2)
-                          .translate((0, W_BACK - POCKET['d'] + (POCKET['d'] + 1) / 2, (POCKET['z0'] + CLIP['z1'] + 2) / 2)))
+# Clip de chaleco: receptor redondo y compacto (Ø37); la pinza se pega plana sobre su dorso
+clip_body = cyl_y(CLIP['r'], W_F0, W_BACK).faces("<Y").edges().chamfer(0.8)
 clip_rec = receptor(clip_body)
 
-# Pinza: base que entra en el rebaje, puente arriba y lengüeta que baja con la abertura hacia abajo
+# Pinza (tipo clip de cinturón): base plana de 1,2 mm que se pega al dorso, puente arriba y lengüeta que baja
 P = PINZA
-zb0, zb1 = POCKET['z0'] + 0.2, CLIP['z1']
-w_in_root, w_in_tip = W_BACK + P['gap_root'], W_BACK + P['gap_tip']
-z_root = zb1 - 5.0
+zb0, zb1 = P['z0'], P['z1']
+wB = W_BACK + P['base_t']
+w_in_root, w_in_tip = wB + P['gap_root'], wB + P['gap_tip']
+z_root = zb1 - 4.5
 L_t = z_root - P['z_tip']
 th = math.atan((w_in_root - w_in_tip) / L_t)
 tn = P['t'] / math.cos(th)                       # espesor medido en w
-prof = [(W_BACK - POCKET['d'] + 0.15, zb0), (W_BACK, zb0), (W_BACK, z_root - 1.0),
+fx, fz = 4.0 * math.sin(math.radians(35)), 4.0 * math.cos(math.radians(35))
+prof = [(W_BACK, zb0), (wB, zb0), (wB, z_root - 1.0),
         (w_in_root, z_root), (w_in_tip, P['z_tip']),
-        (w_in_tip + 5.0 * math.sin(math.radians(35)), P['z_tip'] - 5.0 * math.cos(math.radians(35))),
-        (w_in_tip + 5.0 * math.sin(math.radians(35)) + 2.0, P['z_tip'] - 5.0 * math.cos(math.radians(35)) + 0.6),
-        (w_in_tip + tn, P['z_tip'] + 0.6), (w_in_root + tn, zb1), (W_BACK - POCKET['d'] + 0.15, zb1)]
+        (w_in_tip + fx, P['z_tip'] - fz), (w_in_tip + fx + 2.0, P['z_tip'] - fz + 0.6),
+        (w_in_tip + tn, P['z_tip'] + 0.6), (w_in_root + tn, zb1), (W_BACK, zb1)]
 pinza = cq.Workplane("YZ", origin=(-P['x'], 0, 0)).polyline(prof).close().extrude(2 * P['x'])
-pinza = pinza.union(cq.Workplane(obj=cq.Solid.makeCylinder(0.9, 2 * P['x'], cq.Vector(-P["x"], W_BACK + 1.1, P["z_tip"] + 0.4),
+pinza = pinza.union(cq.Workplane(obj=cq.Solid.makeCylinder(0.9, 2 * P['x'], cq.Vector(-P["x"], wB + 1.1, P["z_tip"] + 0.4),
                                                          cq.Vector(1, 0, 0))))
 pinza = pinza.edges("|X").fillet(0.4)
 
