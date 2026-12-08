@@ -745,8 +745,9 @@ void setup() {
 #endif
   pinMode(MOTOR, OUTPUT); digitalWrite(MOTOR, LOW);
   pinMode(BOTON, INPUT_PULLUP);
-  pinMode(PIN_USB, INPUT_PULLDOWN);          // sin el divisor conectado queda en bajo (modo normal)
+  pinMode(PIN_USB, INPUT);                   // la 20k del divisor lo mantiene en bajo sin USB (el pulldown interno bajaba el nivel)
   delay(10);
+  Serial.printf("Detector de USB (D5): %s\n", usbConectado() ? "USB enchufado" : "sin USB");
   if (usbConectado()) {
     if (digitalRead(BOTON) == LOW) { modoPruebaUsb = true; Serial.println("USB enchufado + boton: modo normal para pruebas"); }
     else modoCarga();                        // no vuelve: al desenchufar reinicia

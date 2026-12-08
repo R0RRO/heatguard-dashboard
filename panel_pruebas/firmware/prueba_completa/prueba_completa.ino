@@ -57,7 +57,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(MOTOR, OUTPUT); digitalWrite(MOTOR, LOW);
   pinMode(BOTON, INPUT_PULLUP);
-  pinMode(PIN_USB, INPUT_PULLDOWN);
+  pinMode(PIN_USB, INPUT);
   pinMode(BAT_R, OUTPUT); pinMode(BAT_B, OUTPUT);
   led(0, 0, 0); ledBat(0, 0);
 #if defined(ARDUINO_XIAO_ESP32C6)
