@@ -179,10 +179,15 @@ bool presionado = false, largoAvisado = false;
 uint32_t tCambio = 0, tPresion = 0;
 
 // ───────── Salidas ─────────
+// Equilibrio de brillo del LED de estado: el rojo (220 Ω) se ve más débil que el verde y el azul (100 Ω), así que
+// se bajan verde y azul para que los tres se vean parejos y el amarillo (rojo + verde) no tire a verde.
+// Si se cambia la resistencia del rojo a 100 Ω, volver estos valores a 1.0.
+const float BRILLO_R = 1.0f, BRILLO_G = 0.45f, BRILLO_B = 0.55f;
+
 void ponerColor(uint8_t r, uint8_t g, uint8_t b) {
-  analogWrite(LED_R, r);
-  analogWrite(LED_G, g);
-  analogWrite(LED_B, b);
+  analogWrite(LED_R, (uint8_t)(r * BRILLO_R + 0.5f));
+  analogWrite(LED_G, (uint8_t)(g * BRILLO_G + 0.5f));
+  analogWrite(LED_B, (uint8_t)(b * BRILLO_B + 0.5f));
 }
 
 void vibrarPulsos(uint8_t pulsos, uint16_t msOn, uint16_t msOff, uint8_t intensidad) {
