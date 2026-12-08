@@ -36,6 +36,7 @@ echo ">> Compilando $SKETCH para la XIAO ESP32-$PLACA ..."
 arduino-cli compile --fqbn "$FQBN" "$SKETCH"
 echo ">> Subiendo a $PORT ..."
 arduino-cli upload --fqbn "$FQBN" -p "$PORT" "$SKETCH"
+[ -n "$NO_LEER" ] && exit 0
 echo ">> Listo. Leyendo la XIAO ..."
 sleep 3
 ./leer_xiao.sh
