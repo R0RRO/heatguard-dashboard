@@ -5,8 +5,8 @@ conector (8,94 x 3,26 mm), así la ESP queda fija. Una pestaña arriba, por dent
 pared para que no se salga hacia afuera. Se coloca en la mitad de abertura de la tapa antes de cerrar; la base la
 encierra al cerrar.
 
-Imprimir con la cara exterior sobre la cama. Se generan dos ajustes: normal (0,07 mm por lado contra la abertura) y
-suelto (0,15 mm), por si el primero no entra.
+Imprimir con la cara exterior sobre la cama. El agujero impreso sale más chico que el modelo, así que se generan dos
+holguras para el conector: +0,5 mm y +0,8 mm (en ancho y alto). Por fuera, 0,07 mm por lado contra la abertura.
 """
 import os
 import cadquery as cq
@@ -21,7 +21,7 @@ USB_W, USB_H, USB_CL = 8.94, 3.26, 0.1                   # carcasa del USB-C y h
 WALL = L / 2 - XI
 
 
-def collar(fit):
+def collar(fit, extra=0.0):
     oy, oz = OPEN_Y - fit, OPEN_Z - fit
     tube = cq.Workplane("YZ", origin=(XI, 0, 0)).center(uy, uz).rect(2 * oy, 2 * oz).extrude(WALL)
     tab = (cq.Workplane("YZ", origin=(XI - 1.2, 0, 0)).center(uy + OPEN_Y + 0.45, uz)
@@ -30,15 +30,15 @@ def collar(fit):
                     .rect(oy + 0.2, 2 * oz).extrude(1.2))                       # une la pestaña con el tubo
     body = tube.union(tab)
     slot = (cq.Workplane("YZ", origin=(XI - 2, 0, 0)).center(uy, uz)
-            .rect(USB_H + 2 * USB_CL, USB_W + 2 * USB_CL).extrude(WALL + 4)
-            .edges("|X").fillet((USB_H + 2 * USB_CL) / 2 - 0.05))
+            .rect(USB_H + 2 * USB_CL + extra, USB_W + 2 * USB_CL + extra).extrude(WALL + 4)
+            .edges("|X").fillet((USB_H + 2 * USB_CL + extra) / 2 - 0.05))
     # por debajo del conector, la pestaña no baja: ahí está la placa de la XIAO
     return body.cut(slot)
 
 
 OUT = os.environ.get("HG_OUT", os.path.dirname(os.path.abspath(__file__)))
-for fit, name in ((0.07, "normal"), (0.15, "suelto")):
-    c = collar(fit)
+for fit, extra, name in ((0.07, 0.5, "holgura_05"), (0.07, 0.8, "holgura_08")):
+    c = collar(fit, extra)
     if os.environ.get("HG_ARMADO"):
         cq.exporters.export(c, os.path.join(OUT, f"armado_collar_{name}.stl"), tolerance=0.01, angularTolerance=0.1)
     # para imprimir: cara exterior (x = L/2) sobre la cama

@@ -71,7 +71,7 @@ Holguras: 0,4 mm por lado en placas y piezas, 0,2 mm en el cierre.
 
 ## Collar del USB-C (pieza aparte, opcional)
 
-`HeatGuard_v6_Collar_USB_normal.stl` (o `_suelto` si el normal no entra): calza a presión en la abertura del USB-C de
+`HeatGuard_v6_Collar_USB_holgura_05.stl` (o `_holgura_08` si el conector no pasa): calza a presión en la abertura del USB-C de
 la pared derecha y abraza la carcasa metálica del conector, así la XIAO queda fija. Tiene una pestaña arriba, por
 dentro, que apoya en la cara interior de la pared. Se pone en la mitad de abertura de la tapa, con la XIAO ya en su
 lugar, y la base la encierra al cerrar. Imprimir con la cara exterior sobre la cama (generador: `collar_usb_v6.py`).
