@@ -44,7 +44,7 @@ DIV_X0 = -XI + 20.0                                                      # tabiq
 DIV_X1 = DIV_X0 + 1.6
 # Placa perforada: 8 x 12 agujeros, 1,6 mm, sobre cuatro apoyos de 2 mm (soldaduras hacia la tapa)
 PB_COLS = 8
-PB = dict(x0=XI - 0.3 - PB_COLS * 2.54, x1=XI - 0.3, z0=-17.5, z1=-17.5 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
+PB = dict(x0=XI - 2.0 - PB_COLS * 2.54, x1=XI - 2.0, z0=-17.5, z1=-17.5 + 30.48, yf=FI + 2.0, yb=FI + 3.6)
 # XIAO ESP32-C6 soldada con pines macho: plástico de 2,5 mm entre la placa perforada y la XIAO. Filas de pines en
 # las filas superior y 7.ª de la placa; el USB-C (cara de componentes, hacia el dorso) sobresale 1,6 mm del borde.
 _row_top = PB['z1'] - 1.27
@@ -65,7 +65,7 @@ LEDS = [(_mc - 5.0, 5.3), (_mc + 5.0, 5.3)]                              # LED d
 VIB = dict(x0=_mc - 11.5, x1=_mc + 11.5, z0=-2.0, z1=19.0, y0=-1.6, t=1.6, h=5.0, pitch=15.0, hole_d=3.0, hole_in=2.5)
 
 # Interruptor grande con soporte metálico de 20 mm con agujeros en los extremos (pernos a 14,6 mm entre centros)
-SW = dict(cx=XI - 11.5, cy=-3.75, body=(10.0, 7.0, 7.5), bracket=20.0, pitch=14.6, hole_d=2.2,
+SW = dict(cx=(PB['x0'] + PB['x1']) / 2, cy=-3.75, body=(10.0, 7.0, 7.5), bracket=20.0, pitch=14.6, hole_d=2.2,
           lever=(3.0, 2.0), travel=2.5, slot_w=3.5)        # ranura: largo 6,1, ancho 3,5
 # Botón de hidratación: pulsador 6 x 6 (alto 5 con el vástago) bajo una tapa impresa de 10 x 7
 BTN = dict(cx=SENSOR_C[0], cy=-3.85, cap=(10.0, 7.4), tact=6.0)
@@ -173,7 +173,7 @@ def snap(u0, length, d, t, barb_h):
 BUTT_L, BUTT_H, BUTT_T = 3.0, 4.0, 1.2
 SNAPS = [  # (pared, centro a lo largo de la pared, largo, espesor, diente)  deformación ≈ 12·diente·espesor/largo² ≈ 2 %
     ('abajo', DIV_X0 + 11.5, 22.0, 1.3, 0.7), ('abajo', DIV_X0 + 35.5, 22.0, 1.3, 0.7),
-    ('arriba', DIV_X0 + 13.8, 24.0, 1.3, 0.8)]
+    ('arriba', (DIV_X0 + 1.0 + SW['cx'] - 11.0) / 2, 24.0, 1.3, 0.8)]
 for wall, c, ln, t_s, b_s in SNAPS:
     d = ZI if wall in ('abajo', 'arriba') else XI
     # u a lo largo de la pared en el sistema local (pared inferior); después se rota
@@ -298,15 +298,8 @@ adds.append(hook(P['z0'] - CL, 'z', (P['x0'] + P['x1']) / 2, +1, P['yb'], width=
 adds.append(outline(P['x0'] - CL, P['x1'] + CL, P['z0'] - CL, P['z1'] + CL))
 X = XIAO
 uz, uy = (X['z0'] + X['z1']) / 2, X['yb'] + 1.63                    # USB-C en la cara de componentes (hacia el dorso)
-# La XIAO entra en la pared: el borde de la placa queda dentro de un rebaje de la pared y el USB-C, al ras de la cara
-# exterior, en una abertura a su medida (molde): así la ESP queda fija y el cable entra hasta el fondo.
-USB_W, USB_H, USB_CL = 8.94, 3.26, 0.1                              # carcasa del conector USB-C de la XIAO
-usb_cut = (cq.Workplane("YZ", origin=(XI - 1.0, 0, 0)).center(uy, uz)
-           .rect(USB_H + 2 * USB_CL, USB_W + 2 * USB_CL).extrude(L / 2 + 1 - (XI - 1.0))
-           .edges("|X").fillet((USB_H + 2 * USB_CL) / 2 - 0.05))
-usb_cut = usb_cut.union(box(L / 2 - 0.5, L / 2 + 1, uy - 2.9, uy + 2.9, uz - 6.0, uz + 6.0))   # rebaje de 0,5 para el enchufe
+usb_cut = box(XI - 1, L / 2 + 1, uy - 2.6, uy + 2.6, uz - 5.4, uz + 5.4)
 cuts.append(usb_cut)
-cuts.append(box(XI - 1.0, X['x1'] + 0.15, X['yf'] - 0.15, X['yb'] + 0.15, X['z0'] - 0.2, X['z1'] + 0.2))   # borde de la placa
 
 # MPU6050 (GY-521): apoyada en la cara interior; dos pernos que entran en sus agujeros (esquinas del borde inferior)
 # y dos ganchos a la altura de la placa

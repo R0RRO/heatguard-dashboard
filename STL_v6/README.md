@@ -5,11 +5,8 @@ LEDs RGB de 5 mm cátodo común, pulsadores 6 × 6 × 5, placa perforada doble c
 
 - Placa perforada cortada a **8 × 12 agujeros (20,3 × 30,5 mm)**, sobre cuatro apoyos de 2 mm (soldaduras hacia la
   tapa; colas recortadas a ~1,5 mm). Dos ganchos a la izquierda y uno abajo.
-- XIAO ESP32-C6 soldada con pines macho (plástico de 2,5 mm) en las filas 0 y 6, con 1,6 mm de la XIAO fuera del
-  borde de la placa perforada. Ese borde entra en un rebaje de la pared derecha y el USB-C queda al ras de la cara
-  exterior, en una abertura a su medida (8,94 × 3,26 mm + 0,1 por lado, esquinas redondas) con un rebaje de 0,5 mm
-  para el enchufe: la ESP queda fija y el cable entra hasta el fondo. Montaje: entrar primero el lado del USB, en
-  ángulo, y bajar el otro extremo hasta que los ganchos hagan clic. Debajo, 6 resistencias acostadas (filas 7–10) y la fila 11 como bus de GND.
+- XIAO ESP32-C6 soldada con pines macho (plástico de 2,5 mm) en las filas 0 y 6, USB-C 1,6 mm fuera del borde
+  hacia la abertura de la pared. Debajo, 6 resistencias acostadas (filas 7–10) y la fila 11 como bus de GND.
 - Módulo vibrador (≈ 23 × 21 × 5 mm, motor plano Ø10): reemplaza al motor de Ø6, el 2N2222, la 1k y el 1N4148.
   Va sobre los dos LEDs, con el motor hacia la batería; dos pilares con perno en sus agujeros (Ø3 a 15 mm, borde
   superior: supuesto) y dos apoyos abajo. VCC a la batería después del interruptor (arranca desde ~3,7 V), IN a D7.
