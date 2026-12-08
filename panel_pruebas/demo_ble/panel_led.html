@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatGuard · prueba de los LEDs</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --sub:#6b6b66; --line:#e2e0da; --acc:#e8501e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  .sub { color:var(--sub); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:14px; }
+  .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  button { font:inherit; padding:9px 16px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.main { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  #estado { font-weight:600; } .ok { color:#1f8a3b; } .err { color:#c0392b; } .wait { color:#b7791f; }
+  .preview { width:84px; height:84px; border-radius:50%; background:#000; border:2px solid var(--line); flex:none;
+             box-shadow:0 0 0 rgba(0,0,0,0); transition:background .1s, box-shadow .1s; }
+  .canal { display:grid; grid-template-columns:70px 1fr 48px; align-items:center; gap:10px; margin:6px 0; }
+  .canal input { width:100%; } .canal b { font-variant-numeric:tabular-nums; text-align:right; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chips button { display:flex; align-items:center; gap:8px; }
+  .dot { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.15); }
+  .off { pointer-events:none; opacity:.45; }
+  code { background:#f0eee9; padding:1px 5px; border-radius:5px; }
+  ul { margin:6px 0 0; padding-left:20px; } li { margin:3px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba de los LEDs</h1>
+  <div class="sub">HeatGuard Clip · se conecta por Bluetooth al firmware que ya tiene la XIAO (no hay que volver a cargarlo).
+    El USB solo le da energía.</div>
+
+  <section class="card">
+    <div class="row">
+      <button class="main" id="conectar">Conectar al clip</button>
+      <span id="estado" class="sub">Sin conectar</span>
+    </div>
+    <div class="sub" id="aviso" style="margin-top:8px"></div>
+  </section>
+
+  <div id="controles" class="off">
+    <section class="card">
+      <div class="row" style="align-items:flex-start">
+        <div class="preview" id="preview"></div>
+        <div style="flex:1; min-width:260px">
+          <h2>Canales (PWM 0–255)</h2>
+          <div class="canal"><span>Rojo · D6</span><input type="range" id="r" min="0" max="255" value="0"><b id="rv">0</b></div>
+          <div class="canal"><span>Verde · D3</span><input type="range" id="g" min="0" max="255" value="0"><b id="gv">0</b></div>
+          <div class="canal"><span>Azul · D2</span><input type="range" id="b" min="0" max="255" value="0"><b id="bv">0</b></div>
+          <div class="row" style="margin-top:8px">
+            <input type="color" id="picker" value="#000000" title="Elegir color">
+            <button id="apagar">Apagar</button>
+            <label class="sub"><input type="checkbox" id="mantener" checked> Mantener el color (si no, el clip vuelve a su
+              estado normal a los 20 s)</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="align-items:flex-start">
+        <div class="preview" id="previewBat"></div>
+        <div style="flex:1; min-width:260px">
+          <h2>LED de batería (PWM 0–255)</h2>
+          <div class="canal"><span>Rojo · D9</span><input type="range" id="br" min="0" max="255" value="0"><b id="brv">0</b></div>
+          <div class="canal"><span>Azul · D10</span><input type="range" id="bb" min="0" max="255" value="0"><b id="bbv">0</b></div>
+          <div class="row" style="margin-top:8px">
+            <button id="batRojo">Rojo</button><button id="batAzul">Azul</button><button id="batApagar">Apagar</button>
+            <span class="sub">Si al pedir rojo se enciende azul, las patas R y B están cruzadas.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Colores del clip</h2>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="card">
+      <h2>Revisar cada pata</h2>
+      <div class="row">
+        <button id="secuencia">Probar rojo → verde → azul</button>
+        <span class="sub" id="secTxt">Enciende cada color solo, 1,5 s cada uno.</span>
+      </div>
+      <ul class="sub">
+        <li>Si un color enciende otro distinto (por ejemplo, pides rojo y sale azul), esas dos patas están cruzadas.</li>
+        <li>Si un color no enciende, revisa esa pata, su resistencia o la soldadura en la XIAO.</li>
+        <li>Si al apagar todo queda encendido y al subir un canal se apaga, el LED es de ánodo común (el firmware espera cátodo común).</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card sub">
+    Funciona en Chrome o Edge, con el Bluetooth del PC encendido. Si el botón no encuentra el clip: revisa que el
+    celular no esté conectado a él (solo acepta una conexión a la vez) y reinicia la XIAO.
+  </section>
+</main>
+<script>
+const SVC_MOV = '7a1e0001-4865-6174-4775-617264436c70';
+const CH_LED  = '7a1e0005-4865-6174-4775-617264436c70';
+const $ = id => document.getElementById(id);
+let device = null, ledChar = null, enviando = false, pendiente = null, timerMantener = null, secuenciaOn = false;
+const color = { r: 0, g: 0, b: 0 };
+const bat = { r: 0, b: 0 };
+
+const PRESETS = [
+  ['Óptimo (verde)', 0, 255, 0], ['Cansancio (amarillo)', 255, 160, 0], ['Toca descanso (rojo)', 255, 0, 0],
+  ['Pausa (azul)', 0, 0, 255], ['Blanco', 255, 255, 255], ['Apagado', 0, 0, 0],
+];
+
+function estado(txt, cls) { const e = $('estado'); e.textContent = txt; e.className = cls || 'sub'; }
+function hex(n) { return n.toString(16).padStart(2, '0'); }
+
+function pintar() {
+  for (const k of ['r', 'g', 'b']) { $(k).value = color[k]; $(k + 'v').textContent = color[k]; }
+  const css = `rgb(${color.r},${color.g},${color.b})`;
+  $('preview').style.background = css;
+  $('preview').style.boxShadow = (color.r + color.g + color.b) ? `0 0 26px ${css}` : 'none';
+  $('picker').value = '#' + hex(color.r) + hex(color.g) + hex(color.b);
+  $('br').value = bat.r; $('brv').textContent = bat.r; $('bb').value = bat.b; $('bbv').textContent = bat.b;
+  const cb = `rgb(${bat.r},0,${bat.b})`;
+  $('previewBat').style.background = cb;
+  $('previewBat').style.boxShadow = (bat.r + bat.b) ? `0 0 26px ${cb}` : 'none';
+}
+
+async function enviar() {
+  if (!ledChar) return;
+  if (enviando) { pendiente = true; return; }
+  enviando = true;
+  try {
+    const d = new Uint8Array([color.r, color.g, color.b, bat.r, bat.b]);
+    if (ledChar.writeValueWithoutResponse) await ledChar.writeValueWithoutResponse(d); else await ledChar.writeValue(d);
+  } catch (e) { $('aviso').textContent = 'No se pudo enviar: ' + e.message; }
+  enviando = false;
+  if (pendiente) { pendiente = false; enviar(); }
+}
+
+function poner(r, g, b) { color.r = r; color.g = g; color.b = b; pintar(); enviar(); }
+
+function mantener() {
+  clearInterval(timerMantener);
+  if ($('mantener').checked) timerMantener = setInterval(() => { if (!secuenciaOn) enviar(); }, 12000);
+}
+
+async function conectar() {
+  if (!navigator.bluetooth) {
+    estado('Este navegador no tiene Bluetooth web', 'err');
+    $('aviso').textContent = 'Ábrelo en Chrome o Edge desde http://localhost (usa abrir_panel_led.bat).';
+    return;
+  }
+  try {
+    estado('Buscando el clip…', 'wait');
+    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'HeatGuard Clip' }], optionalServices: [SVC_MOV] });
+    device.addEventListener('gattserverdisconnected', () => {
+      ledChar = null; $('controles').classList.add('off'); estado('Se desconectó', 'err'); $('conectar').disabled = false;
+    });
+    const server = await device.gatt.connect();
+    ledChar = await (await server.getPrimaryService(SVC_MOV)).getCharacteristic(CH_LED);
+    estado('Conectado a ' + device.name, 'ok');
+    $('aviso').textContent = '';
+    $('controles').classList.remove('off');
+    $('conectar').disabled = true;
+    mantener();
+  } catch (e) {
+    if (e.name === 'NotFoundError') { estado('Sin conectar', 'sub'); return; }
+    estado('No se pudo conectar', 'err');
+    $('aviso').textContent = e.message + (String(e.message).includes('Bluetooth') ? ' (¿está encendido el Bluetooth del PC?)' : '');
+  }
+}
+
+for (const k of ['r', 'g', 'b']) $(k).addEventListener('input', e => { color[k] = +e.target.value; pintar(); enviar(); });
+$('picker').addEventListener('input', e => {
+  const v = e.target.value; poner(parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16));
+});
+$('apagar').onclick = () => poner(0, 0, 0);
+for (const k of ['br', 'bb']) $(k).addEventListener('input', e => { bat[k === 'br' ? 'r' : 'b'] = +e.target.value; pintar(); enviar(); });
+const ponerBat = (r, b) => { bat.r = r; bat.b = b; pintar(); enviar(); };
+$('batRojo').onclick = () => ponerBat(255, 0);
+$('batAzul').onclick = () => ponerBat(0, 255);
+$('batApagar').onclick = () => ponerBat(0, 0);
+$('mantener').onchange = mantener;
+$('conectar').onclick = conectar;
+for (const [t, r, g, b] of PRESETS) {
+  const bt = document.createElement('button');
+  bt.innerHTML = `<span class="dot" style="background:rgb(${r},${g},${b})"></span>${t}`;
+  bt.onclick = () => poner(r, g, b);
+  $('chips').appendChild(bt);
+}
+$('secuencia').onclick = async () => {
+  if (secuenciaOn) return;
+  secuenciaOn = true; $('secuencia').disabled = true;
+  for (const [t, c] of [['Rojo', [255, 0, 0]], ['Verde', [0, 255, 0]], ['Azul', [0, 0, 255]]]) {
+    $('secTxt').textContent = 'Ahora debería verse: ' + t;
+    poner(...c); await new Promise(r => setTimeout(r, 1500));
+  }
+  poner(0, 0, 0); $('secTxt').textContent = 'Listo. Enciende cada color solo, 1,5 s cada uno.';
+  secuenciaOn = false; $('secuencia').disabled = false;
+};
+pintar();
+</script>
+</body>
+</html>

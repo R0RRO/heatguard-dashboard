@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lee durante 15 s lo que la XIAO envía por USB y lo guarda en xiao_serial.txt (solo lectura).
+# Lee lo que la XIAO envía por USB (15 s, o SEGUNDOS=60 ./leer_xiao.sh) y lo guarda en xiao_serial.txt.
 cd "$(dirname "$0")"
 OUT=xiao_serial.txt
 PORT=$(ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null | head -n 1)
@@ -15,8 +15,8 @@ PORT=$(ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null | head -n 1)
   else
     echo "puerto: $PORT"
     stty -F "$PORT" 115200 raw -echo -hupcl 2>&1
-    echo "----- datos (15 s) -----"
-    timeout 15 cat "$PORT" 2>&1
+    echo "----- datos (${SEGUNDOS:-15} s) -----"
+    timeout "${SEGUNDOS:-15}" cat "$PORT" 2>&1
     echo
     echo "----- fin -----"
   fi
