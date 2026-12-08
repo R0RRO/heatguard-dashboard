@@ -39,6 +39,10 @@ void iniciarAHT() {
 }
 
 bool leerAHT(float &t, float &h) {
+  // Diagnóstico: primero solo leer el estado (no gasta energía); si eso ya falla, el problema es de conexión
+  int n0 = Wire.requestFrom(0x38, 1);
+  uint8_t st0 = n0 == 1 ? Wire.read() : 0;
+  Serial.printf("  AHT20    estado antes de medir: %s 0x%02X\n", n0 == 1 ? "leído" : "NO se pudo leer", st0);
   for (int intento = 0; intento < 3; intento++) {
     Wire.beginTransmission(0x38); Wire.write(0xAC); Wire.write(0x33); Wire.write(0x00);
     if (Wire.endTransmission() != 0) { delay(20); continue; }
@@ -56,6 +60,8 @@ bool leerAHT(float &t, float &h) {
       }
       delay(20);
     }
+    Serial.println("  AHT20    dejó de responder al medir: esperando 1 s y reintentando");
+    delay(1000);
     iniciarAHT();
   }
   return false;
