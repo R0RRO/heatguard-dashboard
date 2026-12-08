@@ -20,6 +20,45 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN);
   Wire.setClock(100000);
   Serial.println("\n=== Prueba de sensores HeatGuard ===  (SDA = D4, SCL = D8)");
+  iniciarAHT();
+}
+
+// AHT20: reinicio suave y calibración (comando 0xBE; el AHT10 usa 0xE1)
+uint8_t estadoAHT() { uint8_t st = 0; if (Wire.requestFrom(0x38, 1) == 1) st = Wire.read(); return st; }
+void iniciarAHT() {
+  if (!existe(0x38)) return;
+  Wire.beginTransmission(0x38); Wire.write(0xBA); Wire.endTransmission();     // reinicio suave
+  delay(25);
+  uint8_t st = estadoAHT();
+  if (!(st & 0x08)) {
+    Wire.beginTransmission(0x38); Wire.write(0xBE); Wire.write(0x08); Wire.write(0x00); Wire.endTransmission();
+    delay(15);
+    st = estadoAHT();
+  }
+  Serial.printf("AHT20 estado 0x%02X (%s)\n", st, (st & 0x08) ? "calibrado" : "SIN calibrar");
+}
+
+bool leerAHT(float &t, float &h) {
+  for (int intento = 0; intento < 3; intento++) {
+    Wire.beginTransmission(0x38); Wire.write(0xAC); Wire.write(0x33); Wire.write(0x00);
+    if (Wire.endTransmission() != 0) { delay(20); continue; }
+    delay(85);
+    for (int espera = 0; espera < 5; espera++) {
+      uint8_t d[7] = {0};
+      int n = Wire.requestFrom(0x38, 7);
+      for (int i = 0; i < n; i++) d[i] = Wire.read();
+      if (n >= 6 && !(d[0] & 0x80)) {
+        uint32_t rh = ((uint32_t)d[1] << 12) | ((uint32_t)d[2] << 4) | (d[3] >> 4);
+        uint32_t rt = (((uint32_t)d[3] & 0x0F) << 16) | ((uint32_t)d[4] << 8) | d[5];
+        if (rh == 0 && rt == 0) break;
+        h = rh * 100.0 / 1048576.0; t = rt * 200.0 / 1048576.0 - 50.0;
+        return true;
+      }
+      delay(20);
+    }
+    iniciarAHT();
+  }
+  return false;
 }
 
 void loop() {
@@ -32,6 +71,7 @@ void loop() {
   // MPU6050
   if (existe(0x68)) {
     escribir(0x68, 0x6B, 0x00);                               // despertar
+    escribir(0x68, 0x1C, 0x00);                               // acelerómetro ±2 g (16384 por g)
     uint8_t d[14];
     if (leer(0x68, 0x3B, d, 14) == 14) {
       float ax = (int16_t)(d[0] << 8 | d[1]) / 16384.0f, ay = (int16_t)(d[2] << 8 | d[3]) / 16384.0f, az = (int16_t)(d[4] << 8 | d[5]) / 16384.0f;
@@ -40,25 +80,18 @@ void loop() {
     }
   } else Serial.println("  MPU6050  NO responde (0x68)");
 
-  // AHT20
-  if (existe(0x38)) {
-    Wire.beginTransmission(0x38); Wire.write(0xAC); Wire.write(0x33); Wire.write(0x00); Wire.endTransmission();
-    delay(90);
-    uint8_t d[6] = {0};
-    Wire.requestFrom(0x38, 6); for (int i = 0; i < 6 && Wire.available(); i++) d[i] = Wire.read();
-    if (d[0] & 0x80) Serial.println("  AHT20    ocupado, se reintenta en la próxima vuelta");
-    else {
-      uint32_t rh = ((uint32_t)d[1] << 12) | ((uint32_t)d[2] << 4) | (d[3] >> 4);
-      uint32_t rt = (((uint32_t)d[3] & 0x0F) << 16) | ((uint32_t)d[4] << 8) | d[5];
-      Serial.printf("  AHT20    OK  temperatura %.1f C   humedad %.1f %%\n", rt * 200.0 / 1048576.0 - 50.0, rh * 100.0 / 1048576.0);
-    }
-  } else Serial.println("  AHT20    NO responde (0x38)");
-
   // BMP280 (solo se confirma el chip)
   uint8_t bmp = existe(0x77) ? 0x77 : (existe(0x76) ? 0x76 : 0);
   if (bmp) { uint8_t id = 0; leer(bmp, 0xD0, &id, 1);
     Serial.printf("  BMP280   %s en 0x%02X (id 0x%02X)\n", id == 0x58 ? "OK" : (id == 0x60 ? "es un BME280" : "responde, id raro"), bmp, id); }
   else Serial.println("  BMP280   NO responde (0x76/0x77)  (no lo usa el firmware: no es grave)");
+
+  // AHT20
+  if (existe(0x38)) {
+    float t, h;
+    if (leerAHT(t, h)) Serial.printf("  AHT20    OK  temperatura %.1f C   humedad %.1f %%\n", t, h);
+    else Serial.println("  AHT20    responde pero no entrega medición (revisar 3V3/GND del módulo)");
+  } else Serial.println("  AHT20    NO responde (0x38)");
 
   // Batería
   uint32_t mv = 0; for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BATERIA);

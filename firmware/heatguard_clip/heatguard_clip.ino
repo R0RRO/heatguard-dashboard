@@ -342,8 +342,17 @@ void procesarIMU(float dt, uint32_t ahora) {
 void detectarSensor() {
   if (existe(AHT)) {
     tipoSensor = 1;
-    Wire.beginTransmission(AHT); Wire.write(0xE1); Wire.write(0x08); Wire.write(0x00); Wire.endTransmission();
-    delay(20);
+    // Reinicio suave y calibración si hace falta: 0xBE en el AHT20; si sigue sin calibrar, 0xE1 (AHT10)
+    Wire.beginTransmission(AHT); Wire.write(0xBA); Wire.endTransmission();
+    delay(25);
+    uint8_t st = 0;
+    if (Wire.requestFrom(AHT, (uint8_t)1) == 1) st = Wire.read();
+    if (!(st & 0x08)) {
+      Wire.beginTransmission(AHT); Wire.write(0xBE); Wire.write(0x08); Wire.write(0x00); Wire.endTransmission();
+      delay(15);
+      if (Wire.requestFrom(AHT, (uint8_t)1) == 1) st = Wire.read();
+      if (!(st & 0x08)) { Wire.beginTransmission(AHT); Wire.write(0xE1); Wire.write(0x08); Wire.write(0x00); Wire.endTransmission(); delay(20); }
+    }
   } else if (existe(HTU)) tipoSensor = 2;
   else tipoSensor = 0;
 }
