@@ -674,6 +674,11 @@ BLECharacteristic *crear(BLEService *s, BLEUUID uuid) {
 // ───────── Arranque ─────────
 void setup() {
   Serial.begin(115200);
+#if defined(ARDUINO_XIAO_ESP32C6)
+  // XIAO ESP32-C6: GPIO3 en LOW activa el control del switch de RF y GPIO14 en LOW elige la antena cerámica integrada
+  pinMode(3, OUTPUT); digitalWrite(3, LOW);
+  pinMode(14, OUTPUT); digitalWrite(14, LOW);
+#endif
   cargarConfig();
   pinMode(MOTOR, OUTPUT); digitalWrite(MOTOR, LOW);
   pinMode(BOTON, INPUT_PULLUP);
