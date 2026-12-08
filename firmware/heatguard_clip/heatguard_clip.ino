@@ -84,7 +84,7 @@ Preferences prefs;                         // la configuración recibida se guar
 // Panel de pruebas (panel_pruebas/demo_ble)
 #define UUID_MOV_SERV   "7a1e0001-4865-6174-4775-617264436c70"
 #define UUID_PAQ_CHAR   "7a1e0004-4865-6174-4775-617264436c70"   // pasos, rumbo e inclinación
-#define UUID_LED_CHAR   "7a1e0005-4865-6174-4775-617264436c70"   // escribir R, G, B
+#define UUID_LED_CHAR   "7a1e0005-4865-6174-4775-617264436c70"   // escribir R, G, B (+ rojo y azul del LED de batería)
 #define UUID_MOT_CHAR   "7a1e0006-4865-6174-4775-617264436c70"   // escribir intensidad, décimas de s
 #define UUID_BTN_CHAR   "7a1e0007-4865-6174-4775-617264436c70"   // presionado, último evento, contador
 
@@ -125,6 +125,7 @@ BLECharacteristic *cTele, *cCmd, *cTemp, *cHum, *cBat, *cPaq, *cLed, *cMot, *cBt
 volatile bool conectado = false;
 volatile uint8_t cmdPendiente = 0, cmdArg = 0;
 volatile uint32_t pruebaHasta = 0;         // mientras no pase, mandan el LED y el motor del panel de pruebas
+volatile bool batPrueba = false;           // el panel de pruebas encendió el LED de batería
 
 // ───────── Estado ─────────
 const uint8_t AHT = 0x38, HTU = 0x40, MPU = 0x68;
@@ -217,6 +218,7 @@ void vibrarPausaCumplida() { vibrarPulsos(3, 450, 300, 255); }   // 3 pulsos lar
 // LED de estado según el estado del clip
 void tareaLed(uint32_t ahora) {
   if ((int32_t)(pruebaHasta - ahora) > 0) return;                    // manda el panel de pruebas
+  if (batPrueba) { analogWrite(BAT_R, 0); analogWrite(BAT_B, 0); batPrueba = false; }   // fin de la prueba
   if ((int32_t)(fxHasta - ahora) > 0) {                              // destello de un evento
     bool on = fxPeriodo == 0 || (ahora % fxPeriodo) < fxPeriodo / 2;
     if (on) ponerColor(fxR, fxG, fxB); else ponerColor(0, 0, 0);
@@ -651,7 +653,9 @@ class CmdCallbacks : public BLECharacteristicCallbacks {
 class LedCallbacks : public BLECharacteristicCallbacks {   // panel de pruebas
   void onWrite(BLECharacteristic *c) override {
     uint8_t *d = c->getData();
-    if (c->getLength() >= 3) { pruebaHasta = millis() + PRUEBA_MS; ponerColor(d[0], d[1], d[2]); }
+    size_t n = c->getLength();
+    if (n >= 3) { pruebaHasta = millis() + PRUEBA_MS; ponerColor(d[0], d[1], d[2]); }
+    if (n >= 5) { analogWrite(BAT_R, d[3]); analogWrite(BAT_B, d[4]); batPrueba = true; }   // LED de batería (rojo, azul)
   }
 };
 
