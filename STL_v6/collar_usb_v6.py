@@ -21,7 +21,7 @@ USB_W, USB_H, USB_CL = 8.94, 3.26, 0.1                   # carcasa del USB-C y h
 WALL = L / 2 - XI
 
 
-def collar(fit, extra=0.0):
+def collar(fit, extra=0.0, techo=0.0):
     oy, oz = OPEN_Y - fit, OPEN_Z - fit
     tube = cq.Workplane("YZ", origin=(XI, 0, 0)).center(uy, uz).rect(2 * oy, 2 * oz).extrude(WALL)
     tab = (cq.Workplane("YZ", origin=(XI - 1.2, 0, 0)).center(uy + OPEN_Y + 0.45, uz)
@@ -29,6 +29,10 @@ def collar(fit, extra=0.0):
     tab = tab.union(cq.Workplane("YZ", origin=(XI - 1.2, 0, 0)).center(uy + oy / 2 + 0.1, uz)
                     .rect(oy + 0.2, 2 * oz).extrude(1.2))                       # une la pestaña con el tubo
     body = tube.union(tab)
+    if techo > 0:   # techo hacia adentro sobre el conector (sin paredes: al lado del USB están los botones B y R)
+        y0 = uy + (USB_H + 2 * USB_CL + extra) / 2
+        body = body.union(cq.Workplane("YZ", origin=(XI - techo, 0, 0)).center(y0 + 0.45, uz)
+                          .rect(0.9, 2 * oz).extrude(techo + 0.01))
     slot = (cq.Workplane("YZ", origin=(XI - 2, 0, 0)).center(uy, uz)
             .rect(USB_H + 2 * USB_CL + extra, USB_W + 2 * USB_CL + extra).extrude(WALL + 4)
             .edges("|X").fillet((USB_H + 2 * USB_CL + extra) / 2 - 0.05))
@@ -37,8 +41,9 @@ def collar(fit, extra=0.0):
 
 
 OUT = os.environ.get("HG_OUT", os.path.dirname(os.path.abspath(__file__)))
-for fit, extra, name in ((0.07, 0.5, "holgura_05"), (0.07, 0.8, "holgura_08")):
-    c = collar(fit, extra)
+for fit, extra, techo, name in ((0.07, 0.5, 0.0, "holgura_05"), (0.07, 0.8, 0.0, "holgura_08"),
+                                (0.07, 0.5, 3.0, "holgura_05_tunel_largo")):
+    c = collar(fit, extra, techo)
     if os.environ.get("HG_ARMADO"):
         cq.exporters.export(c, os.path.join(OUT, f"armado_collar_{name}.stl"), tolerance=0.01, angularTolerance=0.1)
     # para imprimir: cara exterior (x = L/2) sobre la cama
