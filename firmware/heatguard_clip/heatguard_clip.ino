@@ -46,10 +46,11 @@
 // ───────── Pines ─────────
 const int SDA_PIN = D4, SCL_PIN = D8;
 const int LED_R = D6, LED_G = D3, LED_B = D2;
-const int BAT_R = D9, BAT_B = D10;
+const int BAT_R = D9, BAT_B = D10;          // LED de batería: rojo y verde (en D10 va la pata verde)
 const int MOTOR = D7;
 const int BOTON = D0;
 const int PIN_BATERIA = D1;
+const int PIN_USB = D5;                     // 5V del USB por un divisor 10k / 20k: en alto = enchufado (cargando)
 
 // ───────── Parámetros (reglas del prototipo, sin validar; el panel puede cambiarlos) ─────────
 const uint32_t PERIODO_ENV_MS = 2000;      // lectura de temperatura y humedad, y envío de telemetría
@@ -233,6 +234,51 @@ void tareaLed(uint32_t ahora) {
   }
 }
 
+// ───────── Modo carga ─────────
+// Con el USB enchufado el clip solo carga: sin Bluetooth, sensores ni motor, y la CPU al mínimo, para que toda la
+// corriente del cargador vaya a la batería. Solo el LED de batería indica:
+//   rojo, un destello cada 10 s: batería baja (< 20 %) · verde, un destello cada 10 s: cargando
+//   verde fijo: 95 % o más · LED de estado amarillo parpadeante: problema (batería no detectada o fuera de rango)
+// Al desenchufar, el clip se reinicia en modo normal. Para usarlo con el USB enchufado (pruebas o programación),
+// encenderlo con el botón presionado. El % mientras carga es aproximado (el cargador sube el voltaje medido).
+bool modoPruebaUsb = false;
+bool usbConectado() { return digitalRead(PIN_USB) == HIGH; }
+uint8_t bateriaPct(float v);
+float leerBateria();
+void ponerColor(uint8_t r, uint8_t g, uint8_t b);
+
+void modoCarga() {
+  Serial.println("USB enchufado: modo carga (sin Bluetooth, sensores ni motor). Para probar con USB, encender con el boton presionado.");
+  setCpuFrequencyMhz(80);
+  digitalWrite(MOTOR, LOW);
+  pinMode(BAT_R, OUTPUT); pinMode(BAT_B, OUTPUT);
+  uint32_t tLectura = 0, tDesenchufe = 0, tLog = 0;
+  float v = leerBateria();
+  while (true) {
+    uint32_t ahora = millis();
+    if (!usbConectado()) {                                   // desenchufado (con 1 s de margen): volver a modo normal
+      if (!tDesenchufe) tDesenchufe = ahora | 1;
+      else if (ahora - tDesenchufe > 1000) { analogWrite(BAT_R, 0); analogWrite(BAT_B, 0); ponerColor(0, 0, 0); ESP.restart(); }
+    } else tDesenchufe = 0;
+    if (ahora - tLectura >= 5000) { v = leerBateria(); tLectura = ahora; }
+    uint8_t pct = bateriaPct(v);
+    bool problema = v < 2.8f || v > 4.35f;
+    if (problema) {
+      bool on = (ahora % 1000) < 500;
+      if (on) ponerColor(255, 70, 0); else ponerColor(0, 0, 0);
+      analogWrite(BAT_R, 0); analogWrite(BAT_B, 0);
+    } else {
+      ponerColor(0, 0, 0);
+      bool destello = (ahora % 10000) < 250;
+      if (pct >= 95)      { analogWrite(BAT_R, 0); analogWrite(BAT_B, 255); }
+      else if (pct < 20)  { analogWrite(BAT_R, destello ? 255 : 0); analogWrite(BAT_B, 0); }
+      else                { analogWrite(BAT_R, 0); analogWrite(BAT_B, destello ? 255 : 0); }
+    }
+    if (ahora - tLog >= 10000) { tLog = ahora; Serial.printf("Cargando: %.2f V (~%u %%)%s\n", v, pct, problema ? "  PROBLEMA" : ""); }
+    delay(20);
+  }
+}
+
 // ───────── Batería ─────────
 // Porcentaje aproximado según el voltaje de una LiPo en reposo (curva típica, no medida en esta batería)
 uint8_t bateriaPct(float v) {
@@ -251,7 +297,7 @@ float leerBateria() {
 }
 
 // Al encender, 3 segundos con el nivel de batería en el LED de batería:
-//   0-20 %: rojo parpadeante · 20-50 %: rojo · 50-80 %: azul parpadeante · 80 % o más: azul
+//   0-20 %: rojo parpadeante · 20-50 %: rojo · 50-80 %: verde parpadeante · 80 % o más: verde
 void indicarBateria() {
   pinMode(BAT_R, OUTPUT); pinMode(BAT_B, OUTPUT);
   digitalWrite(BAT_R, LOW); digitalWrite(BAT_B, LOW);
@@ -697,9 +743,15 @@ void setup() {
   pinMode(3, OUTPUT); digitalWrite(3, LOW);
   pinMode(14, OUTPUT); digitalWrite(14, LOW);
 #endif
-  cargarConfig();
   pinMode(MOTOR, OUTPUT); digitalWrite(MOTOR, LOW);
   pinMode(BOTON, INPUT_PULLUP);
+  pinMode(PIN_USB, INPUT_PULLDOWN);          // sin el divisor conectado queda en bajo (modo normal)
+  delay(10);
+  if (usbConectado()) {
+    if (digitalRead(BOTON) == LOW) { modoPruebaUsb = true; Serial.println("USB enchufado + boton: modo normal para pruebas"); }
+    else modoCarga();                        // no vuelve: al desenchufar reinicia
+  }
+  cargarConfig();
 
   // Autoprueba: LED de estado (rojo, verde, azul), nivel de batería y una vibración corta
   ponerColor(255, 0, 0); delay(300);
@@ -766,6 +818,9 @@ void setup() {
 
 void loop() {
   uint32_t ahora = millis();
+  static uint32_t tUsb = 0;                                // al enchufar el USB: reiniciar en modo carga
+  if (!modoPruebaUsb && usbConectado()) { if (!tUsb) tUsb = ahora | 1; else if (ahora - tUsb > 1000) ESP.restart(); }
+  else tUsb = 0;
   tareaBoton(ahora);
   atenderComando(ahora);
   tareaVibracion(ahora);

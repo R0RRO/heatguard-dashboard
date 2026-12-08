@@ -68,10 +68,10 @@
         <div style="flex:1; min-width:260px">
           <h2>LED de batería (PWM 0–255)</h2>
           <div class="canal"><span>Rojo · D9</span><input type="range" id="br" min="0" max="255" value="0"><b id="brv">0</b></div>
-          <div class="canal"><span>Azul · D10</span><input type="range" id="bb" min="0" max="255" value="0"><b id="bbv">0</b></div>
+          <div class="canal"><span>Verde · D10</span><input type="range" id="bb" min="0" max="255" value="0"><b id="bbv">0</b></div>
           <div class="row" style="margin-top:8px">
-            <button id="batRojo">Rojo</button><button id="batAzul">Azul</button><button id="batApagar">Apagar</button>
-            <span class="sub">Si al pedir rojo se enciende azul, las patas R y B están cruzadas.</span>
+            <button id="batRojo">Rojo</button><button id="batAzul">Verde</button><button id="batApagar">Apagar</button>
+            <span class="sub">Si al pedir rojo se enciende verde, las patas están cruzadas.</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@ function pintar() {
   $('preview').style.boxShadow = (color.r + color.g + color.b) ? `0 0 26px ${css}` : 'none';
   $('picker').value = '#' + hex(color.r) + hex(color.g) + hex(color.b);
   $('br').value = bat.r; $('brv').textContent = bat.r; $('bb').value = bat.b; $('bbv').textContent = bat.b;
-  const cb = `rgb(${bat.r},0,${bat.b})`;
+  const cb = `rgb(${bat.r},${bat.b},0)`;
   $('previewBat').style.background = cb;
   $('previewBat').style.boxShadow = (bat.r + bat.b) ? `0 0 26px ${cb}` : 'none';
 }

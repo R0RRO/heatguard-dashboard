@@ -4,7 +4,7 @@
 //   6 botón (hay que presionarlo) · 7 movimiento (hay que mover el clip)
 #include <Wire.h>
 const int SDA_PIN = D4, SCL_PIN = D8, PIN_BATERIA = D1;
-const int LED_R = D6, LED_G = D3, LED_B = D2, BAT_R = D9, BAT_B = D10, MOTOR = D7, BOTON = D0;
+const int LED_R = D6, LED_G = D3, LED_B = D2, BAT_R = D9, BAT_B = D10, MOTOR = D7, BOTON = D0, PIN_USB = D5;
 
 bool okMPU, okAHT, okBMP, okBat, okBoton, okMov;
 float tempAHT = NAN, humAHT = NAN, voltBat = 0;
@@ -57,6 +57,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(MOTOR, OUTPUT); digitalWrite(MOTOR, LOW);
   pinMode(BOTON, INPUT_PULLUP);
+  pinMode(PIN_USB, INPUT_PULLDOWN);
   pinMode(BAT_R, OUTPUT); pinMode(BAT_B, OUTPUT);
   led(0, 0, 0); ledBat(0, 0);
 #if defined(ARDUINO_XIAO_ESP32C6)
@@ -86,6 +87,7 @@ void setup() {
   paso("2/7 BATERIA");
   voltBat = leerBateria();
   okBat = voltBat > 3.0f && voltBat < 4.35f;
+  Serial.printf("Detector de USB (D5): %s\n", digitalRead(PIN_USB) ? "USB enchufado (OK si está por USB)" : "sin USB (o divisor 10k/20k sin conectar)");
   Serial.printf("Voltaje %.2f V (~%d %%)  %s\n", voltBat, porcentaje(voltBat),
                 voltBat < 0.5f ? "(sin batería o divisor sin conectar)" : (okBat ? "" : "(fuera de rango: revisar divisor 220k/220k)"));
 
@@ -97,7 +99,7 @@ void setup() {
 
   paso("4/7 LED DE BATERIA (mirar el LED)");
   Serial.println("  ahora debería verse: ROJO"); ledBat(255, 0); delay(2000);
-  Serial.println("  ahora debería verse: AZUL"); ledBat(0, 255); delay(2000);
+  Serial.println("  ahora debería verse: VERDE"); ledBat(0, 255); delay(2000);
   ledBat(0, 0);
 
   paso("5/7 MOTOR (debe vibrar)");
