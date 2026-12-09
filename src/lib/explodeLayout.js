@@ -4,7 +4,6 @@
 import * as THREE from 'three';
 
 const LAYOUT = {
-  ant: [-2, 8, -6],      // antena FPC pegada a la tapa: apenas se despega, sube hacia +y
   led1: [-3, -6, -9],    // LED de estado
   led2: [5, -7, -9],     // LED de batería
   sw: [9, 8, -4],        // interruptor, hacia la pared lateral que lo aloja
@@ -26,5 +25,5 @@ export function partOffset(key, e, out = new THREE.Vector3()) {
 // Qué pieza arrastra a cada punto de interés
 export const HOTSPOT_PART = {
   sensor: 'htu', 'led-estado': 'led1', 'led-bateria': 'led2', usb: 'xiao', switch: 'sw',
-  antena: 'ant', acel: 'mpu', xiao: 'xiao', motor: 'motor', boton: 'btn',
+  acel: 'mpu', xiao: 'xiao', motor: 'motor', boton: 'btn',
 };

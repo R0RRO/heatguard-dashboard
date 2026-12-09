@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RotateCcw, Layers, Eye, Tag, Cable, MousePointerClick, Vibrate, BatteryLow, ArrowRight } from 'lucide-react';
+import { RotateCcw, Layers, Eye, Tag, MousePointerClick, Vibrate, BatteryLow, ArrowRight } from 'lucide-react';
 import ClipViewer from '../components/ClipViewer';
-import { NETS } from '../lib/wiring';
 import { HOTSPOTS, LED_STATES, SPECS, COMPONENTS, MOUNTS } from '../data/product';
 
 function Toggle({ on, onClick, icon, label }) {
@@ -22,7 +21,6 @@ export default function Product() {
   const [interior, setInterior] = useState(false);
   const [accessory, setAccessory] = useState('none');
   const [autoRotate, setAutoRotate] = useState(true);
-  const [wires, setWires] = useState(false);
   const [pressKey, setPressKey] = useState(0);
   const [pauses, setPauses] = useState(0);
   const [labels, setLabels] = useState(true);
@@ -56,7 +54,7 @@ export default function Product() {
             Dispositivo que se fija al casco o al chaleco y mide la temperatura, la humedad y el movimiento alrededor del trabajador. Acumula la exposición al calor y al movimiento, pide pausas de hidratación y descanso con luz y vibración, y el trabajador las comienza y termina con un botón. Envía los datos por Bluetooth a este panel.
           </p>
         </div>
-        <span className="badge bg-surface-2 text-ink-2 border-line-2">Modelo 3D real · carcasa 80 × 40 × 17 mm</span>
+        <span className="badge bg-surface-2 text-ink-2 border-line-2">Modelo 3D real · carcasa 74 × 48 × 22 mm</span>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -71,7 +69,7 @@ export default function Product() {
 
           <div className="relative h-[460px] sm:h-[540px] bg-gradient-to-b from-surface-2 to-surface">
             <ClipViewer
-              ledState={ledState} batteryLow={batteryLow} vibrate={vibrate} explode={explode} interior={interior} wires={wires} reminder={false} pressKey={pressKey}
+              ledState={ledState} batteryLow={batteryLow} vibrate={vibrate} explode={explode} interior={interior} reminder={false} pressKey={pressKey}
               accessory={accessory} autoRotate={autoRotate} showLabels={labels} selected={selected}
               onSelect={select} resetKey={resetKey}
             />
@@ -84,21 +82,8 @@ export default function Product() {
               <label htmlFor="explode" className="text-sm font-medium text-ink w-24 shrink-0">Explosionar</label>
               <input id="explode" type="range" min="0" max="1" step="0.01" value={explode} onChange={(e) => setExplode(+e.target.value)} className="flex-1 accent-orange-500" />
             </div>
-            {wires && (
-              <div className="rounded-lg border border-line bg-surface-2 p-2.5">
-                <p className="text-xs font-semibold text-ink mb-1.5">Conexiones (según esquema eléctrico)</p>
-                <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
-                  {Object.values(NETS).map((n) => (
-                    <div key={n.label} className="flex items-center gap-2 text-xs text-ink-2">
-                      <span className="w-4 h-1.5 rounded-full shrink-0 ring-1 ring-black/10" style={{ background: n.color }} />{n.label}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
             <div className="flex gap-2 flex-wrap">
               <Toggle on={interior} onClick={() => setInterior(!interior)} icon={Eye} label="Ver interior" />
-              <Toggle on={wires} onClick={() => { if (!wires) setInterior(true); setWires(!wires); }} icon={Cable} label="Cables" />
               <Toggle on={labels} onClick={() => setLabels(!labels)} icon={Tag} label="Puntos de interés" />
               <Toggle on={autoRotate} onClick={() => setAutoRotate(!autoRotate)} icon={RotateCcw} label="Rotación automática" />
             </div>
@@ -136,7 +121,7 @@ export default function Product() {
               {ledState === 'pausa' && <button onClick={() => setAlert('finPausa')} className="btn-secondary btn-sm">Cumplir el tiempo</button>}
             </div>
             <p className="text-xs text-slate-500" aria-live="polite">
-              {ledState === 'pausa' ? 'En pausa: el botón la termina.' : ledState === 'finPausa' ? 'Pausa cumplida: el botón la cierra y vuelve al trabajo.' : `El botón está en la pared superior del clip (punto 11). Pausas en esta sesión: ${pauses}.`}
+              {ledState === 'pausa' ? 'En pausa: el botón la termina.' : ledState === 'finPausa' ? 'Pausa cumplida: el botón la cierra y vuelve al trabajo.' : `El botón está en la pared superior del clip (punto 9). Pausas en esta sesión: ${pauses}.`}
             </p>
           </div>
 

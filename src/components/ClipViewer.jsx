@@ -5,21 +5,48 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HOTSPOTS, LED_STATES, SIGNALS } from '../data/product';
-import { buildWiring } from '../lib/wiring';
 import { partOffset, HOTSPOT_PART } from '../lib/explodeLayout';
-import { buildXiao, buildMpu, buildHtu, buildBattery, buildMotor, buildSwitch, buildAntenna, buildButton } from '../lib/componentModels';
 
-const SHELL = '#d3d9e2';
-const ACCESSORY = '#4b5668';
+const SHELL = '#ece9e3';
+const ACCESSORY = '#3b3f45';
 
-// Los STL vienen orientados para imprimir. Cada función los lleva al espacio del
-// visor: x = largo, y = alto, z = hacia el frente.
+// Modelos de la versión actual (carcasa v6, XIAO ESP32-C6, accesorios de cuarto de vuelta), en public/models/v6.
+// Todos vienen en posición de armado con los ejes de CadQuery (X largo, Y espesor con el frente en −Y, Z alto) y se
+// llevan al espacio del visor: x = largo, y = alto, z = hacia el frente.
+const toViewer = (x, y, z) => [x, z, -y];
+// group: capa que se separa al explosionar; part: pieza interna (ver lib/explodeLayout.js); only: accesorio que la muestra
 const PARTS = [
-  { key: 'tapa',  file: 'HeatGuard_Tapa_Frontal.stl', group: 'front', color: SHELL,     map: (x, y, z) => [x, -y, 8.5 - z] },
-  { key: 'base',  file: 'HeatGuard_Base_Trasera.stl', group: 'base',  color: SHELL,     map: (x, y, z) => [x, y, z - 8.5] },
-  { key: 'clip',  file: 'HeatGuard_Clip_Chaleco.stl', group: 'acc',   color: ACCESSORY, map: (x, y, z) => [z - 37, -x, -(y + 12.6)] },
-  { key: 'casco', file: 'HeatGuard_Placa_Casco.stl',  group: 'acc',   color: ACCESSORY, map: (x, y, z) => [x, -y, -(z + 8.5)] },
+  { file: 'tapa', group: 'front', color: SHELL, shell: true },
+  { file: 'collar', group: 'front', color: SHELL, shell: true },
+  { file: 'base', group: 'base', color: SHELL, shell: true },
+  { file: 'boton', group: 'front', part: 'btn', color: '#2f9be0', cap: true },
+  { file: 'c_pb', group: 'front', part: 'xiao', color: '#2e7d3a' },
+  { file: 'c_cobre', group: 'front', part: 'xiao', color: '#c9a35a', metal: 0.7, rough: 0.4 },
+  { file: 'c_xiao', group: 'front', part: 'xiao', color: '#1f2a36' },
+  { file: 'c_res', group: 'front', part: 'xiao', color: '#d9c29a' },
+  { file: 'c_metal_xiao', group: 'front', part: 'xiao', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_negro_xiao', group: 'front', part: 'xiao', color: '#1b1b1b' },
+  { file: 'c_mpu', group: 'front', part: 'mpu', color: '#2456b8' },
+  { file: 'c_metal_mpu', group: 'front', part: 'mpu', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_negro_mpu', group: 'front', part: 'mpu', color: '#1b1b1b' },
+  { file: 'c_aht', group: 'front', part: 'htu', color: '#6a2c91' },
+  { file: 'c_metal_htu', group: 'front', part: 'htu', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_motor', group: 'front', part: 'motor', color: '#c0c4c8', metal: 0.8, rough: 0.3 },
+  { file: 'c_metal_sw', group: 'front', part: 'sw', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_negro_sw', group: 'front', part: 'sw', color: '#1b1b1b' },
+  { file: 'c_metal_btn', group: 'front', part: 'btn', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_negro_btn', group: 'front', part: 'btn', color: '#1b1b1b' },
+  { file: 'c_ledrgb', group: 'front', part: 'led1', led: 'status' },
+  { file: 'c_metal_led1', group: 'front', part: 'led1', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_ledbat', group: 'front', part: 'led2', led: 'battery' },
+  { file: 'c_metal_led2', group: 'front', part: 'led2', color: '#b8bcc2', metal: 0.8, rough: 0.35 },
+  { file: 'c_bateria', group: 'battery', color: '#a9b0b8', metal: 0.5, rough: 0.45 },
+  { file: 'montura', group: 'acc', color: '#e0733a', only: ['clip', 'casco'] },
+  { file: 'clip_receptor', group: 'acc', color: ACCESSORY, only: ['clip'] },
+  { file: 'clip_pinza', group: 'acc', color: '#1d2024', only: ['clip'] },
+  { file: 'casco', group: 'acc', color: ACCESSORY, only: ['casco'] },
 ];
+const LED_POS = [[-6.3, 5.3], [3.7, 5.3]];   // LED de estado y de batería (x, y del visor); la punta asoma en z ≈ 10
 
 const EXPLODE = { front: 34, base: -26, battery: 18, acc: -52 };
 
@@ -36,55 +63,8 @@ function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-// Componentes internos (ver lib/componentModels.js), colocados según el documento técnico.
-// Espacio del visor: x largo, y alto, z hacia el frente.
-function buildComponents() {
-  const front = new THREE.Group();
-  const battery = new THREE.Group();
-
-  const xiao = buildXiao();
-  xiao.position.set(26.5, -7.9, 1.5);
-
-  const mpu = buildMpu();
-  mpu.rotation.y = Math.PI;           // componentes hacia el interior
-  mpu.position.set(-9.7, -9.5, 4.9);
-
-  const htu = buildHtu();
-  htu.position.set(-30, 0, 3.5);      // sensor mirando a la rejilla
-
-  const antenna = buildAntenna();
-  antenna.position.set(-0.2, 7.05, 6.35);
-
-  const motor = buildMotor();
-  motor.position.set(26, 6.5, 3.5);
-
-  const sw = buildSwitch();
-  sw.position.set(25.3, 16.1, 0);
-
-  // Pulsador de hidratación en la pared superior (+y): vástago y tapa asoman hacia afuera
-  const btn = buildButton();
-  btn.rotation.x = -Math.PI / 2;      // +z local → +y (hacia la pared)
-  btn.position.set(9, 14.0, 2.5);
-
-  // Cada pieza va en su propio grupo para poder separarla al explosionar
-  const parts = {};
-  Object.entries({ xiao, mpu, htu, ant: antenna, motor, sw, btn }).forEach(([k, o]) => {
-    const w = new THREE.Group();
-    w.add(o);
-    front.add(w);
-    parts[k] = w;
-  });
-  const wiring = buildWiring({ front, xiao, mpu, htu, motor, sw, btn });
-  front.add(wiring.group);
-
-  const bat = buildBattery();
-  bat.position.set(5.2, 0, -3.6);
-  battery.add(bat);
-  return { front, battery, wiring, parts, buttonPress: btn.userData.press };
-}
-
 export default function ClipViewer({
-  ledState = 'normal', batteryLow = false, vibrate = false, explode = 0, interior = false, wires = false, reminder = false, pressKey = 0,
+  ledState = 'normal', batteryLow = false, vibrate = false, explode = 0, interior = false, reminder = false, pressKey = 0,
   accessory = 'none', autoRotate = true, showLabels = true, selected = null, onSelect, resetKey = 0,
 }) {
   const mountRef = useRef(null);
@@ -95,7 +75,7 @@ export default function ClipViewer({
   const [status, setStatus] = useState('loading');
 
   useEffect(() => {
-    propsRef.current = { ledState, batteryLow, vibrate, explode, interior, wires, reminder, pressKey, accessory, autoRotate, showLabels, selected };
+    propsRef.current = { ledState, batteryLow, vibrate, explode, interior, reminder, pressKey, accessory, autoRotate, showLabels, selected };
   });
 
   useEffect(() => {
@@ -144,51 +124,26 @@ export default function ClipViewer({
     groups.base.add(groups.battery);
     root.add(groups.front, groups.base, groups.acc);
 
-    const { front: compFront, battery: compBattery, wiring, parts, buttonPress } = buildComponents();
-    parts.led1 = new THREE.Group();
-    parts.led2 = new THREE.Group();
-    groups.front.add(parts.led1, parts.led2);
-    groups.front.add(compFront);
-    groups.battery.add(compBattery);
-    const compMeshes = [compFront, compBattery];
+    // Piezas internas: cada una en su grupo para separarla al explosionar
+    const parts = {};
+    ['xiao', 'mpu', 'htu', 'motor', 'sw', 'btn', 'led1', 'led2'].forEach((k) => { parts[k] = new THREE.Group(); groups.front.add(parts[k]); });
+    const buttonPress = new THREE.Group();   // la tapa del botón se hunde al presionar
+    parts.btn.add(buttonPress);
 
-    // LEDs
+    // LEDs: el cuerpo toma el color del estado y un halo lo hace brillar
     const ledMat = new THREE.MeshStandardMaterial({ color: '#334155', emissive: '#000000', roughness: 0.25, transparent: true, opacity: 0.95 });
     const batMat = new THREE.MeshStandardMaterial({ color: '#334155', emissive: '#000000', roughness: 0.25, transparent: true, opacity: 0.95 });
-    const domeGeo = new THREE.SphereGeometry(2.5, 24, 16);
-    const led1 = new THREE.Mesh(domeGeo, ledMat);
-    led1.position.set(5, -9, 8.5);
-    const led2 = new THREE.Mesh(domeGeo, batMat);
-    led2.position.set(12.5, -9, 8.5);
     const glowTex = glowTexture();
-    const mkGlow = (x) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-      s.position.set(x, -9, 11.5);
-      s.scale.setScalar(10);
-      return s;
+    const mkGlow = ([x, y]) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      sp.position.set(x, y, 11.5);
+      sp.scale.setScalar(10);
+      return sp;
     };
-    const glow1 = mkGlow(5);
-    const glow2 = mkGlow(12.5);
-    // Cuerpo del LED de 5 mm (epoxi difuso), brida y patas
-    const ledBodyGeo = new THREE.CylinderGeometry(2.5, 2.5, 5.2, 28);
-    const flangeGeo = new THREE.CylinderGeometry(3.0, 3.0, 0.9, 28);
-    const legMat = new THREE.MeshStandardMaterial({ color: '#c9ced6', metalness: 1, roughness: 0.3 });
-    [[led1, ledMat, parts.led1], [led2, batMat, parts.led2]].forEach(([dome, mat, lg]) => {
-      const body = new THREE.Mesh(ledBodyGeo, mat);
-      body.rotation.x = Math.PI / 2;
-      body.position.set(dome.position.x, dome.position.y, 8.5 - 2.6);
-      const flange = new THREE.Mesh(flangeGeo, mat);
-      flange.rotation.x = Math.PI / 2;
-      flange.position.set(dome.position.x, dome.position.y, 8.5 - 5.3);
-      lg.add(body, flange);
-      [-1.9, -0.63, 0.63, 1.9].forEach((dx, i) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 3.2), legMat);
-        leg.position.set(dome.position.x + dx, dome.position.y + (i === 1 ? 0 : 0.0), 8.5 - 7.2);
-        lg.add(leg);
-      });
-    });
-    parts.led1.add(led1, glow1);
-    parts.led2.add(led2, glow2);
+    const glow1 = mkGlow(LED_POS[0]);
+    const glow2 = mkGlow(LED_POS[1]);
+    parts.led1.add(glow1);
+    parts.led2.add(glow2);
 
     // Anclas de los puntos de interés
     const anchors = HOTSPOTS.map((h) => {
@@ -199,22 +154,25 @@ export default function ClipViewer({
     });
 
     const shellMats = [];
-    const meshes = {};
+    const accMeshes = [];
     const loader = new STLLoader();
     Promise.all(PARTS.map((p) => new Promise((resolve, reject) => {
-      loader.load(`/models/${p.file}`, (geo) => {
+      loader.load(`/models/v6/${p.file}.stl`, (geo) => {
         const pos = geo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          const [x, y, z] = p.map(pos.getX(i), pos.getY(i), pos.getZ(i));
+          const [x, y, z] = toViewer(pos.getX(i), pos.getY(i), pos.getZ(i));
           pos.setXYZ(i, x, y, z);
         }
         geo.deleteAttribute('normal');
         const g2 = toCreasedNormals(geo, Math.PI / 5);
-        const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.group === 'acc' ? 0.7 : 0.5, metalness: 0.02 });
-        if (p.group !== 'acc') shellMats.push(mat);
+        const mat = p.led === 'status' ? ledMat : p.led === 'battery' ? batMat
+          : new THREE.MeshStandardMaterial({ color: p.color, roughness: p.rough ?? (p.group === 'acc' ? 0.7 : 0.5), metalness: p.metal ?? 0.02 });
+        if (p.shell) shellMats.push(mat);
         const mesh = new THREE.Mesh(g2, mat);
-        groups[p.group].add(mesh);
-        meshes[p.key] = mesh;
+        if (p.cap) buttonPress.add(mesh);
+        else if (p.part) parts[p.part].add(mesh);
+        else groups[p.group].add(mesh);
+        if (p.only) accMeshes.push([mesh, p.only]);
         resolve();
       }, undefined, reject);
     }))).then(() => { if (!cancelled) setStatus('ready'); }).catch(() => { if (!cancelled) setStatus('error'); });
@@ -261,9 +219,8 @@ export default function ClipViewer({
         if (k) anchors[i].position.set(hs.pos[0], hs.pos[1], hs.pos[2]).add(partOffset(k, e, tmpOff));
       });
 
-      // Accesorio
-      if (meshes.clip) meshes.clip.visible = p.accessory === 'clip';
-      if (meshes.casco) meshes.casco.visible = p.accessory === 'casco';
+      // Accesorio (la montura va pegada al dorso cuando hay uno)
+      accMeshes.forEach(([m, only]) => { m.visible = only.includes(p.accessory); });
 
       // Transparencia de la carcasa (vista interior)
       const targetOp = p.interior ? 0.16 : 1;
@@ -273,17 +230,13 @@ export default function ClipViewer({
         m.opacity = state.shellOpacity;
         if (m.transparent !== trans) { m.transparent = trans; m.depthWrite = !trans; m.needsUpdate = true; }
       });
-      // Las piezas internas se renderizan siempre: se ven por el puerto USB-C y la rejilla de ventilación
-      compMeshes.forEach((c) => { c.visible = true; });
-      wiring.group.visible = !!p.wires;
-      if (p.wires) wiring.update(e);
 
       // Botón de hidratación: al presionar, la tapa se hunde y el clip confirma (LED verde ×2 + vibración corta)
       if (p.pressKey !== state.pressKey) { state.pressKey = p.pressKey; state.ackT0 = t; }
       const dtAck = t - state.ackT0;
       const acking = dtAck >= 0 && dtAck < 1.5;
       const pressDepth = dtAck >= 0 && dtAck < 0.5 ? Math.sin((dtAck / 0.5) * Math.PI) : 0;
-      buttonPress.position.z = -0.85 * pressDepth;
+      buttonPress.position.y = -0.85 * pressDepth;   // la tapa del botón (pared superior) se hunde
       const ackOn = acking && dtAck > 0.45 && (dtAck % 0.5) < 0.28;
 
       // LEDs (prioridad: confirmación > recordatorio > estado)
