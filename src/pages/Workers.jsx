@@ -1,17 +1,14 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import WorkerDrawer from '../components/WorkerDrawer';
 import { Search, Pause } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import StatusBadge from '../components/StatusBadge';
-import { LoadBar, Sparkline, BatteryPill } from '../components/Charts';
+import { LoadBar } from '../components/Charts';
 import { ZONES } from '../data/seed';
-import HeatIndexBadge from '../components/HeatIndexBadge';
-import SourceBadge from '../components/SourceBadge';
 import PauseBadge from '../components/PauseBadge';
-import { movDetail } from '../lib/format';
 import { useStableOrder } from '../hooks/useStableOrder';
-import WbgtBadge from '../components/WbgtBadge';
-import { hasWbgt, heatLevel } from '../lib/risk';
+import { heatLevel } from '../lib/risk';
 
 const FILTERS = [
   ['all', 'Todos'], ['descanso', 'Toca descanso'], ['cansancio', 'Cansancio'], ['normal', 'Óptimo'], ['pausa', 'En pausa'], ['offline', 'Sin señal'],
@@ -20,6 +17,8 @@ const FILTERS = [
 export default function Workers() {
   const { workers, workerStatus, orderPause, clock, thresholds, liveIds } = useApp();
   const navigate = useNavigate();
+  const { workerId } = useParams();
+  const closeDrawer = useCallback(() => navigate('/cuadrilla'), [navigate]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
   const [zone, setZone] = useState('all');
@@ -44,92 +43,63 @@ export default function Workers() {
 
   return (
     <div className="page-layout">
-      <div>
-        <h1 className="text-2xl font-extrabold text-ink">Trabajadores</h1>
-      </div>
-
-      <div className="card p-3 space-y-3">
+      <div className="flex items-end justify-between gap-4 flex-wrap hg-enter">
+        <div>
+          <p className="hg-label">Cuadrilla</p>
+          <h1 className="text-3xl font-bold text-ink mt-1">{workers.length} en obra</h1>
+        </div>
         <div className="flex gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input className="form-input pl-9" placeholder="Buscar por nombre, oficio, cuadrilla o clip…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="relative min-w-[220px]">
+            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input className="form-input pl-9" placeholder="Buscar nombre, oficio o clip…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <select className="form-select" value={zone} onChange={(e) => setZone(e.target.value)}>
+          <select className="form-select" value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Zona">
             <option value="all">Todas las zonas</option>
             {ZONES.filter((z) => z.kind === 'trabajo').map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
           </select>
-          <label className="flex items-center gap-2 text-sm text-slate-500 whitespace-nowrap">
-            Ordenar por
-            <select className="form-select" value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="load">Exposición</option>
-              <option value="hi">WBGT estimado</option>
-              <option value="name">Nombre</option>
-            </select>
-          </label>
-        </div>
-        <div className="flex gap-1.5 flex-wrap">
-          {FILTERS.map(([k, label]) => (
-            <button key={k} onClick={() => setFilter(k)} className={filter === k ? 'btn-filter-active' : 'btn-filter'}>{label}</button>
-          ))}
-          <span className="ml-auto text-xs text-slate-500 self-center">{list.length} de {workers.length}</span>
+          <select className="form-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar por">
+            <option value="load">Más exposición</option>
+            <option value="hi">Más calor</option>
+            <option value="name">Nombre</option>
+          </select>
         </div>
       </div>
 
-      <div className="card overflow-x-auto">
-        <table className="w-full">
-          <thead className="border-b border-line bg-surface-2/50">
-            <tr>
-              <th className="th-c">Trabajador</th><th className="th-c">Ambiente · WBGT estimado</th><th className="th-c">Movimiento</th>
-              <th className="th-c">Exposición acumulada</th><th className="th-c">Estado</th><th className="th-c">Clip</th><th className="th-c" />
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((w) => {
-              const st = workerStatus(w);
-              const zone = ZONES.find((z) => z.id === w.zoneId).name;
-              return (
-                <tr key={w.id} onClick={() => navigate(`/cuadrilla/${w.id}`)} className={liveIds.includes(w.id) ? 'live-row cursor-pointer' : 'border-b border-slate-50 hover:bg-heat-50/40 cursor-pointer'}>
-                  <td className="td-c">
-                    <p className="font-semibold text-ink">{w.name}</p>
-                    <p className="text-xs text-slate-500">{w.trade} · {w.crew}</p>
-                    <p className="text-xs text-slate-400">{zone}</p>
-                    {liveIds.includes(w.id) && <SourceBadge source="clip" />}
-                  </td>
-                  <td className="td-c">
-                    <p>{w.env.t.toFixed(1)} °C · {Math.round(w.env.rh)} %</p>
-                    {hasWbgt(w) ? (
-                      <>
-                        <div className="flex items-center gap-1.5 mt-1 flex-wrap"><span className="text-xs text-slate-600">WBGT {w.wbgt.c.toFixed(1)} °C</span><WbgtBadge wbgt={w.wbgt} /></div>
-                        <p className="text-[11px] text-slate-400 mt-0.5">sensación térmica (HI) {w.env.hi.toFixed(1)} °C</p>
-                      </>
-                    ) : (
-                      <div className="flex items-center gap-1.5 mt-1 flex-wrap"><span className="text-xs text-slate-600">HI {w.env.hi.toFixed(1)} °C</span><HeatIndexBadge hi={w.env.hi} /></div>
-                    )}
-                  </td>
-                  <td className="td-c whitespace-nowrap">{movDetail(w.activity * 100)}</td>
-                  <td className="td-c">
-                    <LoadBar load={w.load} status={st} />
-                    <div className="mt-1"><Sparkline values={w.history.slice(-30).map((p) => p.load)} color="#f97316" width={110} height={18} /></div>
-                  </td>
-                  <td className="td-c">
-                    <div className="flex flex-col items-start gap-1">
-                      {(w.resting || w.pauseReq) && st !== 'offline' ? <PauseBadge w={w} clock={clock} /> : <StatusBadge status={st} pulse />}
-                      <span className="text-xs text-slate-500">{w.pausesToday} {w.pausesToday === 1 ? 'pausa' : 'pausas'} hoy{!w.resting && w.pausesToday > 0 ? ` · última hace ${Math.max(0, clock - w.lastPauseEnd)} min` : ''}</span>
-                    </div>
-                  </td>
-                  <td className="td-c"><BatteryPill level={w.battery} /></td>
-                  <td className="td-c">
-                    {!w.resting && !w.pauseReq && w.status === 'cansancio' && (
-                      <button className="btn-primary btn-sm" title="Solicitar pausa al clip" onClick={(e) => { e.stopPropagation(); orderPause(w.id, thresholds.pauseMinutes); }}><Pause className="w-3.5 h-3.5" />Pausa</button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {list.length === 0 && <p className="text-center text-sm text-slate-500 py-10">Sin resultados con esos filtros.</p>}
+      <div className="flex gap-1.5 flex-wrap items-center hg-enter" style={{ '--d': '60ms' }}>
+        {FILTERS.map(([k, label]) => (
+          <button key={k} onClick={() => setFilter(k)} className={filter === k ? 'btn-filter-active' : 'btn-filter'}>{label}</button>
+        ))}
+        <span className="ml-auto text-xs text-muted">{list.length} de {workers.length}</span>
       </div>
+
+      <ul className="divide-y divide-line border-y border-line hg-enter" style={{ '--d': '120ms' }}>
+        {shown.map((w) => {
+          const st = workerStatus(w);
+          const zoneName = ZONES.find((z) => z.id === w.zoneId).name;
+          const live = liveIds.includes(w.id);
+          return (
+            <li key={w.id} onClick={() => navigate(`/cuadrilla/${w.id}`)}
+              className={`grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(140px,1fr)_auto] gap-x-6 gap-y-2 items-center py-3.5 px-2 cursor-pointer hover:bg-surface-2/60 ${live ? 'live-row' : ''}`}>
+              <div className="min-w-0">
+                <p className="font-display font-bold text-ink truncate">{w.name}{live && <span className="ml-2 align-middle hg-pill text-hs-teal">clip real</span>}</p>
+                <p className="text-xs text-muted truncate">{w.trade} · {zoneName}</p>
+              </div>
+              <div className="hidden md:block">
+                {(w.resting || w.pauseReq) && st !== 'offline' ? <PauseBadge w={w} clock={clock} /> : <StatusBadge status={st} pulse />}
+              </div>
+              <div className="hidden md:block"><LoadBar load={w.load} status={st} /></div>
+              <div className="flex items-center justify-end gap-3">
+                <span className="md:hidden hg-num text-2xl text-ink">{Math.round(w.load)}%</span>
+                {!w.resting && !w.pauseReq && w.status === 'cansancio' ? (
+                  <button className="btn-primary btn-sm" title="Pedir pausa" onClick={(e) => { e.stopPropagation(); orderPause(w.id, thresholds.pauseMinutes); }}><Pause className="w-3.5 h-3.5" />Pausa</button>
+                ) : <span className="w-[84px] hidden md:block" />}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {list.length === 0 && <p className="text-center text-sm text-muted py-10">{workers.length === 0 ? 'No hay clips conectados. El Modo presentación (menú ⚙) muestra la obra simulada.' : 'Sin resultados con esos filtros.'}</p>}
+      {workerId && <WorkerDrawer workerId={workerId} onClose={closeDrawer} />}
     </div>
   );
 }

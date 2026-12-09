@@ -8,7 +8,6 @@ import LiveStrip from './components/LiveStrip';
 import PresentationBar from './components/PresentationBar';
 import Dashboard from './pages/Dashboard';
 import Workers from './pages/Workers';
-import WorkerDetail from './pages/WorkerDetail';
 import Alerts from './pages/Alerts';
 import Devices from './pages/Devices';
 import Settings from './pages/Settings';
@@ -34,7 +33,7 @@ function AppShell() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/cuadrilla" element={<Workers />} />
-        <Route path="/cuadrilla/:workerId" element={<WorkerDetail />} />
+        <Route path="/cuadrilla/:workerId" element={<Workers />} />
         <Route path="/bitacora" element={<Alerts />} />
         <Route path="/gestion/dispositivos" element={<Devices />} />
         <Route path="/gestion/usuarios" element={token ? <Users /> : <Navigate to="/" replace />} />

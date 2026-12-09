@@ -1,5 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Pause, Thermometer, Gauge, Droplets, BatteryMedium, Activity, Radio, HardHat, MousePointerClick, Coffee, Timer, Sun } from 'lucide-react';
+import { useEffect } from 'react';
+import { Pause, X, Thermometer, Gauge, Droplets, Activity, Radio, MousePointerClick, Coffee, Timer, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import StatusBadge from '../components/StatusBadge';
 import KpiCard from '../components/KpiCard';
@@ -19,13 +19,22 @@ import { movLevel, signalDetail } from '../lib/format';
 import WbgtBadge from '../components/WbgtBadge';
 import { heatLevel, hasWbgt, HEAT_FACTOR, WBGT_REF_LINES } from '../lib/risk';
 
-export default function WorkerDetail() {
-  const { workerId } = useParams();
+// Detalle de un trabajador en un panel lateral (se cierra con Esc o tocando fuera)
+export default function WorkerDrawer({ workerId, onClose }) {
   const { workers, alerts, clock, thresholds, orderPause, cancelPause, pressButton, workerStatus } = useApp();
   const w = workers.find((x) => x.id === workerId);
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [onClose]);
 
   if (!w) {
-    return <div className="page-layout"><Link to="/cuadrilla" className="back-link"><ArrowLeft className="w-4 h-4" />Volver</Link><p>Trabajador no encontrado.</p></div>;
+    return (
+      <Shell onClose={onClose} title="Trabajador">
+        <p className="text-sm text-muted">Este trabajador no está en la cuadrilla visible.</p>
+      </Shell>
+    );
   }
   const st = workerStatus(w);
   const zone = ZONES.find((z) => z.id === w.zoneId);
@@ -36,40 +45,34 @@ export default function WorkerDetail() {
   const heat = heatLevel(w);
   const rate = loadRate(w.env.hi, w.activity, thresholds, personal, heat.source === 'wbgt' ? heat.level : null);
   const toLimit = !w.resting && w.load < 100 ? (100 - w.load) / rate : null;
-  const statusTone = { normal: 'green', cansancio: 'heat', descanso: 'red', pausa: 'blue', finPausa: 'blue', offline: 'navy' }[st];
 
   return (
-    <div className="page-layout">
-      {live && <div className="rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 px-4 py-2 text-sm font-semibold">Clip real</div>}
-      <Link to="/cuadrilla" className="back-link"><ArrowLeft className="w-4 h-4" />Trabajadores</Link>
-
-      <div className="card p-5 flex flex-wrap items-center gap-4 justify-between">
-        <div className="flex items-center gap-4">
-          <div className="bg-surface-2 rounded-2xl p-3 text-ink-2"><HardHat className="w-8 h-8" /></div>
-          <div>
-            <h1 className="text-xl font-extrabold text-ink">{w.name}</h1>
-            <p className="text-sm text-slate-500">{w.trade} · {w.crew} · {zone.name}</p>
-            <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-              <StatusBadge status={st} pulse /><SourceBadge source={w.source} /><PauseBadge w={w} clock={clock} />
-            </div>
-          </div>
+    <Shell onClose={onClose} title={w.name}>
+      <p className="text-sm text-muted -mt-3">{w.trade} · {w.crew} · {zone.name}</p>
+      <div className="flex items-center gap-2 flex-wrap">
+        <StatusBadge status={st} pulse /><SourceBadge source={w.source} /><PauseBadge w={w} clock={clock} />
+      </div>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="hg-label">Exposición acumulada</p>
+          <span className="hg-num text-6xl text-ink">{Math.round(w.load)}<span className="text-2xl text-muted">%</span></span>
+          <p className="text-xs text-muted mt-1">{w.resting ? 'bajando durante la pausa' : `+${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`}</p>
         </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          <ClipLogo active={w.status} className="w-24" />
-          {w.pauseReq
-            ? <button className="btn-secondary" onClick={() => cancelPause(w.id)}><Pause className="w-4 h-4" />Retirar solicitud</button>
-            : <button className="btn-primary" disabled={w.resting} onClick={() => orderPause(w.id, thresholds.pauseMinutes)}><Pause className="w-4 h-4" />Solicitar pausa</button>}
-          {!live && <button className="btn-secondary" onClick={() => pressButton(w.id)}><MousePointerClick className="w-4 h-4" />Simular botón: {buttonAction(w)}</button>}
-        </div>
+        <ClipLogo active={w.status} className="w-20" />
+      </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        {w.pauseReq
+          ? <button className="btn-secondary" onClick={() => cancelPause(w.id)}><Pause className="w-4 h-4" />Retirar solicitud</button>
+          : <button className="btn-primary" disabled={w.resting} onClick={() => orderPause(w.id, thresholds.pauseMinutes)}><Pause className="w-4 h-4" />Pedir pausa</button>}
+        {!live && <button className="btn-secondary" onClick={() => pressButton(w.id)}><MousePointerClick className="w-4 h-4" />Simular botón: {buttonAction(w)}</button>}
       </div>
 
-      <div className="card p-3 text-sm text-slate-600 flex items-center gap-3 flex-wrap">
+      <div className="text-sm text-muted flex items-center gap-3 flex-wrap">
         <span className="font-semibold text-ink">LED del clip:</span>
         <span style={{ color: STATUS[w.status].hex }} className="font-semibold">{STATUS[w.status].led}</span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <KpiCard icon={BatteryMedium} label="Exposición acumulada" value={Math.round(w.load)} unit="%" tone={statusTone} hint={w.resting ? 'bajando durante la pausa' : `+${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`} />
+      <div className="grid grid-cols-2 gap-3">
         <KpiCard icon={Timer} label="Hasta el límite" value={toLimit == null ? '—' : fmtDuration(toLimit)} tone="navy" hint={toLimit == null ? (w.resting ? 'en pausa' : 'límite alcanzado') : 'al ritmo actual'} />
         <KpiCard icon={Coffee} label="Pausas hoy" value={w.pausesToday} tone="blue" hint={w.resting ? `en pausa hace ${Math.max(0, clock - w.pauseStart)} min` : `última terminó hace ${Math.max(0, clock - w.lastPauseEnd)} min`} />
         {hasWbgt(w)
@@ -81,7 +84,7 @@ export default function WorkerDetail() {
         <KpiCard icon={Activity} label="Índice de movimiento" value={Math.round(w.activity * 100)} unit="/100" tone="green" hint={`${movLevel(w.activity * 100).toLowerCase()} · acelerómetro · sin validar`} />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
         <div className="card p-4">
           <h2 className="section-heading mb-2">Exposición acumulada y movimiento</h2>
           <LineChart data={w.history} yDomain={[0, 120]}
@@ -96,7 +99,7 @@ export default function WorkerDetail() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="space-y-6">
         <ProfileCard key={w.id} w={w} />
         <div className="card p-4 space-y-3">
           <h2 className="section-heading"><Radio className="w-4 h-4 text-ink-2" />Dispositivo</h2>
@@ -116,6 +119,21 @@ export default function WorkerDetail() {
             : mine.map((a) => <AlertItem key={a.id} alert={a} compact />)}
         </div>
       </div>
+    </Shell>
+  );
+}
+
+function Shell({ title, onClose, children }) {
+  return (
+    <div className="fixed inset-0 z-[1100] flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
+      <button className="absolute inset-0 bg-black/30 backdrop-blur-[2px] cursor-default" aria-label="Cerrar" onClick={onClose} />
+      <aside className="relative w-full md:w-[440px] h-full overflow-y-auto bg-page border-l border-line shadow-2xl p-6 space-y-6 hg-enter" style={{ '--d': '0ms' }}>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-2xl font-bold text-ink">{title}</h2>
+          <button onClick={onClose} className="p-2 -m-2 rounded-full hover:bg-surface-2 cursor-pointer text-ink" aria-label="Cerrar" autoFocus><X className="w-5 h-5" /></button>
+        </div>
+        {children}
+      </aside>
     </div>
   );
 }
