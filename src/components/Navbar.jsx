@@ -8,7 +8,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
   const { pathname } = useLocation();
-  const { user, logout, alerts, isAdmin, token, theme, toggleTheme, presentation, setPresentation, site, setSite, sites, crewCount } = useApp();
+  const { user, logout, alerts, isAdmin, token, theme, toggleTheme, presentation, setPresentation, simBar, setSimBar, site, setSite, sites, crewCount } = useApp();
   const active = alerts.filter((a) => a.status === 'activa' && a.level === 'alerta').length;
 
   useEffect(() => {
@@ -80,6 +80,13 @@ export default function Navbar() {
                 <input type="checkbox" className="sr-only peer" checked={presentation} onChange={(e) => setPresentation(e.target.checked)} />
                 <span className="w-9 h-5 rounded-full bg-line-2 peer-checked:bg-accent relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4" />
               </label>
+              {presentation && (
+                <label className="w-full flex items-center gap-3 pl-10 pr-3 py-2 rounded-xl hover:bg-surface-2 cursor-pointer text-ink text-[13px]">
+                  <span className="flex-1">Barra de simulación</span>
+                  <input type="checkbox" className="sr-only peer" checked={simBar} onChange={(e) => setSimBar(e.target.checked)} />
+                  <span className="w-9 h-5 rounded-full bg-line-2 peer-checked:bg-accent relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4" />
+                </label>
+              )}
               <div className="my-2 border-t border-line" />
               <button onClick={logout} role="menuitem" className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-surface-2 cursor-pointer text-st-descanso">
                 <LogOut className="w-4 h-4" /> Cerrar sesión

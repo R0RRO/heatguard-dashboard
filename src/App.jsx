@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import AuthScreen from './components/AuthScreen';
-import Toasts from './components/Toasts';
 import LiveStrip from './components/LiveStrip';
 import PresentationBar from './components/PresentationBar';
 import Dashboard from './pages/Dashboard';
@@ -50,7 +49,6 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <PresentationBar />
-      <Toasts />
     </div>
   );
 }

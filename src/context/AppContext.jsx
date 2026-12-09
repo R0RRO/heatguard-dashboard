@@ -61,6 +61,9 @@ export function AppProvider({ children }) {
   // Modo presentación: muestra la cuadrilla simulada y los controles de la demo (en modo servidor lo comparten todos)
   const [presentation, setPresentationLocal] = useState(() => load('hg_presentation', false) === true);
   const visRef = useRef({ presentation: true, visibleIds: [] });
+  // Barra de controles de la simulación (modo presentación): se puede ocultar y volver a mostrar desde el menú
+  const [simBar, setSimBarLocal] = useState(() => load('hg_sim_bar', true) !== false);
+  const setSimBar = (v) => { setSimBarLocal(v); save('hg_sim_bar', v); };
   // Obra que mira este panel ('todas' o una de SITES); se recuerda en el navegador
   const [site, setSiteLocal] = useState(() => load('hg_obra', 'todas'));
   const setSite = (id) => { setSiteLocal(id); save('hg_obra', id); };   // para filtrar los avisos de la simulación
@@ -354,7 +357,7 @@ export function AppProvider({ children }) {
   const value = {
     user, token, isAdmin, usersVersion, wbgtStatus, login, loginDemo, logout, server, remote, liveClips, liveIds,
     theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    sim, workers, allWorkers: sim.workers, alerts, presentation: showSim, site, setSite, sites, crewCount: crew.length, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
+    sim, workers, allWorkers: sim.workers, alerts, presentation: showSim, simBar, setSimBar, site, setSite, sites, crewCount: crew.length, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
     thresholds, setThresholds,
     heatOffset, running, speed,
     toasts, dismissToast: (id) => setToasts((p) => p.filter((t) => t.id !== id)),
