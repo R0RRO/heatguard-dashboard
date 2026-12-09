@@ -14,7 +14,7 @@ export default function AttentionList({ items, more, clock, th, onPause, onCance
         const st = STATUS[w.status];
         const esperando = w.pauseReq ? Math.max(0, Math.round(clock - w.pauseReq.since)) : null;
         return (
-          <li key={w.id} className="hg-enter py-3.5 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 items-center" style={{ '--d': `${120 + i * 60}ms` }}>
+          <li key={w.id} className="hg-enter py-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 items-center" style={{ '--d': `${120 + i * 60}ms` }}>
             <div className="min-w-0">
               <Link to={`/cuadrilla/${w.id}`} className="font-display font-bold text-lg text-ink no-underline hover:text-accent truncate block">
                 {w.name}
