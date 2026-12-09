@@ -102,12 +102,12 @@ export function mainReason(w) {
 
 // Colores y textos (los mismos que muestra el LED del clip)
 export const STATUS = {
-  normal:    { label: 'Óptimo',         hex: '#16a34a', led: 'verde parpadeante', badge: 'bg-green-50 text-green-700 border-green-200', dot: 'bg-green-500', bar: 'bg-green-500' },
-  cansancio: { label: 'Cansancio',      hex: '#ca8a04', led: 'amarillo', badge: 'bg-yellow-50 text-yellow-800 border-yellow-300', dot: 'bg-yellow-500', bar: 'bg-yellow-500' },
-  descanso:  { label: 'Toca descanso',  hex: '#dc2626', led: 'rojo + vibración', badge: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500', bar: 'bg-red-500' },
-  pausa:     { label: 'En pausa',       hex: '#2563eb', led: 'azul fijo', badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500', bar: 'bg-blue-500' },
-  finPausa:  { label: 'Pausa cumplida', hex: '#1d4ed8', led: 'azul parpadeante + vibración', badge: 'bg-indigo-50 text-indigo-700 border-indigo-300', dot: 'bg-indigo-500', bar: 'bg-indigo-500' },
-  offline:   { label: 'Sin señal',      hex: '#64748b', led: '—', badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', bar: 'bg-slate-400' },
+  normal:    { label: 'Óptimo',         hex: '#2bb3a3', led: 'verde parpadeante', badge: 'bg-st-normal/10 text-st-normal border-st-normal/50', dot: 'bg-st-normal', bar: 'bg-st-normal' },
+  cansancio: { label: 'Cansancio',      hex: '#e8c547', led: 'amarillo', badge: 'bg-st-cansancio/15 text-st-cansancio-text border-st-cansancio/70', dot: 'bg-st-cansancio', bar: 'bg-st-cansancio' },
+  descanso:  { label: 'Toca descanso',  hex: '#e0283a', led: 'rojo + vibración', badge: 'bg-st-descanso/10 text-st-descanso border-st-descanso/60', dot: 'bg-st-descanso', bar: 'bg-st-descanso' },
+  pausa:     { label: 'En pausa',       hex: '#3a7bd5', led: 'azul fijo', badge: 'bg-st-pausa/10 text-st-pausa border-st-pausa/50', dot: 'bg-st-pausa', bar: 'bg-st-pausa' },
+  finPausa:  { label: 'Pausa cumplida', hex: '#3a7bd5', led: 'azul parpadeante + vibración', badge: 'bg-st-pausa/20 text-st-pausa border-st-pausa', dot: 'bg-st-pausa', bar: 'bg-st-pausa' },
+  offline:   { label: 'Sin señal',      hex: '#8b8f96', led: '—', badge: 'bg-transparent text-muted border-line-2', dot: 'bg-slate-400', bar: 'bg-slate-400' },
 };
 export const WORK_STATES = ['normal', 'cansancio', 'descanso'];
 

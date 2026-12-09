@@ -190,10 +190,10 @@ export function Sparkline({ values, color = '#f97316', width = 90, height = 26 }
 
 // Exposición acumulada (% del límite) con el color del estado
 export function LoadBar({ load, status }) {
-  const colors = { normal: 'bg-green-500', cansancio: 'bg-yellow-500', descanso: 'bg-red-500', pausa: 'bg-blue-500', finPausa: 'bg-indigo-500', offline: 'bg-slate-400' };
+  const colors = { normal: 'bg-st-normal', cansancio: 'bg-st-cansancio', descanso: 'bg-st-descanso', pausa: 'bg-st-pausa', finPausa: 'bg-st-pausa', offline: 'bg-slate-400' };
   return (
     <div className="flex items-center gap-2 min-w-[110px]">
-      <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+      <div className="flex-1 h-1.5 bg-line rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${colors[status] || 'bg-slate-400'}`} style={{ width: `${Math.min(100, load)}%` }} />
       </div>
       <span className="text-xs font-semibold text-slate-600 w-9 text-right">{Math.round(load)}%</span>
