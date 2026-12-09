@@ -16,7 +16,7 @@ const STATUS_TEXT = {
 
 // Conexión de un clip real por Bluetooth. Sus lecturas reemplazan a las simuladas del trabajador elegido.
 export default function LiveClipCard() {
-  const { clip, workers, connectClip, disconnectClip, assignClip, identifyClip } = useApp();
+  const { clip, allWorkers: workers, connectClip, disconnectClip, assignClip, identifyClip } = useApp();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);

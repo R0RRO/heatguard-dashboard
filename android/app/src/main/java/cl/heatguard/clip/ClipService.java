@@ -353,8 +353,12 @@ public class ClipService extends Service {
         }
     }
 
+    static volatile boolean expired = false;   // el servidor rechazó la sesión: la página vuelve al inicio de sesión
+
     private void sessionExpired() {
         error = "La sesión venció. Vuelve a entrar.";
+        expired = true;
+        getSharedPreferences("hg", MODE_PRIVATE).edit().remove("token").apply();   // no reintentar con una sesión muerta
         main.post(() -> { shutdown(); stopSelf(); });
     }
 

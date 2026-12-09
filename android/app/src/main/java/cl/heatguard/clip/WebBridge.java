@@ -35,7 +35,8 @@ final class WebBridge {
                     .put("streamOk", ClipService.streamOk)
                     .put("notice", ClipService.notice == null ? JSONObject.NULL : ClipService.notice)
                     .put("noticeAt", ClipService.noticeAt)
-                    .put("heatLabel", ClipService.heatLabel == null ? JSONObject.NULL : ClipService.heatLabel);
+                    .put("heatLabel", ClipService.heatLabel == null ? JSONObject.NULL : ClipService.heatLabel)
+                    .put("expired", ClipService.expired);
             return o.toString();
         } catch (Exception e) {
             return "{\"status\":\"off\"}";
@@ -68,6 +69,7 @@ final class WebBridge {
                     .putString("role", u.optString("role"))
                     .putString("workerId", u.optString("workerId"))
                     .putString("name", u.optString("name")).apply();
+            ClipService.expired = false;
             activity.runOnUiThread(activity::onSessionChanged);
         } catch (Exception ignored) { }
     }

@@ -22,3 +22,6 @@ const ACCION = {
   finPausa: { label: 'Volver al trabajo', arg: 0 },
 };
 export const pauseAction = (status) => (status && ACCION[status] ? { ...ACCION[status] } : null);
+
+// La pausa enviada desde la app deja de esperar apenas el clip cambia de estado
+export const pendingAfter = (pending, code) => (pending && pending.from === code ? pending : null);

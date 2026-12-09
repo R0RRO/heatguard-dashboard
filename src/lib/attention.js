@@ -37,3 +37,11 @@ export function siteHeat(last) {
 export const visibleWorkers = (workers, { presentation, liveIds = [] }) => (presentation
   ? workers
   : workers.filter((w) => w.source === 'clip' || liveIds.includes(w.id)));
+
+// En modo demo (sin servidor) no hay clips reales que mostrar solos: ahí siempre se ve la obra simulada
+export const presentationOn = ({ serverMode, presentation }) => !serverMode || presentation;
+
+// Avisos emergentes: sin el modo presentación, solo los de trabajadores visibles (los generales siempre)
+export const visibleToasts = (toasts, { presentation, visibleIds }) => (presentation
+  ? toasts
+  : toasts.filter((t) => !t.workerId || visibleIds.includes(t.workerId)));

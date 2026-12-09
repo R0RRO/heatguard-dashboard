@@ -235,7 +235,7 @@ export function step(prev, th, heatOffset = 0, live = null) {
     if (w.btnEvent) events = [{ type: w.btnEvent, clock, workerId: w.id, workerName: w.name }, ...events].slice(0, 40);
     if (w.autoRequested) {
       events = [{ type: 'pausa-solicitada', clock, workerId: w.id, workerName: w.name }, ...events].slice(0, 40);
-      newToasts.push({ level: 'info', text: `${w.name}: toca descanso (exposición ${Math.round(w.load)} %). El clip pide la pausa.` });
+      newToasts.push({ level: 'info', workerId: w.id, text: `${w.name}: toca descanso (exposición ${Math.round(w.load)} %). El clip pide la pausa.` });
     }
 
     // Toca descanso y no confirma la pausa en el clip
@@ -294,7 +294,7 @@ export function applyLive(prev, th, live) {
     if (n.btnEvent) events = [{ type: n.btnEvent, clock: prev.clock, workerId: w.id, workerName: w.name }, ...events].slice(0, 40);
     if (n.autoRequested) {
       events = [{ type: 'pausa-solicitada', clock: prev.clock, workerId: w.id, workerName: w.name }, ...events].slice(0, 40);
-      toasts.push({ level: 'info', text: `${w.name}: toca descanso (exposición ${Math.round(n.load)} %). El clip pide la pausa.` });
+      toasts.push({ level: 'info', workerId: w.id, text: `${w.name}: toca descanso (exposición ${Math.round(n.load)} %). El clip pide la pausa.` });
     }
     return { ...n, history: w.history, btnEvent: null, autoRequested: false };
   });

@@ -18,6 +18,7 @@ export function parseClipState(json) {
     stream: s.streamOk ? 'connected' : 'reconnecting',
     heat: s.heatLabel ? { source: 'wbgt', label: s.heatLabel } : null,
     notice: s.notice ? { text: s.notice, at: s.noticeAt || 0 } : null,
+    expired: s.expired === true,   // el servidor rechazó la sesión del servicio: hay que volver a entrar
   };
 }
 

@@ -1,4 +1,4 @@
-import { visibleWorkers } from '../lib/attention';
+import { visibleWorkers, presentationOn, visibleToasts } from '../lib/attention';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createState as createSim, advance, orderPause, cancelPause, pressButton, ackAlert, resolveAlert, setProfile } from '../lib/simulation';
 import { DEFAULT_THRESHOLDS, displayStatus, personalFactor } from '../lib/risk';
@@ -59,6 +59,7 @@ export function AppProvider({ children }) {
   const [running, setRunningLocal] = useState(true);
   // Modo presentación: muestra la cuadrilla simulada y los controles de la demo (en modo servidor lo comparten todos)
   const [presentation, setPresentationLocal] = useState(() => load('hg_presentation', false) === true);
+  const visRef = useRef({ presentation: true, visibleIds: [] });   // para filtrar los avisos de la simulación
   const [speed, setSpeedLocal] = useState(1); // ticks por intervalo (1x = 1.5 s por minuto simulado)
   const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useState(() => {
@@ -176,7 +177,7 @@ export function AppProvider({ children }) {
         setSim(simRef.current);
         setRunningLocal(d.ctl.running); setPresentationLocal(d.ctl.presentation === true); setSpeedLocal(d.ctl.speed); setHeatOffsetLocal(d.ctl.heatOffset); setWbgtStatus(d.ctl.wbgt ?? null);
         simTicks.current += 1;
-        if (simTicks.current > 3 && d.toasts?.length) toastRef.current?.(d.toasts);
+        if (simTicks.current > 3 && d.toasts?.length) toastRef.current?.(visibleToasts(d.toasts, visRef.current));
       },
       profile: (p) => applyProfiles({ [p.workerId]: p }),
       live: (v) => setLive(v.workerId, v),
@@ -235,7 +236,7 @@ export function AppProvider({ children }) {
       setSim(simRef.current);
       tickCount.current += steps;
       // evita ráfaga de avisos al iniciar la simulación
-      if (tickCount.current > 6) pushToasts(allToasts);
+      if (tickCount.current > 6) pushToasts(visibleToasts(allToasts, visRef.current));
     }, 1500);
     return () => clearInterval(id);
   }, [running, speed, user, isSupervisor, serverMode, pushToasts]);
@@ -336,17 +337,20 @@ export function AppProvider({ children }) {
   }, [clip, remote]);
   const liveIds = useMemo(() => liveClips.map((l) => l.workerId), [liveClips]);
   // Sin el modo presentación, el panel muestra solo los clips reales (la simulación sigue corriendo por detrás)
-  const workers = useMemo(() => visibleWorkers(sim.workers, { presentation, liveIds }), [sim.workers, presentation, liveIds]);
+  // en modo demo (sin servidor) siempre se ve la obra simulada
+  const showSim = presentationOn({ serverMode, presentation });
+  const workers = useMemo(() => visibleWorkers(sim.workers, { presentation: showSim, liveIds }), [sim.workers, showSim, liveIds]);
+  useEffect(() => { visRef.current = { presentation: showSim, visibleIds: workers.map((w) => w.id) }; }, [showSim, workers]);
   const alerts = useMemo(() => {
-    if (presentation) return sim.alerts;
+    if (showSim) return sim.alerts;
     const ids = new Set(workers.map((w) => w.id));
     return sim.alerts.filter((a) => ids.has(a.workerId));
-  }, [sim.alerts, workers, presentation]);
+  }, [sim.alerts, workers, showSim]);
 
   const value = {
     user, token, isAdmin, usersVersion, wbgtStatus, login, loginDemo, logout, server, remote, liveClips, liveIds,
     theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    sim, workers, allWorkers: sim.workers, alerts, presentation, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
+    sim, workers, allWorkers: sim.workers, alerts, presentation: showSim, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
     thresholds, setThresholds,
     heatOffset, running, speed,
     toasts, dismissToast: (id) => setToasts((p) => p.filter((t) => t.id !== id)),

@@ -29,3 +29,8 @@ test('parseNativeSession: sesión guardada en la app o nada', () => {
   assert.equal(parseNativeSession(''), null);
   assert.equal(parseNativeSession(JSON.stringify({ token: null })), null);
 });
+
+test('parseClipState: el servicio avisa que la sesión venció', () => {
+  assert.equal(parseClipState(JSON.stringify({ status: 'off', expired: true })).expired, true);
+  assert.equal(parseClipState(JSON.stringify({ status: 'off' })).expired, false);
+});

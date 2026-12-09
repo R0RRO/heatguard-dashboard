@@ -7,7 +7,7 @@ const ROLE_LABEL = { admin: 'Administrador', supervisor: 'Supervisor', trabajado
 
 // Usuarios y asignación de clips. Supervisor: asigna clips. Administrador: además crea, borra y cambia contraseñas.
 export default function Users() {
-  const { token, user, isAdmin, workers, usersVersion } = useApp();
+  const { token, user, isAdmin, allWorkers: workers, usersVersion } = useApp();
   const [users, setUsers] = useState([]);
   const [msg, setMsg] = useState(null);
   const [form, setForm] = useState({ usuario: '', nombre: '', rol: 'trabajador', workerId: '', clave: '' });

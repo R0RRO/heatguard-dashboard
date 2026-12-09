@@ -10,7 +10,7 @@ import { heatIndexC, hiCategory } from '../lib/heatIndex';
 import { WORKER_SEEDS } from '../data/seed';
 import ThemeToggle from '../components/ThemeToggle';
 import { movLevel } from '../lib/format';
-import { workerHeadline, pauseAction } from '../lib/workerView';
+import { workerHeadline, pauseAction, pendingAfter } from '../lib/workerView';
 import { native, parseClipState } from '../lib/nativeBridge';
 
 const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip…', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando…' };
@@ -57,11 +57,12 @@ export default function WorkerApp() {
       const c = parseClipState(app.clipState());
       setLink(c.link); setLast(c.last); setLastAt(c.lastAt); setSent(c.sent); setStream(c.stream); setHeat(c.heat);
       setNotice(c.notice && Date.now() - c.notice.at < 8000 ? c.notice.text : null);
+      if (c.expired) logout();   // el servidor rechazó la sesión del servicio: volver a entrar
     };
     read();
     const id = setInterval(read, 1000);
     return () => clearInterval(id);
-  }, [app]);
+  }, [app, logout]);
 
   // Enlace Bluetooth con el clip (navegador)
   useEffect(() => {
@@ -135,7 +136,9 @@ export default function WorkerApp() {
   const head = m && fresh ? workerHeadline(code, { reqBySupervisor: m.requestBySupervisor, pauseLeftMin: pauseLeft }) : null;
   const action = m && fresh && link.status === 'connected' ? pauseAction(code) : null;
   // el botón queda «enviando» hasta que el clip cambia de estado; a los 3 s sin cambio se indica usar el botón del clip
-  const waiting = pending && pending.from === code;
+  // cuando el clip cambia de estado, la pausa enviada deja de esperar (no vuelve a «Enviando…» si regresa al mismo estado)
+  if (pending && !pendingAfter(pending, code)) setPending(null);
+  const waiting = !!pendingAfter(pending, code);
   const slow = waiting && now - pending.at > 3000;
   const sendPause = (arg) => {
     setPending({ from: code, at: Date.now() });

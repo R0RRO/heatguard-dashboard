@@ -1,7 +1,7 @@
 // Pruebas de los selectores de la pantalla «Ahora» (quién necesita atención, cuadrilla en puntos, calor de la obra)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needsAttention, crewDots, siteHeat, visibleWorkers } from './attention.js';
+import { needsAttention, crewDots, siteHeat, visibleWorkers, presentationOn, visibleToasts } from './attention.js';
 import { WBGT_LEVELS } from './risk.js';
 
 test('needsAttention: primero toca descanso, luego cansancio, por exposición', () => {
@@ -56,4 +56,16 @@ test('visibleWorkers: sin presentación deja los clips reales y los enlazados', 
   const ws = [{ id: 'a', source: 'sim' }, { id: 'b', source: 'clip' }, { id: 'c', source: 'sim' }];
   assert.deepEqual(visibleWorkers(ws, { presentation: false, liveIds: ['c'] }).map((w) => w.id), ['b', 'c']);
   assert.equal(visibleWorkers(ws, { presentation: true, liveIds: [] }).length, 3);
+});
+
+test('presentationOn: en modo demo (sin servidor) siempre se ve la obra simulada', () => {
+  assert.equal(presentationOn({ serverMode: false, presentation: false }), true);
+  assert.equal(presentationOn({ serverMode: true, presentation: false }), false);
+  assert.equal(presentationOn({ serverMode: true, presentation: true }), true);
+});
+
+test('visibleToasts: sin presentación no avisa de trabajadores ocultos', () => {
+  const t = [{ text: 'a', workerId: 'w1' }, { text: 'b', workerId: 'w2' }, { text: 'general' }];
+  assert.deepEqual(visibleToasts(t, { presentation: false, visibleIds: ['w2'] }).map((x) => x.text), ['b', 'general']);
+  assert.equal(visibleToasts(t, { presentation: true, visibleIds: [] }).length, 3);
 });

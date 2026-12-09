@@ -223,3 +223,11 @@ test('WBGT estimado: define el factor de calor; sin dato vuelve la sensación t�
   assert.ok(a.load > b.load, 'con WBGT en peligro la exposición sube más');
   assert.equal(a.history.at(-1).wbgt, 32);
 });
+
+test('los avisos de la simulación dicen de qué trabajador son (para ocultarlos sin el modo presentación)', () => {
+  let s = createState(quietos, 0);
+  let toasts = [];
+  for (let i = 0; i < 240 && !toasts.length; i++) { const r = step(s, quietos, 6); s = r.state; toasts = toasts.concat(r.toasts || []); }
+  assert.ok(toasts.length > 0);
+  assert.ok(toasts.every((t) => s.workers.some((w) => w.id === t.workerId)));
+});
