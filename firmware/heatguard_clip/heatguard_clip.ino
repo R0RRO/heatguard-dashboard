@@ -92,7 +92,7 @@ Preferences prefs;                         // la configuración recibida se guar
 const uint8_t CONTRATO_VERSION = 2;
 enum Comando : uint8_t { CMD_SOLICITAR_PAUSA = 2, CMD_MINUTOS_PAUSA = 4, CMD_UBICAR = 5, CMD_RETIRAR_PAUSA = 6,
                          CMD_LIMITE_EXPOSICION = 7, CMD_UMBRAL_CANSANCIO = 8, CMD_PAUSA_AUTOMATICA = 9, CMD_FACTOR_PERSONAL = 10,
-                         CMD_NIVEL_WBGT = 11 };
+                         CMD_NIVEL_WBGT = 11, CMD_PAUSA = 12 };
 enum Bandera : uint8_t { F_AMBIENTE_OK = 1, F_MOVIMIENTO_OK = 2, F_BOTON = 4, F_PEDIDA_SUPERVISOR = 8, F_CALOR_WBGT = 16 };
 enum Estado : uint8_t { OPTIMO = 0, CANSANCIO = 1, DESCANSO = 2, EN_PAUSA = 3, PAUSA_CUMPLIDA = 4 };
 const char *NOMBRE_ESTADO[] = {"optimo", "cansancio", "TOCA DESCANSO", "en pausa", "PAUSA CUMPLIDA"};
@@ -468,7 +468,7 @@ void tareaExposicion(uint32_t ahora) {
   }
 }
 
-// ───────── Pausa (solo con el botón) ─────────
+// ───────── Pausa (con el botón del clip o con el comando 12 desde la app) ─────────
 void comenzarPausa(uint32_t ahora) {
   bool pedida = pausaSolicitada;
   pausaSolicitada = false; enPausa = true; tPausaInicio = ahora;
@@ -653,6 +653,10 @@ void atenderComando(uint32_t ahora) {
     case CMD_NIVEL_WBGT:       // arg = nivel + 1 (1–5); 0 = volver a la sensación térmica
       nivelWbgt = (arg >= 1 && arg <= 5) ? (int8_t)(arg - 1) : -1;
       tNivelWbgt = ahora;
+      break;
+    case CMD_PAUSA:            // desde la app: lo mismo que mantener el botón 2 s (1 = empezar, 0 = terminar)
+      if (arg == 1 && !enPausa) comenzarPausa(ahora);
+      else if (arg == 0 && enPausa) terminarPausa(ahora);
       break;
     case CMD_UBICAR:
       vibrarPulsos(3, 150, 150, 255);

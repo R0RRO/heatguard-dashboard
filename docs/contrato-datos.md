@@ -138,6 +138,7 @@ Comandos del panel al clip:
 | 9 Pausa automática | 1 sí / 0 no | Si el clip pide la pausa solo al llegar al 100 %. |
 | 10 Factor personal | factor × 100 (50–200) | Factor del trabajador asignado (por ejemplo, 110 = ×1,1). Altura y peso no salen del panel. |
 | 11 Nivel WBGT | nivel + 1 (1–5); 0 = sin dato | Nivel de WBGT estimado por el servidor (motor Python, modelo de Ono con meteorología Open-Meteo). El clip lo usa como factor de calor durante 10 min; si no se renueva, vuelve a su Heat Index. |
+| 12 Pausa | 1 = empezar, 0 = terminar | Lo mismo que mantener el botón del clip 2 s: empieza la pausa (voluntaria o la pedida) o la termina, con la misma vibración y registro. Si ya está en ese estado, no hace nada. Lo envía la app del trabajador. |
 
 Al conectarse, y cada vez que cambia la configuración en la página «Pausas», el panel envía los
 comandos 4, 7, 8 y 9; al conectarse, al asignar el clip y al editar al trabajador, el 10. El clip guarda

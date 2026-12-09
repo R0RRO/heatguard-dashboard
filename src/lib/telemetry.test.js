@@ -72,5 +72,7 @@ test('paquetes perdidos y comandos', () => {
   assert.equal(lostBetween(65535, 0), 0);
   assert.deepEqual([...encodeCommand(COMMAND.pauseRequest, 15)], [2, 15]);
   assert.deepEqual([...encodeCommand(COMMAND.cancelPauseRequest)], [6, 0]);
+  assert.deepEqual([...encodeCommand(COMMAND.pause, 1)], [12, 1]);   // empezar la pausa desde la app (igual que el botón)
+  assert.deepEqual([...encodeCommand(COMMAND.pause, 0)], [12, 0]);   // terminarla
   assert.deepEqual([...encodeCommand(COMMAND.setLoadLimit, 120)], [7, 120]);
 });

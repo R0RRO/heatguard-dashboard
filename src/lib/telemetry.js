@@ -31,6 +31,7 @@ export const COMMAND = {
   setAutoPause: 9,       // 1 = el clip pide la pausa solo al llegar al 100 %; 0 = no
   setPersonalFactor: 10, // factor personal del trabajador asignado × 100 (argumento: 50–200; 110 = ×1,1)
   setWbgtLevel: 11,      // nivel de WBGT estimado + 1 (1–5); 0 = el clip vuelve a su Heat Index
+  pause: 12,             // 1 = empezar la pausa, 0 = terminarla (lo mismo que mantener el botón del clip 2 s)
 };
 export const encodeCommand = (cmd, arg = 0) => new Uint8Array([cmd & 0xff, arg & 0xff]);
 

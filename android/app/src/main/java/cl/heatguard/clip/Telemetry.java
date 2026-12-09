@@ -15,7 +15,8 @@ final class Telemetry {
 
     static final int VERSION = 2;
     static final int CMD_PAUSE_REQUEST = 2, CMD_PAUSE_MINUTES = 4, CMD_IDENTIFY = 5, CMD_CANCEL_PAUSE = 6,
-            CMD_LOAD_LIMIT = 7, CMD_TIRED_PCT = 8, CMD_AUTO_PAUSE = 9, CMD_PERSONAL = 10;
+            CMD_LOAD_LIMIT = 7, CMD_TIRED_PCT = 8, CMD_AUTO_PAUSE = 9, CMD_PERSONAL = 10,
+            CMD_PAUSE = 12;   // 1 = empezar la pausa, 0 = terminarla (igual que el botón del clip)
 
     static final String[] STATE_LABEL = {"Óptimo", "Cansancio", "Toca descanso", "En pausa", "Pausa cumplida"};
     static final int[] STATE_COLOR = {0xFF16A34A, 0xFFCA8A04, 0xFFDC2626, 0xFF2563EB, 0xFF1D4ED8};
