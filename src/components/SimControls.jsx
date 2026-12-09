@@ -40,7 +40,7 @@ export default function SimControls() {
     caido: ['Motor WBGT no disponible · se usa sensación térmica', 'bg-amber-50 text-amber-700 border-amber-300'],
   }[wbgtStatus];
   return (
-    <div className="card px-3 py-2 flex items-center gap-3 flex-wrap text-xs">
+    <div className="flex items-center gap-3 text-xs whitespace-nowrap">
       <span className="badge bg-surface-2 text-ink-2 border-line-2">Simulación</span>
       {liveIds.length > 0 && <span className="badge bg-emerald-50 text-emerald-700 border-emerald-300">+ {liveIds.length} clip{liveIds.length > 1 ? 's' : ''} real{liveIds.length > 1 ? 'es' : ''}</span>}
       {wbgtInfo && <span className={`badge ${wbgtInfo[1]}`}>{wbgtInfo[0]}</span>}

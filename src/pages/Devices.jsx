@@ -41,7 +41,7 @@ export default function Devices() {
             {sorted.map((w) => (
               <tr key={w.id} className={isLive(w.id) ? 'live-row' : 'border-b border-slate-50'}>
                 <td className="td font-mono font-semibold">{w.deviceId}</td>
-                <td className="td"><Link to={`/workers/${w.id}`} className="text-ink-2 hover:text-heat-600 no-underline font-medium">{w.name}</Link></td>
+                <td className="td"><Link to={`/cuadrilla/${w.id}`} className="text-ink-2 hover:text-heat-600 no-underline font-medium">{w.name}</Link></td>
                 <td className="td capitalize text-slate-600">{w.mount}</td>
                 <td className="td"><BatteryPill level={w.battery} /></td>
                 <td className="td text-slate-600">{signalDetail(w.signal)}</td>

@@ -200,7 +200,7 @@ export default function Product() {
           <div className="card p-4 space-y-2">
             <h2 className="section-heading">Qué ve la plataforma</h2>
             <p className="text-sm text-slate-600">Cada clip envía por Bluetooth, de forma periódica: temperatura del aire y humedad relativa, sensación térmica, nivel de movimiento, exposición acumulada, estado de la pausa y nivel de batería (contrato de datos v2). Con eso el prevencionista ve en este panel quién tiene que descansar y quién está en pausa.</p>
-            <Link to="/workers" className="back-link">Ver trabajadores en vivo <ArrowRight className="w-3 h-3" /></Link>
+            <Link to="/cuadrilla" className="back-link">Ver trabajadores en vivo <ArrowRight className="w-3 h-3" /></Link>
           </div>
           <div className="card p-4 space-y-2 border-heat-200">
             <h2 className="section-heading">Alcance y límites</h2>

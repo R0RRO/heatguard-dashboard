@@ -24,7 +24,7 @@ export default function AlertItem({ alert, compact = false }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <Link to={`/workers/${alert.workerId}`} className="font-semibold text-sm text-ink no-underline hover:text-heat-600">{alert.workerName}</Link>
+          <Link to={`/cuadrilla/${alert.workerId}`} className="font-semibold text-sm text-ink no-underline hover:text-heat-600">{alert.workerName}</Link>
           <span className={`badge ${STATE_BADGE[alert.status]}`}>{alert.status}</span>
           {alert.kind !== 'dispositivo' && <span className={`badge ${crit ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>{{ descanso: 'Toca descanso', pausa: 'Pausa cumplida' }[alert.kind] || 'Aviso'}</span>}
         </div>

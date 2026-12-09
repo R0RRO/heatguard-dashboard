@@ -88,7 +88,7 @@ export default function Workers() {
               const st = workerStatus(w);
               const zone = ZONES.find((z) => z.id === w.zoneId).name;
               return (
-                <tr key={w.id} onClick={() => navigate(`/workers/${w.id}`)} className={liveIds.includes(w.id) ? 'live-row cursor-pointer' : 'border-b border-slate-50 hover:bg-heat-50/40 cursor-pointer'}>
+                <tr key={w.id} onClick={() => navigate(`/cuadrilla/${w.id}`)} className={liveIds.includes(w.id) ? 'live-row cursor-pointer' : 'border-b border-slate-50 hover:bg-heat-50/40 cursor-pointer'}>
                   <td className="td-c">
                     <p className="font-semibold text-ink">{w.name}</p>
                     <p className="text-xs text-slate-500">{w.trade} · {w.crew}</p>

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { Users, Hourglass, BatteryMedium, Thermometer, Gauge, Coffee, Pause, ArrowRight, Wifi, MousePointerClick } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import KpiCard from '../components/KpiCard';
-import SimControls from '../components/SimControls';
 import AlertItem from '../components/AlertItem';
 import PauseBadge from '../components/PauseBadge';
 import { LineChart, StackedArea, Donut, LoadBar } from '../components/Charts';
@@ -36,7 +35,7 @@ export default function Dashboard() {
   const row = (w, children) => (
     <div key={w.id} className={`flex items-center gap-x-3 gap-y-2 flex-wrap p-2.5 rounded-xl ${isLive(w.id) ? 'live-card' : 'border border-line'}`}>
       <div className="flex-1 min-w-[140px]">
-        <Link to={`/workers/${w.id}`} className="text-sm font-semibold text-ink no-underline hover:text-heat-600">{w.name}</Link>
+        <Link to={`/cuadrilla/${w.id}`} className="text-sm font-semibold text-ink no-underline hover:text-heat-600">{w.name}</Link>
         {isLive(w.id) && <span className="ml-2 badge bg-emerald-600 text-white border-emerald-600">Clip real</span>}
         <p className="text-xs text-slate-500">{w.trade} · {ZONES.find((z) => z.id === w.zoneId).name}</p>
       </div>
@@ -51,7 +50,6 @@ export default function Dashboard() {
           <h1 className="text-2xl font-extrabold text-ink">Panel de obra</h1>
           <p className="text-sm text-slate-500">{SITE.name} · {SITE.company} · turno {fmtClock(clock)}</p>
         </div>
-        <SimControls />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
@@ -103,7 +101,7 @@ export default function Dashboard() {
             <Wifi className="w-5 h-5 text-ink-2" />
             <div className="text-sm">
               <p className="font-semibold text-ink">{online}/{workers.length} clips en línea</p>
-              <Link to="/devices" className="back-link text-xs">Ver dispositivos <ArrowRight className="w-3 h-3" /></Link>
+              <Link to="/gestion/dispositivos" className="back-link text-xs">Ver dispositivos <ArrowRight className="w-3 h-3" /></Link>
             </div>
           </div>
         </div>
@@ -113,7 +111,7 @@ export default function Dashboard() {
         <div className="card p-4">
           <div className="flex items-center justify-between mb-1">
             <h2 className="section-heading">Toca descanso</h2>
-            <Link to="/workers" className="back-link">Ver todos <ArrowRight className="w-3 h-3" /></Link>
+            <Link to="/cuadrilla" className="back-link">Ver todos <ArrowRight className="w-3 h-3" /></Link>
           </div>
           {waiting.length === 0 ? (
             <p className="text-sm text-slate-500 py-6 text-center">Nadie tiene una pausa pendiente.</p>
@@ -131,7 +129,7 @@ export default function Dashboard() {
         <div className="card p-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="section-heading">Alertas abiertas</h2>
-            <Link to="/alerts" className="back-link">Ver todas <ArrowRight className="w-3 h-3" /></Link>
+            <Link to="/bitacora" className="back-link">Ver todas <ArrowRight className="w-3 h-3" /></Link>
           </div>
           {openAlerts.length === 0
             ? <p className="text-sm text-slate-500 py-6 text-center">Sin alertas abiertas.</p>
@@ -172,7 +170,7 @@ export default function Dashboard() {
               {btnEvents.map((e, i) => (
                 <li key={`${e.workerId}-${e.clock}-${i}`} className="flex items-center gap-3 text-sm">
                   <span className={`${BUTTON_EVENT[e.type].tone} rounded-lg p-1.5`}>{e.type === 'pausa-solicitada' ? <Hourglass className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}</span>
-                  <Link to={`/workers/${e.workerId}`} className="font-medium text-ink no-underline hover:text-heat-600 flex-1">{e.workerName}</Link>
+                  <Link to={`/cuadrilla/${e.workerId}`} className="font-medium text-ink no-underline hover:text-heat-600 flex-1">{e.workerName}</Link>
                   <span className="text-xs text-slate-500">{BUTTON_EVENT[e.type].label}</span>
                   <span className="text-xs text-slate-500">{fmtClock(e.clock)}</span>
                 </li>

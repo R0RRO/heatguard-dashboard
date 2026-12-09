@@ -19,7 +19,7 @@ export default function LiveStrip() {
   if (!liveClips.length) return null;
 
   return (
-    <div className="sticky top-16 z-[1000] bg-emerald-600 text-white shadow-md">
+    <div className="sticky top-16 z-[1000] bg-surface/90 backdrop-blur-md text-ink border-b border-line">
       {liveClips.map((c) => {
         const w = workers.find((x) => x.id === c.workerId);
         if (!w) return null;
@@ -28,23 +28,23 @@ export default function LiveStrip() {
         const waiting = c.status !== 'connected' || !c.last || age > 8 || w.source !== 'clip';
         const Via = c.via === 'celular' ? Smartphone : Bluetooth;
         return (
-          <div key={c.workerId} className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-x-4 gap-y-1.5 flex-wrap text-sm border-b border-emerald-500/60 last:border-0">
-            <span className="inline-flex items-center gap-1.5 font-bold">
+          <div key={c.workerId} className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-x-4 gap-y-1.5 flex-wrap text-sm border-b border-line last:border-0">
+            <span className="inline-flex items-center gap-1.5 font-bold text-hs-teal">
               {waiting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Via className="w-4 h-4" />}
               CLIP REAL
-              {!waiting && <span className="w-2 h-2 rounded-full bg-white animate-pulse" />}
+              {!waiting && <span className="w-2 h-2 rounded-full bg-hs-teal animate-pulse" />}
             </span>
-            <Link to={`/workers/${w.id}`} className="font-semibold text-white underline-offset-2 hover:underline">{w.name}</Link>
+            <Link to={`/cuadrilla/${w.id}`} className="font-semibold text-ink underline-offset-2 hover:underline">{w.name}</Link>
             {waiting ? (
-              <span className="text-emerald-50">{c.status === 'connecting' ? 'Conectando…' : c.last && age <= 8 ? 'Recibiendo lecturas…' : c.via === 'celular' ? 'Sin lecturas recientes del celular…' : 'Se perdió el enlace, reconectando…'}</span>
+              <span className="text-muted">{c.status === 'connecting' ? 'Conectando…' : c.last && age <= 8 ? 'Recibiendo lecturas…' : c.via === 'celular' ? 'Sin lecturas recientes del celular…' : 'Se perdió el enlace, reconectando…'}</span>
             ) : (
               <>
-                <span className="bg-white rounded-full"><StatusBadge status={st} pulse /></span>
+                <StatusBadge status={st} pulse />
                 <ClipLogo active={w.status} className="w-14" />
-                <span className="bg-white/95 rounded-full px-2 py-0.5 text-ink"><LoadBar load={w.load} status={st} /></span>
+                <LoadBar load={w.load} status={st} />
                 <span>{w.env.ok ? `${w.env.t.toFixed(1)} °C · ${Math.round(w.env.rh)} % · ${hasWbgt(w) ? `WBGT ${w.wbgt.c.toFixed(1)} °C (${w.wbgt.label.toLowerCase()})` : `sensación térmica (HI) ${w.env.hi.toFixed(1)} °C`}` : 'sensor ambiental sin respuesta'}</span>
                 <span>movimiento {movDetail(w.activity * 100)}</span>
-                <span className="text-emerald-100 ml-auto">{c.via === 'celular' ? 'vía celular · ' : ''}lectura hace {age} s</span>
+                <span className="text-muted ml-auto">{c.via === 'celular' ? 'vía celular · ' : ''}lectura hace {age} s</span>
               </>
             )}
           </div>

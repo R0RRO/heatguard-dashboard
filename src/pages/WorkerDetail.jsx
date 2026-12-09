@@ -25,7 +25,7 @@ export default function WorkerDetail() {
   const w = workers.find((x) => x.id === workerId);
 
   if (!w) {
-    return <div className="page-layout"><Link to="/workers" className="back-link"><ArrowLeft className="w-4 h-4" />Volver</Link><p>Trabajador no encontrado.</p></div>;
+    return <div className="page-layout"><Link to="/cuadrilla" className="back-link"><ArrowLeft className="w-4 h-4" />Volver</Link><p>Trabajador no encontrado.</p></div>;
   }
   const st = workerStatus(w);
   const zone = ZONES.find((z) => z.id === w.zoneId);
@@ -41,7 +41,7 @@ export default function WorkerDetail() {
   return (
     <div className="page-layout">
       {live && <div className="rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 px-4 py-2 text-sm font-semibold">Clip real</div>}
-      <Link to="/workers" className="back-link"><ArrowLeft className="w-4 h-4" />Trabajadores</Link>
+      <Link to="/cuadrilla" className="back-link"><ArrowLeft className="w-4 h-4" />Trabajadores</Link>
 
       <div className="card p-5 flex flex-wrap items-center gap-4 justify-between">
         <div className="flex items-center gap-4">
