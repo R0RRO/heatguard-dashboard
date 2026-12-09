@@ -10,6 +10,7 @@ import { ZONES } from '../data/seed';
 import { fmtClock, fmtDuration } from '../lib/format';
 import { hiCategory, HI_REF_LINES } from '../lib/heatIndex';
 import { STATUS, loadRate, heatFactor, personalFactor } from '../lib/risk';
+import { exposureLevel, timeToPause, LEVEL_COLOR } from '../lib/exposure';
 import SourceBadge from '../components/SourceBadge';
 import HeatIndexBadge from '../components/HeatIndexBadge';
 import PauseBadge from '../components/PauseBadge';
@@ -54,9 +55,10 @@ export default function WorkerDrawer({ workerId, onClose }) {
       </div>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="hg-label">Exposición acumulada</p>
-          <span className="hg-num text-6xl text-ink">{Math.round(w.load)}<span className="text-2xl text-muted">%</span></span>
-          <p className="text-xs text-muted mt-1">{w.resting ? 'bajando durante la pausa' : `+${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`}</p>
+          <p className="hg-label">Exposición</p>
+          <span className="hg-num text-6xl" style={{ color: LEVEL_COLOR[exposureLevel(w.load).tone] }}>{exposureLevel(w.load).level}<span className="text-2xl text-muted">/10</span></span>
+          <p className="text-sm text-ink mt-1 font-semibold">{exposureLevel(w.load).label} · {w.resting ? 'en pausa' : `pausa en ~${timeToPause({ load: w.load, rate }).text}`}</p>
+          <p className="text-xs text-muted mt-0.5">{w.resting ? 'bajando durante la pausa' : `${Math.round(w.load)} % del límite · +${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`}</p>
         </div>
         <ClipLogo active={w.status} className="w-20" />
       </div>

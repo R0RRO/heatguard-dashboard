@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ZONES } from '../data/seed';
 import { STATUS } from '../lib/risk';
+import { exposureLevel, timeToPause, workerRate } from '../lib/exposure';
 
 const zona = (id) => ZONES.find((z) => z.id === id)?.name || '';
 
 // «Necesitan atención»: toca descanso y cansancio, con la acción que corresponde a cada uno
-export default function AttentionList({ items, more, clock, onPause, onCancel, liveIds = [] }) {
+export default function AttentionList({ items, more, clock, th, onPause, onCancel, liveIds = [] }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {items.map((w, i) => {
@@ -21,11 +22,15 @@ export default function AttentionList({ items, more, clock, onPause, onCancel, l
               <p className="text-xs text-muted truncate">{w.trade} · {zona(w.zoneId)}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2">
                 <span className={`hg-pill ${w.status === 'cansancio' ? 'text-st-cansancio-text' : ''}`} style={w.status === 'cansancio' ? undefined : { color: st.hex }}>{st.label.toLowerCase()}</span>
-                {esperando != null && <span className="text-[11px] text-muted">pausa pedida por el {w.pauseReq.source === 'supervisor' ? 'supervisor' : 'clip'} hace {esperando} min</span>}
+                {esperando != null
+                  ? <span className="text-[11px] text-muted">pausa pedida por el {w.pauseReq.source === 'supervisor' ? 'supervisor' : 'clip'} hace {esperando} min</span>
+                  : th && <span className="text-[11px] text-muted">pausa en ~{timeToPause({ load: w.load, rate: workerRate(w, th) }).text}</span>}
               </p>
             </div>
             <div className="text-right">
-              <span className="hg-num text-4xl text-ink">{Math.round(w.load)}<span className="text-xl text-muted">%</span></span>
+              <span className="hg-num text-4xl text-ink" title={`Exposición: nivel ${exposureLevel(w.load).level} de 10 (${exposureLevel(w.load).label.toLowerCase()})`}>
+                {exposureLevel(w.load).level}<span className="text-xl text-muted">/10</span>
+              </span>
               <div className="mt-1.5">
                 {!w.pauseReq && <button className="btn-primary btn-sm" onClick={() => onPause(w.id)}>Pedir pausa</button>}
                 {w.pauseReq?.source === 'supervisor' && <button className="btn-secondary btn-sm" onClick={() => onCancel(w.id)}>Retirar</button>}

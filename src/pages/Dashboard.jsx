@@ -42,7 +42,7 @@ export default function Dashboard() {
         {items.length > 0 ? (
           <>
             <div className="mt-6">
-              <AttentionList items={items} more={more} clock={clock} liveIds={liveIds}
+              <AttentionList items={items} more={more} clock={clock} th={thresholds} liveIds={liveIds}
                 onPause={(id) => orderPause(id, thresholds.pauseMinutes)} onCancel={cancelPause} />
             </div>
             {porPedir.length >= 2 && (

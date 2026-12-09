@@ -12,6 +12,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import { movLevel } from '../lib/format';
 import { workerHeadline, pauseAction, pendingAfter } from '../lib/workerView';
 import { native, parseClipState } from '../lib/nativeBridge';
+import { exposureLevel, timeToPause, trendRate, LEVEL_COLOR } from '../lib/exposure';
 
 const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip…', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando…' };
 
@@ -41,7 +42,11 @@ export default function WorkerApp() {
   const profRef = useRef(seed ? { heightCm: seed.heightCm, weightKg: seed.weightKg } : null);
   const [th, setTh] = useState(DEFAULT_THRESHOLDS);
   const [heat, setHeat] = useState(null);   // nivel de calor del WBGT estimado (servidor)
-  const [pending, setPending] = useState(null);   // pausa enviada desde la app, esperando que el clip cambie de estado
+  const [pending, setPending] = useState(null);
+  // lecturas recientes de exposición, para estimar el ritmo (y con él, el tiempo hasta la pausa)
+  const [samples, setSamples] = useState([]);
+  const addSample = (t, load) => setSamples((prev) => (prev.length && prev[prev.length - 1].t === t ? prev
+    : [...prev.filter((x) => t - x.t < 180000 && x.load <= load), { t, load }]));   // pausa enviada desde la app, esperando que el clip cambie de estado
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
 
@@ -55,7 +60,7 @@ export default function WorkerApp() {
     if (!app) return undefined;
     const read = () => {
       const c = parseClipState(app.clipState());
-      setLink(c.link); setLast(c.last); setLastAt(c.lastAt); setSent(c.sent); setStream(c.stream); setHeat(c.heat);
+      setLink(c.link); setLast(c.last); setLastAt(c.lastAt); if (c.last) addSample(c.lastAt, c.last.load); setSent(c.sent); setStream(c.stream); setHeat(c.heat);
       setNotice(c.notice && Date.now() - c.notice.at < 8000 ? c.notice.text : null);
       if (c.expired) logout();   // el servidor rechazó la sesión del servicio: volver a entrar
     };
@@ -69,7 +74,7 @@ export default function WorkerApp() {
     if (app) return undefined;
     const l = createClipLink({
       onMessage: (msg) => {
-        setLast(msg); setLastAt(Date.now());
+        setLast(msg); setLastAt(Date.now()); addSample(Date.now(), msg.load);
         post('/api/telemetry', { workerId, msg })
           .then(() => setSent((s) => ({ ...s, ok: s.ok + 1 })))
           .catch(() => setSent((s) => ({ ...s, fail: s.fail + 1 })));
@@ -145,7 +150,10 @@ export default function WorkerApp() {
     if (app) app.sendPause(arg);
     else linkRef.current?.send(COMMAND.pause, arg);
   };
-  const ringColor = code && fresh ? st.hex : 'var(--color-line-2)';
+  const lvl = exposureLevel(m?.load);
+  const resting = code === 'pausa' || code === 'finPausa';
+  const eta = timeToPause({ load: m?.load ?? 0, rate: trendRate(samples), resting, pauseLeftMin: pauseLeft });
+  const ringColor = code && fresh ? (resting ? st.hex : LEVEL_COLOR[lvl.tone]) : 'var(--color-line-2)';
   const titleColor = head?.tone === 'alert' ? 'var(--color-accent)' : 'var(--color-ink)';
   const chip = (label, value) => (
     <div className="rounded-2xl border border-line-2 px-3 py-2.5 min-w-0">
@@ -176,13 +184,19 @@ export default function WorkerApp() {
           {head ? head.hint : link.status === 'off' ? 'Vincula tu clip para ver tu exposición al calor.' : 'Esperando lecturas del clip…'}
         </p>
 
-        <div className="relative mx-auto mt-7 w-44 h-44 rounded-full grid place-items-center hg-enter" style={{ '--d': '120ms', background: `conic-gradient(${ringColor} 0 ${m && fresh ? Math.min(100, m.load) : 0}%, var(--color-line) 0)` }}>
+        <div className="relative mx-auto mt-7 w-44 h-44 rounded-full grid place-items-center hg-enter" style={{ '--d': '120ms', background: `conic-gradient(${ringColor} 0 ${m && fresh ? lvl.level * 10 : 0}%, var(--color-line) 0)` }}>
           <div className="absolute inset-3 rounded-full bg-page" />
           <div className="relative text-center">
-            <p className="hg-num text-5xl text-ink">{m && fresh ? `${m.load}%` : '—'}</p>
-            <p className="text-[10px] tracking-[0.14em] text-muted mt-1.5">EXPOSICIÓN HOY</p>
+            <p className="hg-num text-4xl text-ink">{m && fresh ? eta.text : '—'}</p>
+            <p className="text-[10px] tracking-[0.14em] text-muted mt-1.5 uppercase">{m && fresh ? eta.hint : 'exposición'}</p>
           </div>
         </div>
+        {m && fresh && (
+          <p className="text-center mt-3 text-sm hg-enter" style={{ '--d': '150ms' }}>
+            <span className="font-display font-bold" style={{ color: LEVEL_COLOR[lvl.tone] }}>Nivel {lvl.level} de 10</span>
+            <span className="text-muted"> · {lvl.label.toLowerCase()}</span>
+          </p>
+        )}
 
         {m && (
           <div className="grid grid-cols-2 gap-2 mt-7 hg-enter" style={{ '--d': '180ms' }}>
