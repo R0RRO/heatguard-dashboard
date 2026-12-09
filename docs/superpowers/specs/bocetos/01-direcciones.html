@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>HeatGuard · 3 direcciones de identidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=IBM+Plex+Mono:wght@400;600&family=Unbounded:wght@300;700;900&family=JetBrains+Mono:wght@300;500;700&family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;font-family:system-ui;padding:28px;color:#111}
+.intro{max-width:1100px;margin:0 auto 22px;font:15px/1.5 'Atkinson Hyperlegible',system-ui}
+.intro h1{font:700 22px 'Atkinson Hyperlegible';margin-bottom:6px}
+.opt{max-width:1100px;margin:0 auto 34px}
+.lab{font:700 14px 'Atkinson Hyperlegible';margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+.lab span{font-weight:400;color:#444}
+.scr{width:100%;aspect-ratio:16/9.6;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0003;position:relative}
+
+/* ─── A: Señalética de obra ─── */
+.A{background:#ece8df;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#0000000a 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#0000000a 31px 32px);font-family:'IBM Plex Mono';color:#141414;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto 1fr;gap:18px;padding:22px 26px}
+.A header{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #141414;padding-bottom:10px}
+.A .logo{font:900 30px 'Big Shoulders Display';letter-spacing:.5px;text-transform:uppercase}
+.A .logo b{background:#ffc400;padding:0 6px}
+.A .site{font-size:12px;text-transform:uppercase}
+.A .hero{background:#141414;color:#ffc400;padding:18px 20px;position:relative}
+.A .hero:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,#ffc400 0 12px,#141414 12px 24px)}
+.A .hero .n{font:900 88px/0.9 'Big Shoulders Display';margin-top:12px}
+.A .hero .t{font:800 26px/1 'Big Shoulders Display';text-transform:uppercase;color:#fff}
+.A .list{margin-top:14px;display:grid;gap:8px}
+.A .row{background:#fff;display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:12px;padding:10px 12px 10px 0;color:#141414}
+.A .row i{height:100%;display:block}
+.A .row .nm{font:800 20px 'Big Shoulders Display';text-transform:uppercase}
+.A .row .sub{font-size:11px;color:#555}
+.A .btn{font:800 16px 'Big Shoulders Display';background:#ffc400;border:2px solid #141414;padding:6px 12px;text-transform:uppercase}
+.A .side{display:grid;gap:14px;align-content:start}
+.A .card{background:#fff;border:2px solid #141414;padding:14px}
+.A .k{font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.A .big{font:900 56px/1 'Big Shoulders Display'}
+.A .bar{display:flex;height:22px;margin-top:8px;border:2px solid #141414}
+
+/* ─── B: Instrumento térmico ─── */
+.B{background:radial-gradient(ellipse at 80% -10%,#3a1d10 0,#121417 55%);font-family:'JetBrains Mono';color:#e9e6df;padding:24px 28px;display:grid;grid-template-columns:1fr 1.25fr;gap:26px}
+.B .logo{font:900 18px 'Unbounded';letter-spacing:2px}
+.B .logo em{font-style:normal;color:#ff6a2b}
+.B .site{font-size:11px;color:#8b8f96;margin-top:2px}
+.B .gauge{margin-top:22px}
+.B .wb{font:300 104px/0.9 'Unbounded';letter-spacing:-4px}
+.B .wb sup{font-size:26px;letter-spacing:0;vertical-align:top;margin-left:4px;color:#8b8f96}
+.B .scale{height:10px;border-radius:5px;background:linear-gradient(90deg,#2bb3a3,#e8c547 40%,#ff6a2b 70%,#e0283a);position:relative;margin:18px 0 6px}
+.B .scale b{position:absolute;left:68%;top:-6px;width:3px;height:22px;background:#fff}
+.B .ticks{display:flex;justify-content:space-between;font-size:10px;color:#8b8f96}
+.B .lvl{margin-top:14px;font:700 15px 'Unbounded';color:#ff6a2b}
+.B .crew{margin-top:30px;font-size:11px;color:#8b8f96}
+.B .dots{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:10px}
+.B .dots i{aspect-ratio:1;border-radius:50%;display:block}
+.B .att h2{font:700 13px 'Unbounded';letter-spacing:1px;color:#8b8f96;margin-bottom:12px}
+.B .w{border-top:1px solid #ffffff1a;padding:13px 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+.B .w .nm{font:700 19px 'Unbounded'}
+.B .w .sub{font-size:11px;color:#8b8f96}
+.B .w .ex{grid-row:1/3;grid-column:2;text-align:right}
+.B .w .ex b{font:300 34px 'Unbounded';display:block}
+.B .pill{display:inline-block;margin-top:6px;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid currentColor}
+.B .cta{margin-top:16px;display:inline-block;background:#ff6a2b;color:#121417;font:700 13px 'Unbounded';padding:12px 18px;border-radius:30px}
+
+/* ─── C: Bitácora del prevencionista ─── */
+.C{background:#f6f1e7;font-family:'Atkinson Hyperlegible';color:#1d1b18;padding:28px 36px;display:grid;grid-template-columns:1.2fr 1fr;gap:36px}
+.C .logo{font:900 22px 'Fraunces'}
+.C .logo em{color:#d8432b;font-style:italic;font-weight:300}
+.C .site{font-size:13px;color:#7a7368;margin-top:2px}
+.C h1{font:300 46px/1.05 'Fraunces';margin-top:28px;letter-spacing:-1px}
+.C h1 b{font-weight:900;color:#d8432b}
+.C .lede{margin-top:12px;font-size:15px;line-height:1.5;color:#4a453d;max-width:440px}
+.C .w{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1d1b1822}
+.C .w .nm{font:700 20px 'Fraunces'}
+.C .w .sub{font-size:13px;color:#7a7368}
+.C .btn{border:1.5px solid #1d1b18;border-radius:30px;padding:8px 16px;font-weight:700;font-size:14px}
+.C .btn.p{background:#d8432b;border-color:#d8432b;color:#fff}
+.C .note{background:#fff;border-radius:6px;padding:18px;box-shadow:0 1px 0 #0000000d}
+.C .note .k{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#7a7368}
+.C .note .v{font:900 52px/1 'Fraunces';margin-top:4px}
+.C .note .v small{font:300 20px 'Fraunces';color:#7a7368}
+.C .seg{display:flex;gap:3px;margin-top:12px}
+.C .seg i{height:34px;border-radius:3px;display:block}
+.C .leg{display:flex;gap:14px;font-size:12px;color:#4a453d;margin-top:8px}
+</style></head><body>
+<div class="intro"><h1>Tres direcciones de identidad para el panel del supervisor</h1>
+Misma información y misma reducción de densidad en las tres: arriba lo urgente (quién necesita descanso ahora y qué hacer),
+al lado el ambiente de la obra y el estado de la cuadrilla en un solo vistazo. Todo lo demás (gráficos, tabla completa, dispositivos)
+pasa a una segunda capa. Lo que cambia es el carácter. No son pantallas finales, solo el tono.</div>
+
+<div class="opt"><div class="lab">A · Señalética de obra <span>amarillo seguridad y negro, letra condensada de cartel, cuadrícula de plano. Se lee de lejos y en una tablet al sol.</span></div>
+<div class="scr A">
+ <header><div class="logo"><b>Heat</b>Guard</div><div class="site">Torre Alameda · turno 11:31 · 24 en obra</div></header>
+ <div>
+  <div class="hero"><div class="n">2</div><div class="t">trabajadores necesitan descanso ahora</div></div>
+  <div class="list">
+   <div class="row"><i style="background:#e0283a"></i><div><div class="nm">Carlos Soto</div><div class="sub">Soldador · Losa piso 12 · 92 % de exposición</div></div><div class="btn">Enviar a pausa</div></div>
+   <div class="row"><i style="background:#e0283a"></i><div><div class="nm">Cristián Núñez</div><div class="sub">Gruista · Losa piso 12 · 88 %</div></div><div class="btn">Enviar a pausa</div></div>
+   <div class="row"><i style="background:#ff9a00"></i><div><div class="nm">Héctor Araya</div><div class="sub">Carpintero · Bodega · 85 % · cansancio</div></div><div class="sub">+ 6 más</div></div>
+  </div>
+ </div>
+ <div class="side">
+  <div class="card"><div class="k">WBGT estimado de la obra</div><div class="big">29,4°</div><div class="k" style="margin-top:4px">Nivel alto · pausas ×3</div></div>
+  <div class="card"><div class="k">Cuadrilla · 24</div>
+   <div class="bar"><i style="flex:16;background:#2f9e5a"></i><i style="flex:6;background:#ff9a00"></i><i style="flex:2;background:#e0283a"></i><i style="flex:1;background:#3a6fd8"></i></div>
+   <div class="k" style="margin-top:8px">16 bien · 6 cansancio · 2 descanso · 1 en pausa</div></div>
+ </div>
+</div></div>
+
+<div class="opt"><div class="lab">B · Instrumento térmico <span>panel oscuro tipo instrumento, la escala de calor es la identidad, números grandes y finos.</span></div>
+<div class="scr B">
+ <div>
+  <div class="logo">HEAT<em>GUARD</em></div><div class="site">Torre Alameda · 11:31</div>
+  <div class="gauge"><div class="wb">29.4<sup>°C WBGT</sup></div>
+   <div class="scale"><b></b></div><div class="ticks"><span>21</span><span>25</span><span>28</span><span>31</span></div>
+   <div class="lvl">Nivel alto · pausas ×3</div></div>
+  <div class="crew">CUADRILLA · 24 EN OBRA</div>
+  <div class="dots">
+   <i style="background:#e0283a"></i><i style="background:#e0283a"></i><i style="background:#e8c547"></i><i style="background:#e8c547"></i><i style="background:#e8c547"></i><i style="background:#e8c547"></i><i style="background:#e8c547"></i><i style="background:#e8c547"></i><i style="background:#3a7bd5"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i>
+   <i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i><i style="background:#2bb3a3"></i></div>
+ </div>
+ <div class="att"><h2>NECESITAN ATENCIÓN</h2>
+  <div class="w"><div class="nm">Carlos Soto</div><div class="ex"><b>92%</b></div><div class="sub">Soldador · Losa piso 12<br><span class="pill" style="color:#e0283a">toca descanso</span></div></div>
+  <div class="w"><div class="nm">Cristián Núñez</div><div class="ex"><b>88%</b></div><div class="sub">Gruista · Losa piso 12<br><span class="pill" style="color:#e0283a">toca descanso</span></div></div>
+  <div class="w"><div class="nm">Héctor Araya</div><div class="ex"><b>85%</b></div><div class="sub">Carpintero · Bodega<br><span class="pill" style="color:#e8c547">cansancio</span></div></div>
+  <div class="cta">Enviar 2 a pausa →</div>
+ </div>
+</div></div>
+
+<div class="opt"><div class="lab">C · Bitácora del prevencionista <span>cálido y calmo, como un informe bien escrito: frase clara arriba, un solo color de alerta, mucho aire.</span></div>
+<div class="scr C">
+ <div>
+  <div class="logo">HeatGuard <em>obra</em></div><div class="site">Torre Alameda · martes, 11:31</div>
+  <h1><b>Dos personas</b> necesitan descanso ahora.</h1>
+  <p class="lede">El calor de la obra está en nivel alto (WBGT 29,4 °C), así que la exposición sube tres veces más rápido. Siete más vienen con cansancio.</p>
+  <div style="margin-top:18px">
+   <div class="w"><div><div class="nm">Carlos Soto</div><div class="sub">Soldador · Losa piso 12 · 92 %</div></div><div class="btn p">Enviar a pausa</div></div>
+   <div class="w"><div><div class="nm">Cristián Núñez</div><div class="sub">Gruista · Losa piso 12 · 88 %</div></div><div class="btn p">Enviar a pausa</div></div>
+   <div class="w"><div><div class="nm">Héctor Araya</div><div class="sub">Carpintero · Bodega · 85 % · cansancio</div></div><div class="btn">Ver</div></div>
+  </div>
+ </div>
+ <div style="display:grid;gap:16px;align-content:start;margin-top:56px">
+  <div class="note"><div class="k">Calor en la obra</div><div class="v">29,4° <small>WBGT · alto</small></div></div>
+  <div class="note"><div class="k">La cuadrilla ahora</div>
+   <div class="seg"><i style="flex:16;background:#7fa37a"></i><i style="flex:6;background:#e0a43a"></i><i style="flex:2;background:#d8432b"></i><i style="flex:1;background:#5b7fb0"></i></div>
+   <div class="leg"><span>16 bien</span><span>6 cansancio</span><span>2 descanso</span><span>1 en pausa</span></div></div>
+ </div>
+</div></div>
+</body></html>

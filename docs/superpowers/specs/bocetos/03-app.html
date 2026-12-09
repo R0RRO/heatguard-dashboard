@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>HeatGuard · app del trabajador</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700;900&family=JetBrains+Mono:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;padding:28px;font-family:'JetBrains Mono',monospace;color:#111}
+.intro{max-width:1000px;margin:0 auto 22px;font:15px/1.5 system-ui}
+.intro h1{font:700 22px system-ui;margin-bottom:6px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.cap{font:13px/1.4 system-ui;text-align:center;margin-top:10px;max-width:300px}
+.ph{width:300px;height:620px;border-radius:38px;padding:22px 20px;position:relative;overflow:hidden;box-shadow:0 14px 34px #0004;display:flex;flex-direction:column}
+.D{background:radial-gradient(ellipse at 70% -10%,#3a1d10 0,#121417 60%);color:#e9e6df}
+.Lt{background:radial-gradient(ellipse at 70% -10%,#ffe3d2 0,#f4f2ee 60%);color:#17191c}
+.top{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+.logo{font:900 13px 'Unbounded';letter-spacing:2px;margin-top:14px}.logo em{font-style:normal;color:#ff6a2b}
+.Lt .logo em{color:#d9481a}
+.state{margin-top:26px;font:700 30px/1.05 'Unbounded'}
+.sub{font-size:12px;opacity:.65;margin-top:8px;line-height:1.5}
+.ring{margin:24px auto 0;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring .v{font:300 46px 'Unbounded';letter-spacing:-2px;text-align:center;line-height:1}
+.ring .v small{display:block;font:500 10px 'JetBrains Mono';letter-spacing:1px;opacity:.6;margin-top:6px}
+.chips{display:flex;gap:8px;margin-top:22px}
+.chip{flex:1;border:1px solid currentColor;border-radius:14px;padding:9px 10px;font-size:10px;opacity:.85}
+.chip b{display:block;font:700 15px 'Unbounded';margin-top:3px}
+.btn{margin-top:auto;border-radius:30px;padding:15px;text-align:center;font:700 14px 'Unbounded'}
+.alert{background:#ff6a2b;color:#121417}
+.ghost{border:1.5px solid currentColor}
+.band{position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#2bb3a3,#e8c547 40%,#ff6a2b 70%,#e0283a)}
+</style></head><body>
+<div class="intro"><h1>App del trabajador: dirección B</h1>
+Una sola pantalla con una sola pregunta: <b>¿cómo estoy y qué tengo que hacer?</b>. Letra grande, un número protagonista
+(tu exposición al calor del día), el estado en palabras y un único botón. Clip, batería y calor de la obra quedan como datos chicos abajo.
+Pensado para mirarlo dos segundos con el celular en la mano en terreno.</div>
+<div class="row">
+ <div><div class="ph D"><div class="band"></div><div class="top"><span>11:31</span><span>clip ● 87 %</span></div>
+  <div class="logo">HEAT<em>GUARD</em></div>
+  <div class="state">Vas bien.</div><div class="sub">Tu exposición al calor está bajo el límite. Sigue tomando agua.</div>
+  <div class="ring" style="background:conic-gradient(#2bb3a3 0 46%,#ffffff14 0)"><div style="position:absolute;inset:12px;border-radius:50%;background:#15181b"></div><div class="v" style="position:relative">46%<small>EXPOSICIÓN HOY</small></div></div>
+  <div class="chips"><div class="chip">calor obra<b>29.4°</b></div><div class="chip">pausas hoy<b>1</b></div></div>
+  <div class="btn ghost">Registrar hidratación</div></div><div class="cap">Oscuro · estado normal</div></div>
+
+ <div><div class="ph D"><div class="band"></div><div class="top"><span>11:31</span><span>clip ● 87 %</span></div>
+  <div class="logo">HEAT<em>GUARD</em></div>
+  <div class="state" style="color:#ff6a2b">Toca<br>descanso.</div><div class="sub">Tu supervisor pidió una pausa. Busca sombra y agua por 15 min.</div>
+  <div class="ring" style="background:conic-gradient(#e0283a 0 92%,#ffffff14 0)"><div style="position:absolute;inset:12px;border-radius:50%;background:#15181b"></div><div class="v" style="position:relative">92%<small>EXPOSICIÓN HOY</small></div></div>
+  <div class="chips"><div class="chip">calor obra<b>29.4°</b></div><div class="chip">pausas hoy<b>1</b></div></div>
+  <div class="btn alert">Empezar pausa</div></div><div class="cap">Oscuro · le toca descanso (el clip también vibra)</div></div>
+
+ <div><div class="ph Lt"><div class="band"></div><div class="top"><span>11:31</span><span>clip ● 87 %</span></div>
+  <div class="logo">HEAT<em>GUARD</em></div>
+  <div class="state">Vas bien.</div><div class="sub">Tu exposición al calor está bajo el límite. Sigue tomando agua.</div>
+  <div class="ring" style="background:conic-gradient(#2bb3a3 0 46%,#17191c14 0)"><div style="position:absolute;inset:12px;border-radius:50%;background:#f6f3ef"></div><div class="v" style="position:relative">46%<small>EXPOSICIÓN HOY</small></div></div>
+  <div class="chips"><div class="chip">calor obra<b>29.4°</b></div><div class="chip">pausas hoy<b>1</b></div></div>
+  <div class="btn ghost">Registrar hidratación</div></div><div class="cap">Claro · al sol</div></div>
+</div></body></html>

@@ -47,3 +47,4 @@ android/app/build/
 android/local.properties
 *.iml
 panel_pruebas/eventos/
+.superpowers/
