@@ -14,7 +14,30 @@ factor personal, y se los pasa al clip.
 
 Sin cable: Build → Build APK(s) y copia `app/build/outputs/apk/debug/app-debug.apk` al celular.
 
-## Uso
+## Desde el rediseño (diciembre 2026)
+
+La app muestra la **misma interfaz que el panel web** (la página del servidor dentro de un WebView) y el servicio
+nativo `ClipService` sigue manteniendo el Bluetooth con el clip, subiendo las lecturas y recibiendo los comandos del
+supervisor. La página habla con la app por `window.HeatGuardNative` (`WebBridge.java` ↔ `src/lib/nativeBridge.js`).
+
+- La primera vez pide la dirección del servidor (por defecto la de Tailscale). Después se inicia sesión en la página.
+- «Vincular clip» abre el selector nativo, que ahora muestra **solo clips HeatGuard**.
+- «Empezar pausa» / «Volver al trabajo» envían el comando 12 al clip (igual que mantener su botón 2 s).
+- Sin servidor aparece una pantalla propia con el estado del clip, «Reintentar» y «Cambiar servidor».
+- El supervisor ve la pantalla «Ahora» del panel; el servicio de Bluetooth solo corre para el trabajador.
+
+**Pruebas a mano después de compilar** (no se pudo compilar en la nube):
+
+1. Primera apertura: pide servidor → Continuar → carga el inicio de sesión web.
+2. Entrar como trabajador → «Vincular clip» → la lista muestra solo «HeatGuard Clip» → elegirlo → la pantalla muestra
+   el estado y la exposición en ~2 s.
+3. Con el clip en «toca descanso»: «Empezar pausa» → el clip vibra y pasa a azul; la app muestra «En pausa».
+4. Pedir una pausa desde el panel web del supervisor con la app en segundo plano → llega al clip.
+5. Cerrar sesión en la página → la notificación «HeatGuard Clip» desaparece.
+6. Apagar el servidor o el wifi → aparece «Sin conexión con el servidor» con el estado del clip.
+7. Entrar como supervisor → se ve «Ahora»; no aparece la notificación del servicio.
+
+## Uso (versión anterior, pantallas nativas)
 
 El supervisor también puede entrar: ve toda la cuadrilla (la simulación del servidor más los clips reales, que van primero) en tarjetas condensadas, con filtros «Requieren atención» y «Clips reales», las alertas activas, y puede pedir o retirar pausas y ubicar un clip real; gráficos, mapa y ajustes están en el panel web. El tema claro u oscuro se cambia con el botón ☀/☾ de la barra superior.
 

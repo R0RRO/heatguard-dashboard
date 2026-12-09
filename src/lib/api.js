@@ -1,11 +1,20 @@
 // Cliente del servidor HeatGuard (server/index.js): sesión, estado compartido y tiempo real
+import { native, parseNativeSession } from './nativeBridge.js';
+
 const KEY = 'hg_session';
 
 export function loadSession() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)) || null; } catch { /* sin storage */ }
+  // dentro de la app Android, una sesión iniciada antes en la app nativa sirve también para la página
+  if (!s && native()?.getSession) s = parseNativeSession(native().getSession());
+  return s;
 }
 export function saveSession(s) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* sin storage */ }
+  // la app Android guarda la sesión para su servicio de Bluetooth (sube lecturas con ella)
+  const n = native();
+  if (n) { if (s?.token) n.setSession(JSON.stringify(s)); else n.clearSession(); }
 }
 
 export class ApiError extends Error {

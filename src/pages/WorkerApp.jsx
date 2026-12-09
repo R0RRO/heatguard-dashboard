@@ -11,6 +11,7 @@ import { WORKER_SEEDS } from '../data/seed';
 import ThemeToggle from '../components/ThemeToggle';
 import { movLevel } from '../lib/format';
 import { workerHeadline, pauseAction } from '../lib/workerView';
+import { native, parseClipState } from '../lib/nativeBridge';
 
 const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip…', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando…' };
 
@@ -25,6 +26,7 @@ const sendPersonal = (link, p) => p && link.send(COMMAND.setPersonalFactor, Math
 // App del trabajador (Android, Chrome): vincula su clip por Bluetooth y reenvía las lecturas al supervisor
 export default function WorkerApp() {
   const { user, token, logout } = useApp();
+  const app = native();   // dentro de la app Android: el servicio nativo maneja el clip, la subida y los comandos
   const workerId = user.workerId;
   const seed = WORKER_SEEDS.find((w) => w.id === workerId);
   const [link, setLink] = useState({ status: 'off', deviceName: null, error: null });
@@ -48,8 +50,22 @@ export default function WorkerApp() {
     throw e;
   }), [token, logout]);
 
-  // Enlace Bluetooth con el clip
+  // Dentro de la app: se lee el estado del servicio nativo cada segundo
   useEffect(() => {
+    if (!app) return undefined;
+    const read = () => {
+      const c = parseClipState(app.clipState());
+      setLink(c.link); setLast(c.last); setLastAt(c.lastAt); setSent(c.sent); setStream(c.stream); setHeat(c.heat);
+      setNotice(c.notice && Date.now() - c.notice.at < 8000 ? c.notice.text : null);
+    };
+    read();
+    const id = setInterval(read, 1000);
+    return () => clearInterval(id);
+  }, [app]);
+
+  // Enlace Bluetooth con el clip (navegador)
+  useEffect(() => {
+    if (app) return undefined;
     const l = createClipLink({
       onMessage: (msg) => {
         setLast(msg); setLastAt(Date.now());
@@ -65,10 +81,12 @@ export default function WorkerApp() {
     });
     linkRef.current = l;
     return () => l.disconnect();
-  }, [workerId, post]);
+  }, [workerId, post, app]);
 
   // Tiempo real desde el servidor: comandos del supervisor, umbrales y datos personales
+  // (dentro de la app los recibe el servicio nativo, para que una pausa pedida no se pierda)
   useEffect(() => {
+    if (app) return undefined;
     const es = openStream(token, {
       state: (d) => {
         thRef.current = { ...DEFAULT_THRESHOLDS, ...d.config }; setTh(thRef.current);
@@ -86,18 +104,18 @@ export default function WorkerApp() {
       },
     }, { workerId, onOpen: () => setStream('connected'), onError: () => setStream('reconnecting') });
     return () => es.close();
-  }, [token, workerId]);
+  }, [token, workerId, app]);
 
   // Mantener la pantalla encendida mientras el clip está vinculado (Android puede cortar el Bluetooth web en segundo plano)
   useEffect(() => {
-    if (link.status === 'off' || !('wakeLock' in navigator)) return undefined;
+    if (app || link.status === 'off' || !('wakeLock' in navigator)) return undefined;
     let lock = null;
     const get = () => navigator.wakeLock.request('screen').then((l) => { lock = l; }).catch(() => {});
     const onVis = () => { if (document.visibilityState === 'visible') get(); };
     get();
     document.addEventListener('visibilitychange', onVis);
     return () => { document.removeEventListener('visibilitychange', onVis); lock?.release().catch(() => {}); };
-  }, [link.status]);
+  }, [link.status, app]);
 
   const connect = async () => {
     try {
@@ -121,7 +139,7 @@ export default function WorkerApp() {
   const slow = waiting && now - pending.at > 3000;
   const sendPause = (arg) => {
     setPending({ from: code, at: Date.now() });
-    if (window.HeatGuardNative?.sendPause) window.HeatGuardNative.sendPause(arg);
+    if (app) app.sendPause(arg);
     else linkRef.current?.send(COMMAND.pause, arg);
   };
   const ringColor = code && fresh ? st.hex : 'var(--color-line-2)';
@@ -174,7 +192,7 @@ export default function WorkerApp() {
 
         <div className="mt-auto pt-8 space-y-2">
           {link.status === 'off' ? (
-            <button className="btn-primary w-full py-4 text-base" disabled={!bluetoothSupported() && !window.HeatGuardNative} onClick={() => (window.HeatGuardNative?.link ? window.HeatGuardNative.link() : connect())}>
+            <button className="btn-primary w-full py-4 text-base" disabled={!bluetoothSupported() && !app} onClick={() => (app ? app.link() : connect())}>
               <Bluetooth className="w-5 h-5" />Vincular clip
             </button>
           ) : action ? (
@@ -185,11 +203,11 @@ export default function WorkerApp() {
           {slow && <p className="text-xs text-center text-muted">Si no cambia, mantén el botón del clip 2 s.</p>}
           {link.status !== 'off' && (
             <div className="flex gap-2">
-              <button className="btn-secondary flex-1" onClick={() => linkRef.current.send(COMMAND.identify)}><Vibrate className="w-4 h-4" />Ubicar clip</button>
-              <button className="btn-secondary flex-1" onClick={() => linkRef.current.disconnect()}>Desvincular</button>
+              <button className="btn-secondary flex-1" onClick={() => (app ? app.identify() : linkRef.current.send(COMMAND.identify))}><Vibrate className="w-4 h-4" />Ubicar clip</button>
+              <button className="btn-secondary flex-1" onClick={() => (app ? app.unlink() : linkRef.current.disconnect())}>Desvincular</button>
             </div>
           )}
-          {!bluetoothSupported() && !window.HeatGuardNative && <p className="text-xs text-st-cansancio-text">Este navegador no tiene Bluetooth web.</p>}
+          {!bluetoothSupported() && !app && <p className="text-xs text-st-cansancio-text">Este navegador no tiene Bluetooth web.</p>}
           {link.error && <p className="text-xs text-st-descanso">{link.error}</p>}
           <p className="text-[11px] text-muted flex items-center gap-1.5 justify-center pt-1">
             <Server className="w-3 h-3" />

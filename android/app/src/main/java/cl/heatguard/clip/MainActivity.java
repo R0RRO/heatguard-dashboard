@@ -35,7 +35,7 @@ import java.util.Locale;
 
 /** Pantalla del trabajador: inicio de sesión, vincular el clip y ver su estado. La interfaz se arma en código. */
 public class MainActivity extends Activity {
-    private static final int NAVY = 0xFF0F1B33, HEAT = 0xFFF97316;
+    private static final int HEAT = 0xFFFF6A2B;   // naranja de la identidad HeatGuard (escala de calor)
     // colores del tema (claro u oscuro, se elige con el botón de la barra superior)
     private boolean dark;
     private int BG, INK, MUTED, CARD, BTN2, OK_BG, OK_INK;
@@ -54,12 +54,12 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("hg", MODE_PRIVATE);
         dark = prefs.getBoolean("dark", true);
         setTheme(dark ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
-        if (dark) { BG = 0xFF0B1220; INK = 0xFFE2E8F0; MUTED = 0xFF94A3B8; CARD = 0xFF1E293B; BTN2 = 0xFF334155; OK_BG = 0xFF14532D; OK_INK = 0xFFBBF7D0; }
-        else { BG = Color.WHITE; INK = 0xFF0F172A; MUTED = 0xFF64748B; CARD = 0xFFF1F5F9; BTN2 = 0xFFE2E8F0; OK_BG = 0xFFDCFCE7; OK_INK = 0xFF166534; }
+        if (dark) { BG = 0xFF121417; INK = 0xFFE9E6DF; MUTED = 0xFF8B8F96; CARD = 0xFF191C20; BTN2 = 0xFF20242A; OK_BG = 0xFF0F2A26; OK_INK = 0xFF8DE6DA; }
+        else { BG = 0xFFF4F2EE; INK = 0xFF17191C; MUTED = 0xFF6B7078; CARD = 0xFFFBFAF7; BTN2 = 0xFFE6E2DB; OK_BG = 0xFFE6F6F3; OK_INK = 0xFF1C7D72; }
         dp = getResources().getDisplayMetrics().density;
         super.onCreate(b);
         getWindow().setNavigationBarColor(BG);
-        getWindow().setStatusBarColor(NAVY);
+        getWindow().setStatusBarColor(BG);
         render();
     }
 
@@ -67,6 +67,15 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(tick); }
 
     private void render() {
+        // La app muestra la página del servidor (misma interfaz que el panel web) y el servicio nativo maneja el clip.
+        // La primera vez se pide la dirección del servidor.
+        if (!prefs.getBoolean("serverSet", false)) { showServerSetup(); return; }
+        showWeb();
+    }
+
+    // Pantallas nativas anteriores (inicio de sesión, trabajador y supervisor): ya no se usan, la interfaz es la web
+    @SuppressWarnings("unused")
+    private void renderNative() {
         if (prefs.getString("token", null) == null) showLogin();
         else if ("supervisor".equals(prefs.getString("role", "")) || "admin".equals(prefs.getString("role", ""))) showSupervisor();
         else showMain();
@@ -103,7 +112,7 @@ public class MainActivity extends Activity {
         btn.setAllCaps(false);
         btn.setTextSize(16);
         btn.setTextColor(primary ? Color.WHITE : INK);
-        btn.setBackground(rounded(primary ? HEAT : BTN2, 12));
+        btn.setBackground(rounded(primary ? HEAT : BTN2, 26));
         return btn;
     }
 
@@ -111,15 +120,15 @@ public class MainActivity extends Activity {
 
     private View header(LinearLayout root, String subtitle) {
         LinearLayout h = new LinearLayout(this);
-        h.setBackgroundColor(NAVY);
+        h.setBackgroundColor(BG);
         h.setPadding(px(18), px(16), px(12), px(16));
         h.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.addView(text("HEATGUARD CLIP", 20, Color.WHITE, true));
-        if (subtitle != null) titles.addView(text(subtitle, 13, 0xFFC7D2FE, false));
+        titles.addView(text("HEATGUARD", 20, INK, true));
+        if (subtitle != null) titles.addView(text(subtitle, 13, MUTED, false));
         h.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView theme = text(dark ? "☀" : "☾", 22, Color.WHITE, false);
+        TextView theme = text(dark ? "☀" : "☾", 22, INK, false);
         theme.setPadding(px(12), px(4), px(12), px(4));
         theme.setContentDescription(dark ? "Tema claro" : "Tema oscuro");
         theme.setOnClickListener(v -> { stopPick(); prefs.edit().putBoolean("dark", !dark).apply(); recreate(); });
@@ -389,7 +398,7 @@ public class MainActivity extends Activity {
         space(c, 8);
         Button cancel = button("Cancelar", false);
         c.addView(cancel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48)));
-        cancel.setOnClickListener(v -> { stopPick(); showMain(); });
+        cancel.setOnClickListener(v -> { stopPick(); afterPick(); });
         setContentView(root);
 
         found.clear();
@@ -446,7 +455,7 @@ public class MainActivity extends Activity {
             row.setOnClickListener(v -> {
                 stopPick();
                 prefs.edit().putString("clipAddress", e.getKey()).apply();
-                showMain();
+                afterPick();
                 launchService();
             });
         }
@@ -466,7 +475,7 @@ public class MainActivity extends Activity {
         return (missingBluetooth().isEmpty() ? "" : "Faltan permisos de Bluetooth. ") + (loc ? "" : "Activa la ubicación.");
     }
 
-    @Override protected void onStop() { super.onStop(); if (pickCb != null) { stopPick(); showMain(); } }
+    @Override protected void onStop() { super.onStop(); if (pickCb != null) { stopPick(); afterPick(); } }
 
     // ───────── Vista del supervisor: toda la cuadrilla (simulada + clips reales), condensada ─────────
     private LinearLayout supList, supAlerts;
@@ -830,6 +839,7 @@ public class MainActivity extends Activity {
         if (!missingBluetooth().isEmpty()) {
             ClipService.error = "Sin permiso de Bluetooth (dispositivos cercanos) no se puede vincular el clip. Actívalo en Ajustes → Apps → HeatGuard → Permisos.";
             if (errorView != null) errorView.setText(ClipService.error);
+            afterPick();
             return;
         }
         showPicker();
@@ -861,5 +871,123 @@ public class MainActivity extends Activity {
         stateLabel = null;
         supList = null;
         render();
+    }
+
+    // ───────── Interfaz web (WebView) ─────────
+    private android.webkit.WebView web;
+    private View webRoot;
+
+    private String serverUrl() { return prefs.getString("server", Api.DEFAULT_SERVER).replaceAll("/+$", ""); }
+
+    /** Primera vez (o «Cambiar servidor»): dirección del servidor HeatGuard. */
+    private void showServerSetup() {
+        LinearLayout root = column(0);
+        root.setBackgroundColor(BG);
+        header(root, "Servidor");
+        LinearLayout f = column(20);
+        root.addView(f);
+        f.addView(text("Dirección del servidor HeatGuard", 13, MUTED, true));
+        EditText server = new EditText(this);
+        server.setText(prefs.getString("server", Api.DEFAULT_SERVER));
+        server.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        server.setTextSize(14);
+        server.setTextColor(INK);
+        f.addView(server);
+        space(f, 16);
+        Button go = button("Continuar", true);
+        f.addView(go, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(52)));
+        go.setOnClickListener(v -> {
+            String base = server.getText().toString().trim().replaceAll("/+$", "");
+            if (base.isEmpty()) return;
+            prefs.edit().putString("server", base).putBoolean("serverSet", true).apply();
+            web = null;
+            showWeb();
+        });
+        setContentView(root);
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+    private void showWeb() {
+        if (web == null) {
+            web = new android.webkit.WebView(this);
+            web.setBackgroundColor(BG);
+            android.webkit.WebSettings ws = web.getSettings();
+            ws.setJavaScriptEnabled(true);
+            ws.setDomStorageEnabled(true);
+            ws.setMediaPlaybackRequiresUserGesture(true);
+            web.addJavascriptInterface(new WebBridge(this, prefs), "HeatGuardNative");
+            web.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest req, android.webkit.WebResourceError err) {
+                    if (req.isForMainFrame()) showOffline(err.getDescription() != null ? err.getDescription().toString() : "");
+                }
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest req, android.webkit.WebResourceResponse res) {
+                    if (req.isForMainFrame() && res.getStatusCode() >= 500) showOffline("el servidor respondió " + res.getStatusCode());
+                }
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest req) {
+                    // los enlaces a otros sitios se abren en el navegador
+                    if (req.getUrl().toString().startsWith(serverUrl())) return false;
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); } catch (Exception ignored) { }
+                    return true;
+                }
+            });
+            webRoot = web;
+            web.loadUrl(serverUrl() + "/");
+        }
+        setContentView(webRoot);
+    }
+
+    /** Sin conexión con el servidor: el clip sigue funcionando (el servicio guarda su estado). */
+    private void showOffline(String why) {
+        LinearLayout root = column(0);
+        root.setBackgroundColor(BG);
+        header(root, null);
+        LinearLayout c = column(20);
+        root.addView(c);
+        c.addView(text("Sin conexión con el servidor", 24, INK, true));
+        space(c, 8);
+        c.addView(text(serverUrl() + (why.isEmpty() ? "" : "\n" + why), 13, MUTED, false));
+        space(c, 16);
+        String clip = ClipService.running ? "Clip: " + ClipService.statusText(ClipService.status) : "Clip sin vincular";
+        if (ClipService.running && ClipService.last != null) clip += " · exposición " + ClipService.last.optInt("load") + " %";
+        c.addView(text(clip, 15, INK, false));
+        c.addView(text("El clip sigue avisando con su luz y vibración aunque no haya servidor.", 13, MUTED, false));
+        space(c, 20);
+        Button retry = button("Reintentar", true);
+        c.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(52)));
+        retry.setOnClickListener(v -> { if (web != null) web.reload(); showWeb(); });
+        space(c, 8);
+        Button change = button("Cambiar servidor", false);
+        c.addView(change, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48)));
+        change.setOnClickListener(v -> showServerSetup());
+        setContentView(root);
+    }
+
+    /** Vuelve a la página después de elegir el clip (o cancelar). */
+    private void afterPick() {
+        if (prefs.getBoolean("serverSet", false)) showWeb(); else showMain();
+    }
+
+    // llamados por WebBridge (en el hilo principal)
+    void onSessionChanged() {
+        // si el trabajador ya tenía un clip elegido, el servicio vuelve a subir sus lecturas
+        if ("trabajador".equals(prefs.getString("role", "")) && prefs.getString("clipAddress", null) != null && !ClipService.running) launchService();
+    }
+
+    void stopClipFromWeb() { if (ClipService.running) stopClip(); }
+
+    void linkFromWeb() { startClip(); }
+
+    void serviceAction(String action, int arg) {
+        if (!ClipService.running) return;
+        startService(new Intent(this, ClipService.class).setAction(action).putExtra("arg", arg));
+    }
+
+    void askBatteryExemptionFromWeb() { askBatteryExemption(); }
+
+    @Override
+    public void onBackPressed() {
+        if (pickCb != null) { stopPick(); afterPick(); return; }
+        if (web != null && webRoot != null && webRoot.getParent() != null && web.canGoBack()) { web.goBack(); return; }
+        super.onBackPressed();
     }
 }

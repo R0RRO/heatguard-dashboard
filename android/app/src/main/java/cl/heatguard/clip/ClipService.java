@@ -48,7 +48,7 @@ import java.util.concurrent.Executors;
  */
 @SuppressLint("MissingPermission") // los permisos se piden en MainActivity antes de iniciar el servicio
 public class ClipService extends Service {
-    static final String ACTION_STOP = "stop", ACTION_IDENTIFY = "identify";
+    static final String ACTION_STOP = "stop", ACTION_IDENTIFY = "identify", ACTION_PAUSE = "pause";
     private static final String CHANNEL = "clip";
     private static final int NOTIF_ID = 1;
     private static final long STALE_MS = 15000;
@@ -90,6 +90,8 @@ public class ClipService extends Service {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) { shutdown(); stopSelf(); return START_NOT_STICKY; }
         if (ACTION_IDENTIFY.equals(action)) { if (running) send(Telemetry.CMD_IDENTIFY, 0); else stopSelf(); return START_NOT_STICKY; }
+        // pausa desde la app (comando 12): lo mismo que mantener el botón del clip 2 s
+        if (ACTION_PAUSE.equals(action)) { if (running) send(Telemetry.CMD_PAUSE, intent.getIntExtra("arg", 1)); else stopSelf(); return START_NOT_STICKY; }
         if (running) return START_STICKY;
 
         SharedPreferences p = getSharedPreferences("hg", MODE_PRIVATE);
@@ -97,7 +99,9 @@ public class ClipService extends Service {
         token = p.getString("token", null);
         workerId = p.getString("workerId", null);
         address = p.getString("clipAddress", null);
-        if (token == null || workerId == null) { stopSelf(); return START_NOT_STICKY; }
+        // solo el trabajador lleva clip: el supervisor usa la app sin el servicio
+        String role = p.getString("role", "trabajador");
+        if (token == null || workerId == null || workerId.isEmpty() || !"trabajador".equals(role)) { stopSelf(); return START_NOT_STICKY; }
 
         createChannel();
         Notification n = notification("Buscando el clip…");
