@@ -158,6 +158,12 @@ uint8_t vibPulsos = 0, vibIntensidad = 255;
 uint16_t vibOn = 0, vibOff = 0;
 bool vibEncendido = false;
 uint32_t tVib = 0, motorHasta = 0;
+// El motor hace caer el voltaje de la batería: no se lee la batería con el motor andando ni 5 s después, y una lectura
+// se descarta si el motor parte dentro de los 5 s siguientes (cada lectura se confirma recién 5 s después).
+const uint32_t BAT_MARGEN_VIB = 5000;
+uint32_t tUltimaVib = 0;
+volatile bool motorLibre = false;
+float bateriaPendV = 0; uint32_t tBateriaPend = 0; bool bateriaPend = false;
 
 // Destello del LED por un evento (ubicar)
 uint8_t fxR = 0, fxG = 0, fxB = 0;
@@ -194,7 +200,7 @@ void ponerColor(uint8_t r, uint8_t g, uint8_t b) {
 
 void vibrarPulsos(uint8_t pulsos, uint16_t msOn, uint16_t msOff, uint8_t intensidad) {
   vibPulsos = pulsos; vibOn = msOn; vibOff = msOff; vibIntensidad = intensidad;
-  vibEncendido = true; tVib = millis();
+  vibEncendido = true; tVib = millis(); tUltimaVib = tVib; motorLibre = false;
   analogWrite(MOTOR, intensidad);
 }
 
@@ -203,6 +209,7 @@ void destello(uint8_t r, uint8_t g, uint8_t b, uint16_t periodoMs, uint32_t dura
 }
 
 void tareaVibracion(uint32_t ahora) {
+  if (motorHasta || motorLibre || (vibPulsos && vibEncendido)) tUltimaVib = ahora;                // para no leer la batería
   if (motorHasta && (int32_t)(ahora - motorHasta) >= 0) { analogWrite(MOTOR, 0); motorHasta = 0; }  // panel de pruebas
   if (!vibPulsos) return;
   if (vibEncendido && ahora - tVib >= vibOn) {
@@ -500,11 +507,22 @@ void enviarTelemetria(uint32_t ahora) {
   if (conectado) cTele->notify();
 }
 
+// Lectura de batería protegida de la caída de voltaje del motor (ver BAT_MARGEN_VIB)
+void tareaBateria(uint32_t ahora) {
+  bool motorReciente = motorHasta || motorLibre || (vibPulsos && vibEncendido) || (ahora - tUltimaVib < BAT_MARGEN_VIB);
+  if (bateriaPend) {
+    if ((int32_t)(tUltimaVib - tBateriaPend) >= 0) bateriaPend = false;             // vibró justo después: se descarta
+    else if (ahora - tBateriaPend >= BAT_MARGEN_VIB) {                               // 5 s sin vibrar: se confirma
+      bateriaV = bateriaPendV; bateriaPorc = bateriaPct(bateriaV); bateriaPend = false;
+    }
+  }
+  if (!bateriaPend && !motorReciente) { bateriaPendV = leerBateria(); tBateriaPend = ahora; bateriaPend = true; }
+}
+
 void publicarAmbiente(bool ok, float t, float h, uint32_t ahora) {
   ambienteOk = ok;
   if (ok) { tempC = t; humedad = h; heatIndex = hgHeatIndexC(t, h); }
-  bateriaV = leerBateria();
-  bateriaPorc = bateriaPct(bateriaV);
+  tareaBateria(ahora);
 
   if (ok) {
     int16_t t100 = (int16_t)lroundf(t * 100);
@@ -723,6 +741,8 @@ class MotorCallbacks : public BLECharacteristicCallbacks { // panel de pruebas
       vibPulsos = 0;
       analogWrite(MOTOR, d[0]);
       motorHasta = (d[0] && ms) ? millis() + ms : 0;
+      motorLibre = d[0] && !ms;                      // encendido sin tiempo (panel de pruebas)
+      tUltimaVib = millis();
     }
   }
 };
@@ -760,7 +780,7 @@ void setup() {
   ponerColor(0, 0, 255); delay(300);
   ponerColor(0, 0, 0);
   indicarBateria();
-  analogWrite(MOTOR, 255); delay(250); analogWrite(MOTOR, 0);
+  analogWrite(MOTOR, 255); delay(250); analogWrite(MOTOR, 0); tUltimaVib = millis();
 
   Wire.begin(SDA_PIN, SCL_PIN);
   Wire.setClock(100000);
