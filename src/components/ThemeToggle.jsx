@@ -9,7 +9,7 @@ export default function ThemeToggle({ className = '' }) {
       onClick={toggleTheme}
       title={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
       aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-      className={`p-2 rounded-lg text-navy-200 hover:bg-white/10 hover:text-white cursor-pointer transition-colors ${className}`}
+      className={`p-2 rounded-full text-muted hover:bg-surface-2 hover:text-ink cursor-pointer transition-colors ${className}`}
     >
       {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>

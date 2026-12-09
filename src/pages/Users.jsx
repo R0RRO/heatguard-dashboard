@@ -41,7 +41,7 @@ export default function Users() {
 
   return (
     <div className="page-layout">
-      <h1 className="text-2xl font-extrabold text-ink">Usuarios</h1>
+      <div><p className="hg-label">Gestión</p><h1 className="text-3xl font-bold text-ink mt-1">Usuarios</h1></div>
       {msg && <p className={`text-sm ${msg.error ? 'text-red-600' : 'text-emerald-600'}`}>{msg.text}</p>}
 
       <div className="card overflow-x-auto">

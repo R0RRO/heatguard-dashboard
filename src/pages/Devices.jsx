@@ -11,7 +11,7 @@ import { signalDetail } from '../lib/format';
 import { useStableOrder } from '../hooks/useStableOrder';
 
 export default function Devices() {
-  const { workers, sim, liveIds } = useApp();
+  const { allWorkers: workers, sim, liveIds } = useApp();
   const isLive = (id) => liveIds.includes(id);
   const online = workers.filter((w) => w.online).length;
   const low = workers.filter((w) => w.battery < 20).length;
@@ -20,7 +20,7 @@ export default function Devices() {
   return (
     <div className="page-layout">
       <div>
-        <h1 className="text-2xl font-extrabold text-ink">Dispositivos</h1>
+        <p className="hg-label">Gestión</p><h1 className="text-3xl font-bold text-ink mt-1">Dispositivos</h1>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard icon={Wifi} label="En línea" value={online} tone="green" hint={`de ${workers.length} asignados`} />

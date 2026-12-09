@@ -19,7 +19,7 @@ export default function Settings() {
   return (
     <div className="page-layout max-w-3xl">
       <div>
-        <h1 className="text-2xl font-extrabold text-ink">Pausas de hidratación y descanso</h1>
+        <p className="hg-label">Gestión</p><h1 className="text-3xl font-bold text-ink mt-1">Ajustes de pausas</h1>
       </div>
 
       <div className="card p-5 space-y-6">
