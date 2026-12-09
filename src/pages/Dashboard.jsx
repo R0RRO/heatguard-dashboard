@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import HeatGauge from '../components/HeatGauge';
 import CrewDots from '../components/CrewDots';
@@ -55,9 +56,9 @@ export default function Dashboard() {
         {workers.length > 0 && (
           <div className="mt-5 flex items-center gap-x-6 gap-y-3 flex-wrap">
             {items.length > 0 && porPedir.length >= 2 && (
-              <button className="btn-primary" onClick={pedirTodos}>Pedir pausa a {porPedir.length} →</button>
+              <button className="btn-primary" onClick={pedirTodos}>Pedir pausa a {porPedir.length}<ArrowRight className="w-4 h-4" strokeWidth={2.5} /></button>
             )}
-            <Link to="/cuadrilla" className="back-link">{more > 0 ? `Ver ${more} más en la cuadrilla →` : 'Ver toda la cuadrilla →'}</Link>
+            <Link to="/cuadrilla" className="back-link">{more > 0 ? `Ver ${more} más en la cuadrilla` : 'Ver toda la cuadrilla'}<ArrowRight className="w-4 h-4" /></Link>
           </div>
         )}
       </section>

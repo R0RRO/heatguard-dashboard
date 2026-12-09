@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { ZONES } from '../data/seed';
 import { STATUS } from '../lib/risk';
 import { timeToPause, workerRate } from '../lib/exposure';
@@ -39,7 +40,7 @@ export default function AttentionList({ items, more, clock, th, onPause, onCance
         );
       })}
       {more > 0 && (
-        <li className="py-3"><Link to="/cuadrilla" className="back-link">Ver {more} más →</Link></li>
+        <li className="py-3"><Link to="/cuadrilla" className="back-link">Ver {more} más<ArrowRight className="w-4 h-4" /></Link></li>
       )}
     </ul>
   );
