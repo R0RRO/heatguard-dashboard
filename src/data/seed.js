@@ -1,9 +1,16 @@
-// Datos semilla: una obra ficticia en Santiago de Chile.
+// Datos semilla: obras ficticias en Santiago de Chile.
 export const SITE = {
   name: 'Torre Alameda',
   company: 'Constructora Demo',
   center: [-33.4150, -70.6000],
 };
+
+// Obras que atiende el prevencionista. Cada trabajador pertenece a la obra de su zona (la simulación reparte la
+// cuadrilla entre las dos). El calor de la obra (WBGT del pronóstico) es el mismo para ambas en este prototipo.
+export const SITES = [
+  { id: 'alameda', name: 'Torre Alameda', company: 'Constructora Demo', zones: ['z1', 'z2', 'z5'] },
+  { id: 'aromos', name: 'Condominio Los Aromos', company: 'Constructora Demo', zones: ['z3', 'z4'] },
+];
 
 // bounds: [latSur, lngOeste, latNorte, lngEste]
 export const ZONES = [

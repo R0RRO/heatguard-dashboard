@@ -1,4 +1,5 @@
-import { visibleWorkers, presentationOn, visibleToasts } from '../lib/attention';
+import { visibleWorkers, presentationOn, visibleToasts, filterBySite } from '../lib/attention';
+import { SITES } from '../data/seed';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createState as createSim, advance, orderPause, cancelPause, pressButton, ackAlert, resolveAlert, setProfile } from '../lib/simulation';
 import { DEFAULT_THRESHOLDS, displayStatus, personalFactor } from '../lib/risk';
@@ -59,7 +60,10 @@ export function AppProvider({ children }) {
   const [running, setRunningLocal] = useState(true);
   // Modo presentación: muestra la cuadrilla simulada y los controles de la demo (en modo servidor lo comparten todos)
   const [presentation, setPresentationLocal] = useState(() => load('hg_presentation', false) === true);
-  const visRef = useRef({ presentation: true, visibleIds: [] });   // para filtrar los avisos de la simulación
+  const visRef = useRef({ presentation: true, visibleIds: [] });
+  // Obra que mira este panel ('todas' o una de SITES); se recuerda en el navegador
+  const [site, setSiteLocal] = useState(() => load('hg_obra', 'todas'));
+  const setSite = (id) => { setSiteLocal(id); save('hg_obra', id); };   // para filtrar los avisos de la simulación
   const [speed, setSpeedLocal] = useState(1); // ticks por intervalo (1x = 1.5 s por minuto simulado)
   const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useState(() => {
@@ -338,18 +342,19 @@ export function AppProvider({ children }) {
   const liveIds = useMemo(() => liveClips.map((l) => l.workerId), [liveClips]);
   // Sin el modo presentación, el panel muestra solo los clips reales (la simulación sigue corriendo por detrás)
   const showSim = presentationOn({ serverMode, presentation });
-  const workers = useMemo(() => visibleWorkers(sim.workers, { presentation: showSim, liveIds }), [sim.workers, showSim, liveIds]);
-  useEffect(() => { visRef.current = { presentation: showSim, visibleIds: workers.map((w) => w.id) }; }, [showSim, workers]);
+  const crew = useMemo(() => visibleWorkers(sim.workers, { presentation: showSim, liveIds }), [sim.workers, showSim, liveIds]);
+  const workers = useMemo(() => filterBySite(crew, site), [crew, site]);
+  const sites = useMemo(() => SITES.map((o) => ({ ...o, count: filterBySite(crew, o.id).length })), [crew]);
+  useEffect(() => { visRef.current = { presentation: showSim && site === 'todas', visibleIds: workers.map((w) => w.id) }; }, [showSim, workers, site]);
   const alerts = useMemo(() => {
-    if (showSim) return sim.alerts;
     const ids = new Set(workers.map((w) => w.id));
     return sim.alerts.filter((a) => ids.has(a.workerId));
-  }, [sim.alerts, workers, showSim]);
+  }, [sim.alerts, workers]);
 
   const value = {
     user, token, isAdmin, usersVersion, wbgtStatus, login, loginDemo, logout, server, remote, liveClips, liveIds,
     theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    sim, workers, allWorkers: sim.workers, alerts, presentation: showSim, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
+    sim, workers, allWorkers: sim.workers, alerts, presentation: showSim, site, setSite, sites, crewCount: crew.length, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
     thresholds, setThresholds,
     heatOffset, running, speed,
     toasts, dismissToast: (id) => setToasts((p) => p.filter((t) => t.id !== id)),

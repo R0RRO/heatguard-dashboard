@@ -1,6 +1,7 @@
 // Selectores de la pantalla «Ahora»: quién necesita atención, la cuadrilla en puntos y el calor de la obra.
 import { WBGT_LEVELS } from './risk.js';
 import { hiCategory } from './heatIndex.js';
+import { SITES } from '../data/seed.js';
 
 const GRAVEDAD = { descanso: 0, cansancio: 1, pausa: 2, normal: 3 };
 const norm = (s) => (s === 'finPausa' ? 'pausa' : s);
@@ -53,4 +54,10 @@ export function heatSource(last, workers, presentation) {
   if (presentation) return last;
   const his = workers.filter((w) => w.env?.ok && Number.isFinite(w.env.hi)).map((w) => w.env.hi);
   return { wbgt: last?.wbgt ?? NaN, hi: his.length ? his.reduce((a, b) => a + b, 0) / his.length : null };
+}
+
+// Obra seleccionada en el panel ('todas' o el id de una obra de SITES): cada trabajador es de la obra de su zona
+export function filterBySite(workers, siteId) {
+  const site = SITES.find((s) => s.id === siteId);
+  return site ? workers.filter((w) => site.zones.includes(w.zoneId)) : workers;
 }

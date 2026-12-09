@@ -1,7 +1,8 @@
 // Pruebas de los selectores de la pantalla «Ahora» (quién necesita atención, cuadrilla en puntos, calor de la obra)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needsAttention, crewDots, siteHeat, visibleWorkers, presentationOn, visibleToasts, heatSource } from './attention.js';
+import { needsAttention, crewDots, siteHeat, visibleWorkers, presentationOn, visibleToasts, heatSource, filterBySite } from './attention.js';
+import { SITES } from '../data/seed.js';
 import { WBGT_LEVELS } from './risk.js';
 
 test('needsAttention: primero toca descanso, luego cansancio, por exposición', () => {
@@ -77,4 +78,12 @@ test('heatSource: sin presentación la sensación térmica sale de los clips rea
   assert.equal(heatSource(last, ws, false).hi, 31);
   assert.equal(heatSource(last, ws, true), last);
   assert.equal(heatSource({ wbgt: 27.5, hi: 35 }, [], false).wbgt, 27.5);   // el WBGT viene del pronóstico real
+});
+
+test('filterBySite: cada trabajador pertenece a la obra de su zona; «todas» no filtra', () => {
+  const ws = [{ id: 'a', zoneId: 'z1' }, { id: 'b', zoneId: 'z3' }, { id: 'c', zoneId: 'z2' }];
+  assert.deepEqual(filterBySite(ws, SITES[0].id).map((w) => w.id), ['a', 'c']);
+  assert.deepEqual(filterBySite(ws, SITES[1].id).map((w) => w.id), ['b']);
+  assert.equal(filterBySite(ws, 'todas').length, 3);
+  assert.equal(filterBySite(ws, 'obra-que-no-existe').length, 3);   // una obra guardada que ya no existe no deja la vista vacía
 });
