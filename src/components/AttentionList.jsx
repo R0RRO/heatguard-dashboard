@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ZONES } from '../data/seed';
 import { STATUS } from '../lib/risk';
-import { exposureLevel, timeToPause, workerRate } from '../lib/exposure';
+import { timeToPause, workerRate } from '../lib/exposure';
+import LevelBadge from './LevelBadge';
 
 const zona = (id) => ZONES.find((z) => z.id === id)?.name || '';
 
@@ -28,9 +29,7 @@ export default function AttentionList({ items, more, clock, th, onPause, onCance
               </p>
             </div>
             <div className="text-right">
-              <span className="hg-num text-4xl text-ink" title={`Exposición: nivel ${exposureLevel(w.load).level} de 10 (${exposureLevel(w.load).label.toLowerCase()})`}>
-                {exposureLevel(w.load).level}<span className="text-xl text-muted">/10</span>
-              </span>
+              <LevelBadge load={w.load} size="md" />
               <div className="mt-1.5">
                 {!w.pauseReq && <button className="btn-primary btn-sm" onClick={() => onPause(w.id)}>Pedir pausa</button>}
                 {w.pauseReq?.source === 'supervisor' && <button className="btn-secondary btn-sm" onClick={() => onCancel(w.id)}>Retirar</button>}

@@ -7,13 +7,16 @@ import { loadRate, personalFactor, heatLevel } from './risk.js';
 const NIVELES = [
   { max: 3, label: 'Bajo', tone: 'ok' },
   { max: 6, label: 'Moderado', tone: 'warn' },
-  { max: 9, label: 'Alto', tone: 'high' },        // desde 70 %: el mismo umbral de cansancio por defecto
-  { max: 10, label: 'Descansar', tone: 'alert' },
+  { max: 8, label: 'Alto', tone: 'high' },        // desde 70 %: el mismo umbral de cansancio por defecto
+  { max: 10, label: 'Descansar', tone: 'alert' }, // 9 = llegó al límite (toca pausa), 10 = la pausa se está atrasando
 ];
+// % de exposición desde el que empieza cada nivel (0 a 10)
+const DESDE = [0, 10, 20, 30, 40, 50, 60, 70, 85, 100, 115];
 export const LEVEL_COLOR = { ok: '#2bb3a3', warn: '#e8c547', high: '#ff6a2b', alert: '#e0283a' };
 
 export function exposureLevel(load) {
-  const level = Number.isFinite(load) ? Math.min(10, Math.max(0, Math.floor(load / 10))) : 0;   // 10 solo al llegar al límite
+  let level = 0;
+  if (Number.isFinite(load)) DESDE.forEach((d, i) => { if (load >= d) level = i; });
   const n = NIVELES.find((x) => level <= x.max);
   return { level, label: n.label, tone: n.tone };
 }

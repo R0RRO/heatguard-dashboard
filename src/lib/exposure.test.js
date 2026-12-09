@@ -3,14 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { exposureLevel, timeToPause, trendRate } from './exposure.js';
 
-test('exposureLevel: 0–10 (decenas completas), con nombre y tono; 10 solo al llegar al límite', () => {
+test('exposureLevel: 9 es el límite (toca pausa) y 10 la pausa atrasada; 7–8 alto desde el cansancio', () => {
   assert.deepEqual(exposureLevel(0), { level: 0, label: 'Bajo', tone: 'ok' });
   assert.equal(exposureLevel(34).level, 3);
   assert.deepEqual(exposureLevel(46), { level: 4, label: 'Moderado', tone: 'warn' });
   assert.deepEqual(exposureLevel(72), { level: 7, label: 'Alto', tone: 'high' });   // cansancio parte en 70 %
-  assert.deepEqual(exposureLevel(99), { level: 9, label: 'Alto', tone: 'high' });
-  assert.deepEqual(exposureLevel(100), { level: 10, label: 'Descansar', tone: 'alert' });
-  assert.equal(exposureLevel(130).level, 10);   // pasa del límite esperando la pausa
+  assert.deepEqual(exposureLevel(99), { level: 8, label: 'Alto', tone: 'high' });
+  assert.deepEqual(exposureLevel(100), { level: 9, label: 'Descansar', tone: 'alert' });
+  assert.deepEqual(exposureLevel(115), { level: 10, label: 'Descansar', tone: 'alert' });
+  assert.equal(exposureLevel(150).level, 10);
   assert.equal(exposureLevel(NaN).level, 0);
 });
 

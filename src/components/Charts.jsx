@@ -1,4 +1,4 @@
-import { exposureLevel } from '../lib/exposure';
+import LevelBadge from './LevelBadge';
 import { useState } from 'react';
 import { fmtClock } from '../lib/format';
 
@@ -197,7 +197,7 @@ export function LoadBar({ load, status }) {
       <div className="flex-1 h-1.5 bg-line rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${colors[status] || 'bg-slate-400'}`} style={{ width: `${Math.min(100, load)}%` }} />
       </div>
-      <span className="text-xs font-semibold text-slate-600 w-10 text-right" title="Nivel de exposición (0–10)">{exposureLevel(load).level}/10</span>
+      <LevelBadge load={load} size="xs" className="w-12 justify-end" />
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { ZONES } from '../data/seed';
 import PauseBadge from '../components/PauseBadge';
 import { useStableOrder } from '../hooks/useStableOrder';
 import { heatLevel } from '../lib/risk';
-import { exposureLevel } from '../lib/exposure';
+import LevelBadge from '../components/LevelBadge';
 
 const FILTERS = [
   ['all', 'Todos'], ['descanso', 'Toca descanso'], ['cansancio', 'Cansancio'], ['normal', 'Óptimo'], ['pausa', 'En pausa'], ['offline', 'Sin señal'],
@@ -90,7 +90,7 @@ export default function Workers() {
               </div>
               <div className="hidden md:block"><LoadBar load={w.load} status={st} /></div>
               <div className="flex items-center justify-end gap-3">
-                <span className="md:hidden hg-num text-2xl text-ink">{exposureLevel(w.load).level}<span className="text-sm text-muted">/10</span></span>
+                <LevelBadge load={w.load} size="sm" className="md:hidden" />
                 {!w.resting && !w.pauseReq && w.status === 'cansancio' ? (
                   <button className="btn-primary btn-sm" title="Pedir pausa" onClick={(e) => { e.stopPropagation(); orderPause(w.id, thresholds.pauseMinutes); }}><Pause className="w-3.5 h-3.5" />Pausa</button>
                 ) : <span className="w-[84px] hidden md:block" />}
