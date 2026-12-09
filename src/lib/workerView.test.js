@@ -7,7 +7,7 @@ test('workerHeadline: textos de cada estado', () => {
   assert.equal(workerHeadline('normal').title, 'Vas bien.');
   assert.equal(workerHeadline('cansancio').title, 'Vas con cansancio.');
   assert.equal(workerHeadline('descanso').title, 'Toca descanso.');
-  assert.equal(workerHeadline('pausa', { pauseLeftMin: 7 }).title, 'En pausa · quedan 7 min');
+  assert.equal(workerHeadline('pausa', { pauseLeftMin: 7 }).title, 'En pausa.');   // los minutos que quedan van en el anillo
   assert.equal(workerHeadline('finPausa').title, 'Pausa cumplida');
 });
 

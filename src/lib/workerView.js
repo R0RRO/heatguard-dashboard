@@ -8,7 +8,7 @@ export function workerHeadline(status, { reqBySupervisor = false, pauseLeftMin =
       hint: reqBySupervisor ? 'Tu supervisor pidió una pausa. Busca sombra y agua.' : 'Llegaste al límite de exposición. Busca sombra y agua.',
       tone: 'alert',
     };
-    case 'pausa': return { title: `En pausa · quedan ${pauseLeftMin} min`, hint: 'Descansa a la sombra y toma agua.', tone: 'pause' };
+    case 'pausa': return { title: 'En pausa.', hint: `Descansa a la sombra y toma agua. Quedan ${pauseLeftMin} min.`, tone: 'pause' };
     case 'finPausa': return { title: 'Pausa cumplida', hint: 'Cuando estés listo, vuelve al trabajo.', tone: 'pause' };
     default: return { title: 'Vas bien.', hint: 'Tu exposición al calor está bajo el límite. Sigue tomando agua.', tone: 'ok' };
   }
