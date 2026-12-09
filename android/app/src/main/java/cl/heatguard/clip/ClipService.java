@@ -142,9 +142,7 @@ public class ClipService extends Service {
         @Override public void onScanResult(int type, ScanResult r) {
             if (!scanning) return;
             if (seenSet.add(r.getDevice().getAddress())) seen = seenSet.size();
-            String name = r.getScanRecord() != null ? r.getScanRecord().getDeviceName() : null;
-            if (name == null) name = r.getDevice().getName();
-            if (!Telemetry.NAME.equals(name)) return;
+            if (!Telemetry.isHeatGuard(r)) return;
             main.post(() -> { if (scanning) { stopScan(); connect(r.getDevice(), false); } });
         }
         @Override public void onBatchScanResults(java.util.List<ScanResult> list) { for (ScanResult r : list) onScanResult(0, r); }

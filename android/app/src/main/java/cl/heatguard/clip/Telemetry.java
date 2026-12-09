@@ -24,6 +24,18 @@ final class Telemetry {
 
     private Telemetry() {}
 
+    /** ¿Es un clip HeatGuard? Anuncia el servicio HeatGuard o se llama «HeatGuard Clip» (se revisa aquí porque algunos
+     *  celulares no aplican bien el filtro por nombre del escáner). */
+    static boolean isHeatGuard(android.bluetooth.le.ScanResult r) {
+        android.bluetooth.le.ScanRecord rec = r.getScanRecord();
+        if (rec != null) {
+            java.util.List<android.os.ParcelUuid> uuids = rec.getServiceUuids();
+            if (uuids != null) for (android.os.ParcelUuid u : uuids) if (SERVICE.equals(u.getUuid())) return true;
+            if (NAME.equals(rec.getDeviceName())) return true;
+        }
+        try { return NAME.equals(r.getDevice().getName()); } catch (SecurityException e) { return false; }
+    }
+
     private static int u8(byte[] b, int i) { return b[i] & 0xff; }
     private static int u16(byte[] b, int i) { return (b[i] & 0xff) | ((b[i + 1] & 0xff) << 8); }
     private static int i16(byte[] b, int i) { return (short) u16(b, i); }

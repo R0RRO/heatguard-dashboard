@@ -396,6 +396,7 @@ public class MainActivity extends Activity {
         pickScanner = ad.getBluetoothLeScanner();
         pickCb = new android.bluetooth.le.ScanCallback() {
             @Override public void onScanResult(int type, android.bluetooth.le.ScanResult r) {
+                if (!Telemetry.isHeatGuard(r)) return;   // solo clips HeatGuard (en la universidad aparecen cientos de dispositivos)
                 String name = r.getScanRecord() != null ? r.getScanRecord().getDeviceName() : null;
                 if (name == null) name = r.getDevice().getName();
                 String n = name, addr = r.getDevice().getAddress(), rssi = String.valueOf(r.getRssi());
@@ -403,8 +404,8 @@ public class MainActivity extends Activity {
                     boolean isNew = !found.containsKey(addr);
                     String[] prev = found.get(addr);
                     found.put(addr, new String[]{n != null ? n : (prev != null ? prev[0] : null), rssi});
-                    if (isNew || (prev != null && prev[0] == null && n != null)) drawList(list);
-                    info.setText(found.size() + " dispositivos");
+                    if (isNew || (prev != null && prev[0] == null && n != null)) drawListSoon(list);
+                    info.setText(found.size() + (found.size() == 1 ? " clip HeatGuard" : " clips HeatGuard"));
                 });
             }
             @Override public void onScanFailed(int code) { ui.post(() -> info.setText("No se pudo buscar (código " + code + "). " + diagnostics())); }
@@ -413,7 +414,18 @@ public class MainActivity extends Activity {
             pickScanner.startScan(null, new android.bluetooth.le.ScanSettings.Builder()
                     .setScanMode(android.bluetooth.le.ScanSettings.SCAN_MODE_LOW_LATENCY).build(), pickCb);
         } catch (Exception e) { info.setText("No se pudo buscar: " + e); }
-        ui.postDelayed(() -> { if (pickCb != null && found.isEmpty()) info.setText("Sin dispositivos. " + diagnostics()); }, 8000);
+        ui.postDelayed(() -> { if (pickCb != null && found.isEmpty()) info.setText("No aparece ningún clip HeatGuard. ¿Está encendido y cerca? " + diagnostics()); }, 8000);
+    }
+
+    // redibuja la lista como máximo cada 500 ms
+    private long lastDraw = 0;
+    private boolean drawPending = false;
+    private void drawListSoon(LinearLayout list) {
+        long wait = 500 - (android.os.SystemClock.uptimeMillis() - lastDraw);
+        if (wait <= 0) { lastDraw = android.os.SystemClock.uptimeMillis(); drawList(list); return; }
+        if (drawPending) return;
+        drawPending = true;
+        ui.postDelayed(() -> { drawPending = false; lastDraw = android.os.SystemClock.uptimeMillis(); drawList(list); }, wait);
     }
 
     private void drawList(LinearLayout list) {
