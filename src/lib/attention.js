@@ -38,10 +38,19 @@ export const visibleWorkers = (workers, { presentation, liveIds = [] }) => (pres
   ? workers
   : workers.filter((w) => w.source === 'clip' || liveIds.includes(w.id)));
 
-// En modo demo (sin servidor) no hay clips reales que mostrar solos: ahí siempre se ve la obra simulada
-export const presentationOn = ({ serverMode, presentation }) => !serverMode || presentation;
+// El modo presentación manda igual con o sin servidor: apagado (por defecto) no se ve nada de la simulación
+// eslint-disable-next-line no-unused-vars
+export const presentationOn = ({ serverMode, presentation }) => presentation === true;
 
 // Avisos emergentes: sin el modo presentación, solo los de trabajadores visibles (los generales siempre)
 export const visibleToasts = (toasts, { presentation, visibleIds }) => (presentation
   ? toasts
   : toasts.filter((t) => !t.workerId || visibleIds.includes(t.workerId)));
+
+// Calor que muestra «Ahora»: con presentación, el de la obra simulada; sin ella, el WBGT estimado (pronóstico real)
+// o la sensación térmica promedio de los clips reales
+export function heatSource(last, workers, presentation) {
+  if (presentation) return last;
+  const his = workers.filter((w) => w.env?.ok && Number.isFinite(w.env.hi)).map((w) => w.env.hi);
+  return { wbgt: last?.wbgt ?? NaN, hi: his.length ? his.reduce((a, b) => a + b, 0) / his.length : null };
+}

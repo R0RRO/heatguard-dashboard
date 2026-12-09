@@ -337,7 +337,6 @@ export function AppProvider({ children }) {
   }, [clip, remote]);
   const liveIds = useMemo(() => liveClips.map((l) => l.workerId), [liveClips]);
   // Sin el modo presentación, el panel muestra solo los clips reales (la simulación sigue corriendo por detrás)
-  // en modo demo (sin servidor) siempre se ve la obra simulada
   const showSim = presentationOn({ serverMode, presentation });
   const workers = useMemo(() => visibleWorkers(sim.workers, { presentation: showSim, liveIds }), [sim.workers, showSim, liveIds]);
   useEffect(() => { visRef.current = { presentation: showSim, visibleIds: workers.map((w) => w.id) }; }, [showSim, workers]);

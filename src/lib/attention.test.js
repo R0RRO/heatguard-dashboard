@@ -1,7 +1,7 @@
 // Pruebas de los selectores de la pantalla «Ahora» (quién necesita atención, cuadrilla en puntos, calor de la obra)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needsAttention, crewDots, siteHeat, visibleWorkers, presentationOn, visibleToasts } from './attention.js';
+import { needsAttention, crewDots, siteHeat, visibleWorkers, presentationOn, visibleToasts, heatSource } from './attention.js';
 import { WBGT_LEVELS } from './risk.js';
 
 test('needsAttention: primero toca descanso, luego cansancio, por exposición', () => {
@@ -58,14 +58,23 @@ test('visibleWorkers: sin presentación deja los clips reales y los enlazados', 
   assert.equal(visibleWorkers(ws, { presentation: true, liveIds: [] }).length, 3);
 });
 
-test('presentationOn: en modo demo (sin servidor) siempre se ve la obra simulada', () => {
-  assert.equal(presentationOn({ serverMode: false, presentation: false }), true);
+test('presentationOn: el interruptor manda también en modo demo (apagado por defecto)', () => {
+  assert.equal(presentationOn({ serverMode: false, presentation: false }), false);
+  assert.equal(presentationOn({ serverMode: false, presentation: true }), true);
   assert.equal(presentationOn({ serverMode: true, presentation: false }), false);
-  assert.equal(presentationOn({ serverMode: true, presentation: true }), true);
 });
 
 test('visibleToasts: sin presentación no avisa de trabajadores ocultos', () => {
   const t = [{ text: 'a', workerId: 'w1' }, { text: 'b', workerId: 'w2' }, { text: 'general' }];
   assert.deepEqual(visibleToasts(t, { presentation: false, visibleIds: ['w2'] }).map((x) => x.text), ['b', 'general']);
   assert.equal(visibleToasts(t, { presentation: true, visibleIds: [] }).length, 3);
+});
+
+test('heatSource: sin presentación la sensación térmica sale de los clips reales, no del clima simulado', () => {
+  const last = { wbgt: NaN, hi: 35 };
+  assert.deepEqual(heatSource(last, [], false), { wbgt: NaN, hi: null });
+  const ws = [{ env: { ok: true, hi: 30 } }, { env: { ok: true, hi: 32 } }, { env: { ok: false, hi: 99 } }];
+  assert.equal(heatSource(last, ws, false).hi, 31);
+  assert.equal(heatSource(last, ws, true), last);
+  assert.equal(heatSource({ wbgt: 27.5, hi: 35 }, [], false).wbgt, 27.5);   // el WBGT viene del pronóstico real
 });

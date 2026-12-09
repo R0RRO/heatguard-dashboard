@@ -11,11 +11,15 @@ export default function HeatGauge({ heat, compact = false }) {
   const factor = HEAT_FACTOR[heat.level] ?? 1;
   return (
     <div>
-      <p className="hg-label">{heat.source === 'hi' ? 'Sensación térmica de la obra' : 'Calor de la obra · WBGT estimado'}</p>
-      <div className="flex items-start gap-2 mt-2">
-        <span className={`hg-num text-ink ${compact ? 'text-6xl' : 'text-[5.5rem] xl:text-[7.5rem]'}`}>{heat.valueC == null ? '—' : fmt(heat.valueC)}</span>
-        <span className="font-display text-muted text-lg mt-2">°C</span>
-      </div>
+      <p className="hg-label">{{ hi: 'Sensación térmica de la obra', wbgt: 'Calor de la obra · WBGT estimado' }[heat.source] || 'Calor de la obra'}</p>
+      {heat.valueC == null ? (
+        <p className="mt-3 text-sm text-muted max-w-xs">Sin lecturas de calor: aparecen con el WBGT estimado del servidor o con un clip conectado.</p>
+      ) : (
+        <div className="flex items-start gap-2 mt-2">
+          <span className={`hg-num text-ink ${compact ? 'text-6xl' : 'text-[5.5rem] xl:text-[7.5rem]'}`}>{fmt(heat.valueC)}</span>
+          <span className="font-display text-muted text-lg mt-2">°C</span>
+        </div>
+      )}
       <div className="relative mt-5">
         <div className="hg-heat-scale h-2.5 rounded-full" />
         {heat.valueC != null && (

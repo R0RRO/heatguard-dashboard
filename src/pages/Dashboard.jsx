@@ -3,13 +3,13 @@ import { useApp } from '../context/AppContext';
 import HeatGauge from '../components/HeatGauge';
 import CrewDots from '../components/CrewDots';
 import AttentionList from '../components/AttentionList';
-import { needsAttention, crewDots, siteHeat } from '../lib/attention';
+import { needsAttention, crewDots, siteHeat, heatSource } from '../lib/attention';
 import { fmtClock } from '../lib/format';
 
 // «Ahora»: lo urgente primero. Calor de la obra y cuadrilla a la izquierda; quién necesita atención a la derecha.
 export default function Dashboard() {
   const { workers, siteHistory, clock, thresholds, orderPause, cancelPause, liveIds, presentation } = useApp();
-  const heat = siteHeat(siteHistory[siteHistory.length - 1]);
+  const heat = siteHeat(heatSource(siteHistory[siteHistory.length - 1], workers, presentation));
   const { items, more } = needsAttention(workers, { max: 3 });
   const porPedir = workers.filter((w) => !w.resting && !w.pauseReq && w.status === 'cansancio');
   const descanso = workers.filter((w) => !w.resting && w.status === 'descanso').length;
@@ -33,7 +33,7 @@ export default function Dashboard() {
             </div>
           )}
         </div>
-        <p className="hg-enter text-xs text-muted" style={{ '--d': '160ms' }}>Turno {fmtClock(clock)}</p>
+        {presentation && <p className="hg-enter text-xs text-muted" style={{ '--d': '160ms' }}>Turno simulado {fmtClock(clock)}</p>}
       </section>
 
       <section className="hg-enter order-first lg:order-none" style={{ '--d': '60ms' }}>

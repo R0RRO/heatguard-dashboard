@@ -37,12 +37,18 @@ export default function Bitacora() {
             <StackedArea data={siteHistory} series={['normal', 'cansancio', 'descanso', 'pausa'].map((k) => ({ key: k, label: STATUS[k].label, color: STATUS[k].hex }))} />
           </div>
         )}
-        <div className="hg-card p-5">
-          <h2 className="section-heading mb-3">Calor de la obra</h2>
-          <LineChart data={siteHistory} yDomain={[15, 55]}
-            lines={[{ key: 'temp', label: 'Temp. del aire', color: '#ff6a2b', unit: ' °C' }, { key: 'hi', label: 'Sensación térmica (HI)', color: '#c9a227', unit: ' °C' }, { key: 'wbgt', label: 'WBGT estimado', color: '#e0283a', unit: ' °C', dashed: true }]}
-            refLines={conWbgt ? WBGT_REF_LINES : HI_REF_LINES} />
-        </div>
+        {(presentation || conWbgt) && (
+          <div className="hg-card p-5">
+            <h2 className="section-heading mb-3">Calor de la obra</h2>
+            {/* sin el modo presentación, la temperatura y la sensación térmica de la obra serían simuladas: solo el WBGT del pronóstico */}
+            <LineChart data={siteHistory} yDomain={[15, 55]}
+              lines={[
+                ...(presentation ? [{ key: 'temp', label: 'Temp. del aire', color: '#ff6a2b', unit: ' °C' }, { key: 'hi', label: 'Sensación térmica (HI)', color: '#c9a227', unit: ' °C' }] : []),
+                { key: 'wbgt', label: 'WBGT estimado', color: '#e0283a', unit: ' °C', dashed: true },
+              ]}
+              refLines={conWbgt ? WBGT_REF_LINES : HI_REF_LINES} />
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3 flex-wrap hg-enter" style={{ '--d': '120ms' }}>
