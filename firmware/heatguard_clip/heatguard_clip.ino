@@ -306,18 +306,20 @@ float leerBateria() {
 // Al encender, 3 segundos con el nivel de batería en el LED de batería:
 //   0-20 %: rojo parpadeante · 20-50 %: rojo · 50-80 %: verde parpadeante · 80 % o más: verde
 void indicarBateria() {
+  // con analogWrite, igual que el modo carga y el panel de pruebas (con digitalWrite no se veía al encender)
   pinMode(BAT_R, OUTPUT); pinMode(BAT_B, OUTPUT);
-  digitalWrite(BAT_R, LOW); digitalWrite(BAT_B, LOW);
+  analogWrite(BAT_R, 0); analogWrite(BAT_B, 0);
   delay(50);
   bateriaV = leerBateria();
   bateriaPorc = bateriaPct(bateriaV);
-  Serial.printf("Bateria al encender: %.2f V (%u %%)\n", bateriaV, bateriaPorc);
   int pin = (bateriaPorc < 50) ? BAT_R : BAT_B;
   bool parpadea = (bateriaPorc < 20) || (bateriaPorc >= 50 && bateriaPorc < 80);
+  Serial.printf("Bateria al encender: %.2f V (%u %%) -> LED %s %s\n", bateriaV, bateriaPorc,
+                pin == BAT_R ? "rojo" : "verde", parpadea ? "parpadeando" : "fijo");
   if (parpadea) {
-    for (int i = 0; i < 6; i++) { digitalWrite(pin, HIGH); delay(250); digitalWrite(pin, LOW); delay(250); }
+    for (int i = 0; i < 6; i++) { analogWrite(pin, 255); delay(250); analogWrite(pin, 0); delay(250); }
   } else {
-    digitalWrite(pin, HIGH); delay(3000); digitalWrite(pin, LOW);
+    analogWrite(pin, 255); delay(3000); analogWrite(pin, 0);
   }
 }
 
