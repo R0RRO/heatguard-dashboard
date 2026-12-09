@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bluetooth, BluetoothOff, RefreshCw, LogOut, Vibrate, Thermometer, Droplets, Activity, BatteryMedium, Signal, Server, Flame } from 'lucide-react';
+import { Bluetooth, BluetoothOff, RefreshCw, LogOut, Vibrate, Server } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { createClipLink, bluetoothSupported } from '../lib/clipLink';
 import { COMMAND } from '../lib/telemetry';
@@ -9,7 +9,8 @@ import { STATUS, DEFAULT_THRESHOLDS, personalFactor } from '../lib/risk';
 import { heatIndexC, hiCategory } from '../lib/heatIndex';
 import { WORKER_SEEDS } from '../data/seed';
 import ThemeToggle from '../components/ThemeToggle';
-import { movLevel, signalLevel } from '../lib/format';
+import { movLevel } from '../lib/format';
+import { workerHeadline, pauseAction } from '../lib/workerView';
 
 const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip…', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando…' };
 
@@ -20,17 +21,6 @@ function sendConfig(link, th) {
   link.send(COMMAND.setAutoPause, th.autoPause ? 1 : 0);
 }
 const sendPersonal = (link, p) => p && link.send(COMMAND.setPersonalFactor, Math.round(personalFactor(p.heightCm, p.weightKg) * 100));
-
-function instructions(code, m, th) {
-  const left = Math.max(0, Math.ceil(th.pauseMinutes - (m?.stateS || 0) / 60));
-  return {
-    normal: '',
-    cansancio: '',
-    descanso: 'Mantén el botón 2 s para comenzar la pausa',
-    pausa: `En pausa · quedan ${left} min`,
-    finPausa: 'Mantén el botón 2 s para volver al trabajo',
-  }[code];
-}
 
 // App del trabajador (Android, Chrome): vincula su clip por Bluetooth y reenvía las lecturas al supervisor
 export default function WorkerApp() {
@@ -49,6 +39,7 @@ export default function WorkerApp() {
   const profRef = useRef(seed ? { heightCm: seed.heightCm, weightKg: seed.weightKg } : null);
   const [th, setTh] = useState(DEFAULT_THRESHOLDS);
   const [heat, setHeat] = useState(null);   // nivel de calor del WBGT estimado (servidor)
+  const [pending, setPending] = useState(null);   // pausa enviada desde la app, esperando que el clip cambie de estado
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
 
@@ -122,74 +113,87 @@ export default function WorkerApp() {
   const st = code && fresh ? STATUS[code] : STATUS.offline;
   const hi = m?.env.ok ? (m.env.heatIndexC ?? heatIndexC(m.env.tempC, m.env.rhPct)) : null;
   const cat = hi != null ? hiCategory(hi) : null;
-  const tile = (Icon, label, value) => (
-    <div className="bg-surface-2/70 rounded-xl p-3">
-      <p className="text-[11px] text-slate-500 flex items-center gap-1"><Icon className="w-3.5 h-3.5" />{label}</p>
-      <p className="text-lg font-bold text-ink">{value}</p>
+  const pauseLeft = Math.max(0, Math.ceil(th.pauseMinutes - (m?.stateS || 0) / 60));
+  const head = m && fresh ? workerHeadline(code, { reqBySupervisor: m.requestBySupervisor, pauseLeftMin: pauseLeft }) : null;
+  const action = m && fresh && link.status === 'connected' ? pauseAction(code) : null;
+  // el botón queda «enviando» hasta que el clip cambia de estado; a los 3 s sin cambio se indica usar el botón del clip
+  const waiting = pending && pending.from === code;
+  const slow = waiting && now - pending.at > 3000;
+  const sendPause = (arg) => {
+    setPending({ from: code, at: Date.now() });
+    if (window.HeatGuardNative?.sendPause) window.HeatGuardNative.sendPause(arg);
+    else linkRef.current?.send(COMMAND.pause, arg);
+  };
+  const ringColor = code && fresh ? st.hex : 'var(--color-line-2)';
+  const titleColor = head?.tone === 'alert' ? 'var(--color-accent)' : 'var(--color-ink)';
+  const chip = (label, value) => (
+    <div className="rounded-2xl border border-line-2 px-3 py-2.5 min-w-0">
+      <p className="text-[10px] text-muted truncate">{label}</p>
+      <p className="font-display font-bold text-[15px] text-ink truncate mt-0.5">{value}</p>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-surface-2/40">
-      <header className="bg-navy-900 text-white px-4 py-3 flex items-center gap-3">
-        <div className="bg-heat-500 rounded-lg p-1.5"><Flame className="w-4 h-4" /></div>
-        <div className="flex-1 leading-tight">
-          <p className="font-extrabold text-sm">HEATGUARD <span className="text-heat-400">CLIP</span></p>
-          <p className="text-[11px] text-navy-200">{user.name}</p>
-        </div>
+    <div className="min-h-screen flex flex-col">
+      <div className="h-1.5 hg-heat-scale" />
+      <header className="px-5 pt-4 flex items-center gap-3 text-xs text-muted">
+        <span className="flex-1 truncate">{user.name}</span>
+        <span className="inline-flex items-center gap-1.5">
+          {link.status === 'connected' ? <Bluetooth className="w-3.5 h-3.5 text-hs-teal" /> : link.status === 'off' ? <BluetoothOff className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+          {link.status === 'connected' ? `clip${m ? ` · ${m.battery.pct} %` : ''}` : LINK_TEXT[link.status].toLowerCase()}
+        </span>
         <ThemeToggle />
-        <button onClick={logout} className="p-2 rounded-lg hover:bg-white/10 cursor-pointer" title="Cerrar sesión"><LogOut className="w-4 h-4" /></button>
+        <button onClick={logout} className="p-2 -mr-2 rounded-full hover:bg-surface-2 cursor-pointer" title="Cerrar sesión" aria-label="Cerrar sesión"><LogOut className="w-4 h-4" /></button>
       </header>
 
-      <main className="max-w-md mx-auto p-4 space-y-4">
-        {notice && <div className="rounded-xl bg-red-600 text-white px-4 py-3 text-sm font-semibold">{notice}</div>}
+      <main className="flex-1 w-full max-w-md mx-auto px-5 pb-6 flex flex-col">
+        <p className="hg-logo text-[13px] text-ink mt-3">HEAT<span className="text-accent">GUARD</span></p>
+        {notice && <div className="mt-4 rounded-2xl bg-accent text-white px-4 py-3 text-sm font-semibold hg-enter">{notice}</div>}
 
-        <div className="card p-5 text-center space-y-3">
-          <div className="mx-auto w-36 h-36 rounded-full flex items-center justify-center shadow-inner transition-colors"
-            style={{ background: st.hex, boxShadow: `0 0 40px ${st.hex}66` }}>
-            <div className="text-white">
-              <p className="text-4xl font-extrabold">{m && fresh ? `${m.load}%` : '—'}</p>
-              <p className="text-[11px] opacity-90">exposición acumulada</p>
-            </div>
+        <h1 className="mt-6 text-[2rem] leading-[1.05] font-bold hg-enter" style={{ color: titleColor }}>{head ? head.title : LINK_TEXT[link.status]}</h1>
+        <p className="mt-2 text-xs text-muted leading-relaxed hg-enter" style={{ '--d': '60ms' }}>
+          {head ? head.hint : link.status === 'off' ? 'Vincula tu clip para ver tu exposición al calor.' : 'Esperando lecturas del clip…'}
+        </p>
+
+        <div className="relative mx-auto mt-7 w-44 h-44 rounded-full grid place-items-center hg-enter" style={{ '--d': '120ms', background: `conic-gradient(${ringColor} 0 ${m && fresh ? Math.min(100, m.load) : 0}%, var(--color-line) 0)` }}>
+          <div className="absolute inset-3 rounded-full bg-page" />
+          <div className="relative text-center">
+            <p className="hg-num text-5xl text-ink">{m && fresh ? `${m.load}%` : '—'}</p>
+            <p className="text-[10px] tracking-[0.14em] text-muted mt-1.5">EXPOSICIÓN HOY</p>
           </div>
-          <p className="text-xl font-extrabold" style={{ color: st.hex }}>{m && fresh ? st.label : LINK_TEXT[link.status]}</p>
-          {m && fresh && <p className="text-sm text-ink-2">{instructions(code, m, th)}</p>}
-          {m && fresh && m.requestBySupervisor && code === 'descanso' && <p className="text-xs text-red-600 font-semibold">Pausa pedida por el supervisor</p>}
-          {m && fresh && <p className="text-xs text-slate-500">LED del clip: {st.led} · pausas hoy: {m.pauses}</p>}
         </div>
 
         {m && (
-          <div className="grid grid-cols-2 gap-3">
-            {tile(Thermometer, 'Temperatura', m.env.ok ? `${m.env.tempC.toFixed(1)} °C` : 'sin sensor')}
-            {tile(Droplets, 'Humedad', m.env.ok ? `${Math.round(m.env.rhPct)} %` : 'sin sensor')}
-            {heat
-              ? tile(Flame, 'Nivel de calor', heat.label)
-              : tile(Flame, `Sensación térmica${cat ? ` · ${cat.label}` : ''}`, hi != null ? `${hi.toFixed(1)} °C` : '—')}
-            {tile(Activity, 'Movimiento', m.motion.ok ? movLevel(m.motion.index) : 'sin sensor')}
-            {tile(BatteryMedium, 'Batería del clip', `${m.battery.pct} %`)}
-            {tile(Signal, 'Señal', signalLevel(m.rssi))}
+          <div className="grid grid-cols-2 gap-2 mt-7 hg-enter" style={{ '--d': '180ms' }}>
+            {heat ? chip('calor obra · WBGT', heat.label) : chip(`sensación térmica${cat ? ` · ${cat.label.toLowerCase()}` : ''}`, hi != null ? `${hi.toFixed(1)}°` : '—')}
+            {chip('temp · humedad', m.env.ok ? `${m.env.tempC.toFixed(1)}° · ${Math.round(m.env.rhPct)}%` : 'sin sensor')}
+            {chip('movimiento', m.motion.ok ? movLevel(m.motion.index).toLowerCase() : 'sin sensor')}
+            {chip('pausas hoy', m.pauses)}
           </div>
         )}
 
-        <div className="card p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm">
-            {link.status === 'connected' ? <Bluetooth className="w-4 h-4 text-emerald-600" /> : link.status === 'off' ? <BluetoothOff className="w-4 h-4 text-slate-400" /> : <RefreshCw className="w-4 h-4 animate-spin text-amber-600" />}
-            <span className="font-semibold text-ink">{LINK_TEXT[link.status]}</span>
-            {link.deviceName && link.status !== 'off' && <span className="text-slate-500">· {link.deviceName}</span>}
-          </div>
-          {link.status === 'off'
-            ? <button className="btn-primary w-full py-3 text-base" disabled={!bluetoothSupported()} onClick={connect}><Bluetooth className="w-5 h-5" />Vincular clip</button>
-            : (
-              <div className="flex gap-2">
-                <button className="btn-secondary flex-1" onClick={() => linkRef.current.send(COMMAND.identify)}><Vibrate className="w-4 h-4" />Ubicar clip</button>
-                <button className="btn-secondary flex-1" onClick={() => linkRef.current.disconnect()}>Desvincular</button>
-              </div>
-            )}
-          {!bluetoothSupported() && <p className="text-xs text-amber-700">Este navegador no tiene Bluetooth web.</p>}
-          {link.error && <p className="text-xs text-red-600">{link.error}</p>}
-          <p className="text-xs text-slate-500 flex items-center gap-1.5">
-            <Server className="w-3.5 h-3.5" />
-            Servidor {stream === 'connected' ? 'en línea' : 'reconectando…'}
+        <div className="mt-auto pt-8 space-y-2">
+          {link.status === 'off' ? (
+            <button className="btn-primary w-full py-4 text-base" disabled={!bluetoothSupported() && !window.HeatGuardNative} onClick={() => (window.HeatGuardNative?.link ? window.HeatGuardNative.link() : connect())}>
+              <Bluetooth className="w-5 h-5" />Vincular clip
+            </button>
+          ) : action ? (
+            <button className={`${head?.tone === 'alert' ? 'btn-primary' : 'btn-secondary'} w-full py-4 text-base font-display font-bold`} disabled={waiting} onClick={() => sendPause(action.arg)}>
+              {waiting ? 'Enviando…' : action.label}
+            </button>
+          ) : null}
+          {slow && <p className="text-xs text-center text-muted">Si no cambia, mantén el botón del clip 2 s.</p>}
+          {link.status !== 'off' && (
+            <div className="flex gap-2">
+              <button className="btn-secondary flex-1" onClick={() => linkRef.current.send(COMMAND.identify)}><Vibrate className="w-4 h-4" />Ubicar clip</button>
+              <button className="btn-secondary flex-1" onClick={() => linkRef.current.disconnect()}>Desvincular</button>
+            </div>
+          )}
+          {!bluetoothSupported() && !window.HeatGuardNative && <p className="text-xs text-st-cansancio-text">Este navegador no tiene Bluetooth web.</p>}
+          {link.error && <p className="text-xs text-st-descanso">{link.error}</p>}
+          <p className="text-[11px] text-muted flex items-center gap-1.5 justify-center pt-1">
+            <Server className="w-3 h-3" />
+            servidor {stream === 'connected' ? 'en línea' : 'reconectando…'}
             {link.status !== 'off' && ` · ${sent.ok} lecturas enviadas${sent.fail ? `, ${sent.fail} fallidas` : ''}`}
           </p>
         </div>

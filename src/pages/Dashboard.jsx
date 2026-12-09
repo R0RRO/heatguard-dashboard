@@ -36,7 +36,7 @@ export default function Dashboard() {
         <p className="hg-enter text-xs text-muted" style={{ '--d': '160ms' }}>Turno {fmtClock(clock)}</p>
       </section>
 
-      <section className="hg-enter" style={{ '--d': '60ms' }}>
+      <section className="hg-enter order-first lg:order-none" style={{ '--d': '60ms' }}>
         <p className="hg-label">Necesitan atención</p>
         <h1 className={`mt-2 text-2xl sm:text-3xl font-bold leading-tight ${descanso > 0 ? 'text-accent' : 'text-ink'}`}>{titulo}</h1>
         {items.length > 0 ? (

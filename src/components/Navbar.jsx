@@ -38,13 +38,13 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-[1001] backdrop-blur-md bg-page/80 border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
         <Link to="/" className="no-underline leading-tight shrink-0">
           <span className="hg-logo block text-[15px] text-ink">HEAT<span className="text-accent">GUARD</span></span>
           <span className="block text-[11px] text-muted">{SITE.name}</span>
         </Link>
 
-        <div className="flex-1 flex items-center justify-center gap-1 overflow-x-auto">
+        <div className="order-last sm:order-none w-full sm:w-auto sm:flex-1 flex items-center sm:justify-center gap-1 overflow-x-auto">
           {tabs.map((l) => (
             <Link key={l.to} to={l.to} className={isActive(l.to) ? 'nav-link-active' : 'nav-link'}>
               {l.label}
@@ -53,7 +53,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="relative shrink-0" ref={menuRef}>
+        <div className="relative shrink-0 ml-auto sm:ml-0" ref={menuRef}>
           <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Menú"
             className={`flex items-center gap-2 rounded-full border border-line-2 pl-3 pr-2 h-10 cursor-pointer hover:bg-surface-2 ${gestion.some((g) => isActive(g.to)) ? 'text-accent' : 'text-ink'}`}>
             <span className="hidden sm:block text-right leading-tight">

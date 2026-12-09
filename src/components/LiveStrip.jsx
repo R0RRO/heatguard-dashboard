@@ -19,7 +19,7 @@ export default function LiveStrip() {
   if (!liveClips.length) return null;
 
   return (
-    <div className="sticky top-16 z-[1000] bg-surface/90 backdrop-blur-md text-ink border-b border-line">
+    <div className="sm:sticky sm:top-16 z-[1000] bg-surface/90 backdrop-blur-md text-ink border-b border-line">
       {liveClips.map((c) => {
         const w = workers.find((x) => x.id === c.workerId);
         if (!w) return null;
