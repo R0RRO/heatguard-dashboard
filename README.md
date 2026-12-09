@@ -21,6 +21,20 @@ npm test         # casos de prueba: Heat Index contra la tabla del NWS, contrato
 npm run lint
 ```
 
+## Interfaz (rediseño de diciembre 2026)
+
+Identidad «instrumento térmico» con tema claro y oscuro (Unbounded + JetBrains Mono, escala de calor
+teal → amarillo → naranja → rojo). Diseño y plan en `docs/superpowers/specs/` y `docs/superpowers/plans/`.
+
+- **Ahora:** calor de la obra (WBGT estimado o sensación térmica), la cuadrilla en puntos y quién necesita atención.
+- **Cuadrilla:** lista con filtros; el detalle de cada trabajador se abre en un panel lateral.
+- **Bitácora:** gráficos del turno y línea de tiempo de alertas y pausas.
+- **Menú ⚙:** dispositivos, usuarios, ajustes de pausas, tema y **Modo presentación**. El modo presentación lo
+  comparten todos los paneles (se guarda en el servidor): encendido muestra la cuadrilla simulada, los controles de la
+  simulación (barra inferior) y el visor 3D; apagado, solo los clips reales.
+- **Trabajador:** una pantalla con su estado, la exposición del día y un botón de pausa (comando 12 al clip, igual
+  que mantener su botón 2 s).
+
 ## Servidor, usuarios y app del trabajador
 
 `server/index.js` (Node 20+, sin dependencias) entrega el panel compilado, maneja el inicio de sesión, corre la simulación de la cuadrilla (la misma para todos los paneles y la app; usa `src/lib/simulation.js`) y reenvía en tiempo real:
