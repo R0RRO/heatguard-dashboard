@@ -1,8 +1,7 @@
 import { exposureLevel } from '../lib/exposure';
 
-// Nivel de exposición (0–10) que transmite la urgencia: el color sube de teal a rojo y, desde el 9 (toca pausa),
-// el número va en blanco sobre una ficha roja que late.
-const TONE_TEXT = { ok: 'text-hs-teal', warn: 'text-st-cansancio-text', high: 'text-hs-orange' };
+// Nivel de exposición (0–10). Hasta el 8 el número va en el color del texto; desde el 9 (toca pausa) va en blanco
+// sobre una ficha roja que late, para que lo urgente salte a la vista.
 const SIZE = {
   lg: { num: 'text-6xl', of: 'text-2xl', chip: 'px-3 py-1 rounded-2xl' },
   md: { num: 'text-4xl', of: 'text-xl', chip: 'px-2.5 py-0.5 rounded-xl' },
@@ -22,7 +21,7 @@ export default function LevelBadge({ load, size = 'md', className = '' }) {
     );
   }
   return (
-    <span title={title} className={`inline-flex items-baseline ${TONE_TEXT[lvl.tone]} ${className}`}>
+    <span title={title} className={`inline-flex items-baseline text-ink ${className}`}>
       <span className={`hg-num ${s.num}`}>{lvl.level}</span><span className={`${s.of} text-muted`}>/10</span>
     </span>
   );

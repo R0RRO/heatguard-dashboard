@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { STATUS } from '../lib/risk';
 
 const ORDEN = ['descanso', 'cansancio', 'pausa', 'normal'];
+// colores por tema con contraste suficiente sobre el fondo (ver index.css)
+const PERSON = { descanso: 'var(--color-person-descanso)', cansancio: 'var(--color-person-cansancio)', pausa: 'var(--color-person-pausa)', normal: 'var(--color-person-normal)' };
 const NOMBRE = { descanso: 'toca descanso', cansancio: 'cansancio', pausa: 'en pausa', normal: 'bien' };
 
 // Una persona (cabeza y hombros) del color de su estado
@@ -24,14 +25,14 @@ export default function CrewDots({ dots, size = 22 }) {
         {dots.map((d) => (
           <Link key={d.id} to={`/cuadrilla/${d.id}`} role="listitem" title={`${d.name || ''} · ${NOMBRE[d.status] || ''}`}
             className="rounded-md hover:scale-110 focus-visible:outline-2 focus-visible:outline-accent transition-transform">
-            <Persona color={STATUS[d.status]?.hex || '#8b8f96'} size={size} />
+            <Persona color={PERSON[d.status] || 'var(--color-muted)'} size={size} />
           </Link>
         ))}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-muted">
         {ORDEN.map((k) => (
           <span key={k} className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ background: STATUS[k].hex }} />
+            <span className="w-2 h-2 rounded-full" style={{ background: PERSON[k] }} />
             <b className="text-ink font-semibold">{count[k]}</b> {NOMBRE[k]}
           </span>
         ))}

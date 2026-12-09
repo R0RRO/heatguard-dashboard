@@ -193,7 +193,7 @@ export default function WorkerApp() {
         </div>
         {m && fresh && (
           <p className="text-center mt-3 text-sm hg-enter" style={{ '--d': '150ms' }}>
-            <span className={`font-display font-bold ${lvl.tone === 'alert' ? 'bg-st-descanso text-white px-2.5 py-0.5 rounded-lg pulse-crit' : ''}`} style={lvl.tone === 'alert' ? undefined : { color: LEVEL_COLOR[lvl.tone] }}>Nivel {lvl.level} de 10</span>
+            <span className={`font-display font-bold ${lvl.tone === 'alert' ? 'bg-st-descanso text-white px-2.5 py-0.5 rounded-lg pulse-crit' : ''}`} >Nivel {lvl.level} de 10</span>
             <span className="text-muted"> · {lvl.label.toLowerCase()}</span>
           </p>
         )}

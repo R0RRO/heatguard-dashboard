@@ -58,6 +58,16 @@
   --color-glow:      #ffe3d2;
   --color-st-cansancio-text: #a87b00;
 
+  /* figuras de la cuadrilla y anillo de nivel: tonos con contraste ≥ 3:1 sobre el fondo de cada tema */
+  --color-person-normal:    #1f8f82;
+  --color-person-cansancio: #b08400;
+  --color-person-pausa:     #2f68c4;
+  --color-person-descanso:  #c81e2f;
+  --color-lv-ok:    #1f8f82;
+  --color-lv-warn:  #b08400;
+  --color-lv-high:  #d9481a;
+  --color-lv-alert: #c81e2f;
+
   --color-ok:   #2bb3a3;
   --color-warn: #3a7bd5;
   --color-crit: #e0283a;
@@ -87,6 +97,14 @@
   --color-accent:    #ff6a2b;
   --color-glow:      #3a1d10;
   --color-st-cansancio-text: #e8c547;
+  --color-person-normal:    #2bb3a3;
+  --color-person-cansancio: #e8c547;
+  --color-person-pausa:     #5b95ea;
+  --color-person-descanso:  #ff4d5e;
+  --color-lv-ok:    #2bb3a3;
+  --color-lv-warn:  #e8c547;
+  --color-lv-high:  #ff6a2b;
+  --color-lv-alert: #ff4d5e;
 
   --color-slate-50:  #1d2126;
   --color-slate-100: #22262c;

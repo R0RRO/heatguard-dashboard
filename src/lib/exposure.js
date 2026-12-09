@@ -12,7 +12,8 @@ const NIVELES = [
 ];
 // % de exposición desde el que empieza cada nivel (0 a 10)
 const DESDE = [0, 10, 20, 30, 40, 50, 60, 70, 85, 100, 115];
-export const LEVEL_COLOR = { ok: '#2bb3a3', warn: '#e8c547', high: '#ff6a2b', alert: '#e0283a' };
+// colores del anillo por tema (variables de index.css, con contraste suficiente en claro y oscuro)
+export const LEVEL_COLOR = { ok: 'var(--color-lv-ok)', warn: 'var(--color-lv-warn)', high: 'var(--color-lv-high)', alert: 'var(--color-lv-alert)' };
 
 export function exposureLevel(load) {
   let level = 0;
