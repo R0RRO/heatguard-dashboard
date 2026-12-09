@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { createState, advance, applyWbgt, SPEED_MIN, SPEED_MAX, orderPause, cancelPause, pressButton, ackAlert, resolveAlert, setProfile } from '../src/lib/simulation.js';
 import { displayStatus } from '../src/lib/risk.js';
+import { visibleWorkers } from '../src/lib/attention.js';
 import { ZONES, WORKER_SEEDS, SITE } from '../src/data/seed.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,7 +88,7 @@ function puedeIntentar(ip) {
 // ───────── Estado compartido ─────────
 const DEF_CONFIG = { loadLimit: 120, tiredPct: 70, pauseMinutes: 15, autoPause: true, confirmMinutes: 5, simResponds: true };
 let estado = leerJSON('estado.json', {});
-estado = { config: { ...DEF_CONFIG, ...(estado.config || {}) }, profiles: estado.profiles || {} };
+estado = { config: { ...DEF_CONFIG, ...(estado.config || {}) }, profiles: estado.profiles || {}, presentation: estado.presentation === true };
 const guardarEstado = () => guardarJSON('estado.json', estado);
 const vivos = {};              // workerId → { msg, at, link, device, appAt }
 const pendientes = {};         // workerId → comandos para el celular que aún no se entregan
@@ -125,7 +126,8 @@ const enVivo = (id) => vivos[id] && vivos[id].link !== 'off';
 
 // ───────── Simulación de la cuadrilla (la misma para todos los paneles y la app) ─────────
 // Los trabajadores con un clip real enlazado usan sus lecturas; el resto es simulado (src/lib/simulation.js).
-const sim = { state: null, running: true, speed: 1, heatOffset: 0, tickAt: {}, ticks: 0, acc: 0, lastSteps: 1 };
+// presentation: modo presentación (compartido por todos los paneles); apagado, los paneles muestran solo los clips reales
+const sim = { state: null, running: true, speed: 1, heatOffset: 0, tickAt: {}, ticks: 0, acc: 0, lastSteps: 1, presentation: estado.presentation };
 function nuevaSim() {
   let st = createState(estado.config, sim.heatOffset);
   for (const [id, p] of Object.entries(estado.profiles)) st = setProfile(st, id, p);
@@ -143,7 +145,7 @@ function aplicarNombres() {
   sim.state = { ...sim.state, workers: sim.state.workers.map((w) => ({ ...w, name: nombre(w) })) };
 }
 nuevaSim();
-const simCtl = () => ({ running: sim.running, speed: sim.speed, heatOffset: sim.heatOffset, wbgt: wb.status });
+const simCtl = () => ({ running: sim.running, speed: sim.speed, heatOffset: sim.heatOffset, wbgt: wb.status, presentation: sim.presentation });
 const sinHistoria = (w) => { const { history, ...resto } = w; return { ...resto, points: sim.lastSteps ? history.slice(-sim.lastSteps) : [] }; };
 function simDelta(toasts) {
   const st = sim.state;
@@ -155,9 +157,11 @@ const r1 = (x) => (Number.isFinite(x) ? Math.round(x * 10) / 10 : null);
 function simLite() {   // versión condensada para la app Android
   const st = sim.state;
   const zona = Object.fromEntries(ZONES.map((z) => [z.id, z.name]));
+  const visibles = visibleWorkers(st.workers, { presentation: sim.presentation, liveIds: Object.keys(vivos).filter(enVivo) });
+  const ids = new Set(visibles.map((w) => w.id));
   return {
     clock: st.clock, ctl: simCtl(), pauseMinutes: estado.config.pauseMinutes,
-    workers: st.workers.map((w) => ({
+    workers: visibles.map((w) => ({
       id: w.id, name: w.name, trade: w.trade, crew: w.crew, zone: zona[w.zoneId] || '', status: displayStatus(w),
       load: Math.round(w.load), ok: !!w.env.ok, t: r1(w.env.t), rh: Math.round(w.env.rh ?? 0), hi: r1(w.env.hi),
       wbgt: w.wbgt ? r1(w.wbgt.c) : null, wbgtLevel: w.wbgt ? w.wbgt.level : null, wbgtLabel: w.wbgt ? w.wbgt.label : null,
@@ -165,7 +169,7 @@ function simLite() {   // versión condensada para la app Android
       real: w.source === 'clip', req: !!w.pauseReq, reqSup: w.pauseReq?.source === 'supervisor',
       pauseMin: w.resting && w.pauseStart != null ? st.clock - w.pauseStart : null, pauses: w.pausesToday,
     })),
-    alerts: st.alerts.filter((a) => a.status === 'activa').slice(0, 10).map((a) => ({ id: a.id, level: a.level, name: a.workerName, reason: a.reason })),
+    alerts: st.alerts.filter((a) => a.status === 'activa' && ids.has(a.workerId)).slice(0, 10).map((a) => ({ id: a.id, level: a.level, name: a.workerName, reason: a.reason })),
   };
 }
 function emitirSim(toasts = []) {
@@ -425,6 +429,7 @@ async function api(req, res, url) {
         if (typeof b.running === 'boolean') sim.running = b.running;
         if (num(b.speed, SPEED_MIN, SPEED_MAX)) { sim.speed = Math.round(b.speed * 1000) / 1000; sim.acc = 0; }
         if (num(b.heatOffset, -6, 10)) sim.heatOffset = Math.round(b.heatOffset);
+        if (typeof b.presentation === 'boolean') { sim.presentation = b.presentation; estado.presentation = b.presentation; guardarEstado(); }
         break;
       default: return json(res, 400, { error: 'Acción desconocida' });
     }

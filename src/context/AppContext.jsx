@@ -1,3 +1,4 @@
+import { visibleWorkers } from '../lib/attention';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createState as createSim, advance, orderPause, cancelPause, pressButton, ackAlert, resolveAlert, setProfile } from '../lib/simulation';
 import { DEFAULT_THRESHOLDS, displayStatus, personalFactor } from '../lib/risk';
@@ -56,6 +57,8 @@ export function AppProvider({ children }) {
   const [thresholds, setThresholdsLocal] = useState(() => ({ ...DEFAULT_THRESHOLDS, ...load('hg_thresholds', {}) }));
   const [heatOffset, setHeatOffsetLocal] = useState(0);
   const [running, setRunningLocal] = useState(true);
+  // Modo presentación: muestra la cuadrilla simulada y los controles de la demo (en modo servidor lo comparten todos)
+  const [presentation, setPresentationLocal] = useState(() => load('hg_presentation', false) === true);
   const [speed, setSpeedLocal] = useState(1); // ticks por intervalo (1x = 1.5 s por minuto simulado)
   const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useState(() => {
@@ -161,7 +164,7 @@ export function AppProvider({ children }) {
       simfull: (d) => {
         const { ctl, ...st } = d;
         simRef.current = st; setSim(st);
-        setRunningLocal(ctl.running); setSpeedLocal(ctl.speed); setHeatOffsetLocal(ctl.heatOffset); setWbgtStatus(ctl.wbgt ?? null);
+        setRunningLocal(ctl.running); setPresentationLocal(ctl.presentation === true); setSpeedLocal(ctl.speed); setHeatOffsetLocal(ctl.heatOffset); setWbgtStatus(ctl.wbgt ?? null);
         simTicks.current = 0;
       },
       sim: (d) => {
@@ -171,7 +174,7 @@ export function AppProvider({ children }) {
         const siteHistory = [...prev.siteHistory, ...d.sitePoints].slice(-HISTORY_KEEP);
         simRef.current = { ...prev, clock: d.clock, workers, alerts: d.alerts, events: d.events, spare: d.spare, nextAlertId: d.nextAlertId, siteHistory };
         setSim(simRef.current);
-        setRunningLocal(d.ctl.running); setSpeedLocal(d.ctl.speed); setHeatOffsetLocal(d.ctl.heatOffset); setWbgtStatus(d.ctl.wbgt ?? null);
+        setRunningLocal(d.ctl.running); setPresentationLocal(d.ctl.presentation === true); setSpeedLocal(d.ctl.speed); setHeatOffsetLocal(d.ctl.heatOffset); setWbgtStatus(d.ctl.wbgt ?? null);
         simTicks.current += 1;
         if (simTicks.current > 3 && d.toasts?.length) toastRef.current?.(d.toasts);
       },
@@ -295,6 +298,10 @@ export function AppProvider({ children }) {
     setRunning: (v) => (serverMode ? simAction({ action: 'control', running: v }) : setRunningLocal(v)),
     setSpeed: (v) => (serverMode ? simAction({ action: 'control', speed: v }) : setSpeedLocal(v)),
     setHeatOffset: (v) => (serverMode ? simAction({ action: 'control', heatOffset: v }) : setHeatOffsetLocal(v)),
+    setPresentation: (on) => {
+      setPresentationLocal(on);
+      if (serverMode) simAction({ action: 'control', presentation: on }); else save('hg_presentation', on);
+    },
   }), [apply, pushToasts, sendCommand, token, serverMode, simAction]);
 
   const startSession = (s) => { saveSession(s); setSession(s); };
@@ -328,11 +335,18 @@ export function AppProvider({ children }) {
     return list;
   }, [clip, remote]);
   const liveIds = useMemo(() => liveClips.map((l) => l.workerId), [liveClips]);
+  // Sin el modo presentación, el panel muestra solo los clips reales (la simulación sigue corriendo por detrás)
+  const workers = useMemo(() => visibleWorkers(sim.workers, { presentation, liveIds }), [sim.workers, presentation, liveIds]);
+  const alerts = useMemo(() => {
+    if (presentation) return sim.alerts;
+    const ids = new Set(workers.map((w) => w.id));
+    return sim.alerts.filter((a) => ids.has(a.workerId));
+  }, [sim.alerts, workers, presentation]);
 
   const value = {
     user, token, isAdmin, usersVersion, wbgtStatus, login, loginDemo, logout, server, remote, liveClips, liveIds,
     theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    sim, workers: sim.workers, alerts: sim.alerts, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
+    sim, workers, allWorkers: sim.workers, alerts, presentation, clock: sim.clock, siteHistory: sim.siteHistory, events: sim.events,
     thresholds, setThresholds,
     heatOffset, running, speed,
     toasts, dismissToast: (id) => setToasts((p) => p.filter((t) => t.id !== id)),
