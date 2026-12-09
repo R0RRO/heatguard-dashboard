@@ -1,0 +1,39 @@
+// Selectores de la pantalla «Ahora»: quién necesita atención, la cuadrilla en puntos y el calor de la obra.
+import { WBGT_LEVELS } from './risk.js';
+import { hiCategory } from './heatIndex.js';
+
+const GRAVEDAD = { descanso: 0, cansancio: 1, pausa: 2, normal: 3 };
+const norm = (s) => (s === 'finPausa' ? 'pausa' : s);
+
+// Quienes necesitan atención: toca descanso primero, después cansancio; dentro de cada grupo, más exposición primero
+export function needsAttention(workers, { max = 4 } = {}) {
+  const all = workers
+    .filter((w) => !w.resting && (w.status === 'descanso' || w.status === 'cansancio'))
+    .sort((a, b) => GRAVEDAD[a.status] - GRAVEDAD[b.status] || b.load - a.load);
+  return { items: all.slice(0, max), more: Math.max(0, all.length - max) };
+}
+
+// Un punto por trabajador, ordenados por gravedad
+export const crewDots = (workers) => workers
+  .map((w) => ({ id: w.id, status: norm(w.status) }))
+  .sort((a, b) => (GRAVEDAD[a.status] ?? 9) - (GRAVEDAD[b.status] ?? 9));
+
+const pos01 = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+
+// Calor de la obra para el medidor: WBGT estimado si existe, si no sensación térmica (Heat Index)
+export function siteHeat(last) {
+  if (last && Number.isFinite(last.wbgt)) {
+    const lv = [...WBGT_LEVELS].reverse().find((l) => last.wbgt >= l.minC);
+    return { source: 'wbgt', valueC: last.wbgt, level: lv.level, label: lv.label, pos: pos01(last.wbgt, 18, 34) };
+  }
+  if (last && Number.isFinite(last.hi)) {
+    const c = hiCategory(last.hi);
+    return { source: 'hi', valueC: last.hi, level: c?.level ?? 0, label: c?.label ?? '', pos: pos01(last.hi, 20, 54) };
+  }
+  return { source: null, valueC: null, level: 0, label: 'Sin datos', pos: 0 };
+}
+
+// Sin el modo presentación solo se ven los clips reales
+export const visibleWorkers = (workers, { presentation, liveIds = [] }) => (presentation
+  ? workers
+  : workers.filter((w) => w.source === 'clip' || liveIds.includes(w.id)));
