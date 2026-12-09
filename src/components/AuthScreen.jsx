@@ -25,7 +25,7 @@ export default function AuthScreen() {
       <ThemeToggle className="absolute top-5 right-4 text-ink" />
       <form onSubmit={submit} className="w-full max-w-sm space-y-5 hg-enter">
         <div className="space-y-3 pb-4">
-          <p className="hg-logo text-xl text-ink">HEAT<span className="text-accent">GUARD</span></p>
+          <p className="hg-logo text-xl text-ink">HEATGUARD <span className="text-accent">CLIP</span></p>
           <h1 className="text-3xl font-bold text-ink leading-tight">Calor bajo control en la obra.</h1>
           <p className="text-sm text-muted">Prevención del estrés térmico · {SITE.name}</p>
           <ClipLogo active="normal" className="w-28" />

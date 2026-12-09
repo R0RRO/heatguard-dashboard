@@ -1,11 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/unbounded/300.css'
-import '@fontsource/unbounded/700.css'
-import '@fontsource/unbounded/900.css'
-import '@fontsource/jetbrains-mono/400.css'
-import '@fontsource/jetbrains-mono/500.css'
-import '@fontsource/jetbrains-mono/700.css'
+import '@fontsource-variable/archivo/wdth.css'   // Archivo (ancho y peso variables): la tipografía del OnePager y las presentaciones
 import './index.css'
 import App from './App.jsx'
 

@@ -15,7 +15,7 @@ export function needsAttention(workers, { max = 4 } = {}) {
 
 // Un punto por trabajador, ordenados por gravedad
 export const crewDots = (workers) => workers
-  .map((w) => ({ id: w.id, status: norm(w.status) }))
+  .map((w) => ({ id: w.id, name: w.name, status: norm(w.status) }))
   .sort((a, b) => (GRAVEDAD[a.status] ?? 9) - (GRAVEDAD[b.status] ?? 9));
 
 const pos01 = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));

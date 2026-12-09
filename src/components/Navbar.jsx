@@ -40,7 +40,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-[1001] backdrop-blur-md bg-page/80 border-b border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
         <Link to="/" className="no-underline leading-tight shrink-0">
-          <span className="hg-logo block text-[15px] text-ink">HEAT<span className="text-accent">GUARD</span></span>
+          <span className="hg-logo block text-[15px] text-ink">HEATGUARD <span className="text-accent">CLIP</span></span>
           <span className="block text-[11px] text-muted">{SITE.name}</span>
         </Link>
 

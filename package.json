@@ -11,8 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/unbounded": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
     "lucide-react": "^1.14.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",

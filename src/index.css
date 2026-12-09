@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /* ─── Identidad HeatGuard: "instrumento térmico" ───────────────────────────────────────────────
-   Escala de calor teal → amarillo → naranja → rojo; grafito y papel cálido; Unbounded + JetBrains Mono.
+   Escala de calor teal → amarillo → naranja → rojo; grafito y papel cálido. Tipografía Archivo (la del OnePager y
+   las presentaciones): expandida y gruesa para títulos y números, normal para el texto.
    Los nombres navy-* y heat-* se conservan para que las páginas existentes hereden la paleta nueva:
    navy-* ahora son grafitos y heat-* el naranja de acento. */
 @theme {
-  --font-display: 'Unbounded', 'JetBrains Mono', ui-monospace, monospace;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
 
   /* escala de calor */
   --color-hs-teal:   #2bb3a3;
@@ -110,7 +111,7 @@
 html { background-color: var(--color-page); }
 body {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   background-color: var(--color-page);
   background-image: radial-gradient(ellipse 70% 55% at 85% -12%, var(--color-glow) 0%, transparent 70%);
   background-attachment: fixed;
@@ -120,7 +121,7 @@ body {
   transition: background-color .2s, color .2s;
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+h1, h2, h3, .font-display { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; letter-spacing: -0.01em; }
 
 @layer components {
   .page-layout { @apply max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6; }
@@ -162,8 +163,8 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   .td-c { @apply px-3 py-2.5 text-sm align-top; }
 
   /* número protagonista: grande y fino */
-  .hg-num { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: .9; }
-  .hg-logo { font-family: var(--font-display); font-weight: 900; letter-spacing: .14em; }
+  .hg-num { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: .95; }
+  .hg-logo { font-family: var(--font-display); font-weight: 900; font-stretch: 125%; letter-spacing: .01em; }
   .hg-heat-scale { background: linear-gradient(90deg, var(--color-hs-teal), var(--color-hs-yellow) 40%, var(--color-hs-orange) 70%, var(--color-hs-red)); }
   .hg-label { @apply text-[11px] uppercase tracking-[0.14em] text-muted; }
 }

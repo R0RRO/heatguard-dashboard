@@ -168,7 +168,7 @@ export default function WorkerApp() {
       </header>
 
       <main className="flex-1 w-full max-w-md mx-auto px-5 pb-6 flex flex-col">
-        <p className="hg-logo text-[13px] text-ink mt-3">HEAT<span className="text-accent">GUARD</span></p>
+        <p className="hg-logo text-[13px] text-ink mt-3">HEATGUARD <span className="text-accent">CLIP</span></p>
         {notice && <div className="mt-4 rounded-2xl bg-accent text-white px-4 py-3 text-sm font-semibold hg-enter">{notice}</div>}
 
         <h1 className="mt-6 text-[2rem] leading-[1.05] font-bold hg-enter" style={{ color: titleColor }}>{head ? head.title : LINK_TEXT[link.status]}</h1>

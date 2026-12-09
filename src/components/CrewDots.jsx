@@ -1,17 +1,31 @@
+import { Link } from 'react-router-dom';
 import { STATUS } from '../lib/risk';
 
 const ORDEN = ['descanso', 'cansancio', 'pausa', 'normal'];
 const NOMBRE = { descanso: 'toca descanso', cansancio: 'cansancio', pausa: 'en pausa', normal: 'bien' };
 
-// La cuadrilla en puntos: uno por trabajador, del más grave al más tranquilo
-export default function CrewDots({ dots, size = 18 }) {
+// Una persona (cabeza y hombros) del color de su estado
+function Persona({ color, size }) {
+  return (
+    <svg width={size} height={size * 1.18} viewBox="0 0 22 26" aria-hidden className="block transition-colors duration-500">
+      <circle cx="11" cy="7" r="5" fill={color} />
+      <path d="M2 26c0-6 4-10 9-10s9 4 9 10z" fill={color} />
+    </svg>
+  );
+}
+
+// La cuadrilla: una persona por trabajador, de la más grave a la más tranquila. Al pasar o tocar, su nombre y su detalle.
+export default function CrewDots({ dots, size = 22 }) {
   const count = Object.fromEntries(ORDEN.map((k) => [k, dots.filter((d) => d.status === k).length]));
   return (
     <div>
       <p className="hg-label">Cuadrilla · {dots.length} en obra</p>
-      <div className="flex flex-wrap gap-1.5 mt-3" role="img" aria-label={ORDEN.map((k) => `${count[k]} ${NOMBRE[k]}`).join(', ')}>
+      <div className="flex flex-wrap gap-x-1.5 gap-y-2 mt-3" role="list" aria-label={ORDEN.map((k) => `${count[k]} ${NOMBRE[k]}`).join(', ')}>
         {dots.map((d) => (
-          <span key={d.id} className="rounded-full transition-colors duration-500" style={{ width: size, height: size, background: STATUS[d.status]?.hex || '#8b8f96' }} />
+          <Link key={d.id} to={`/cuadrilla/${d.id}`} role="listitem" title={`${d.name || ''} · ${NOMBRE[d.status] || ''}`}
+            className="rounded-md hover:scale-110 focus-visible:outline-2 focus-visible:outline-accent transition-transform">
+            <Persona color={STATUS[d.status]?.hex || '#8b8f96'} size={size} />
+          </Link>
         ))}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-muted">

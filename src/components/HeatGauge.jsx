@@ -16,8 +16,8 @@ export default function HeatGauge({ heat, compact = false }) {
         <p className="mt-3 text-sm text-muted max-w-xs">Sin lecturas de calor: aparecen con el WBGT estimado del servidor o con un clip conectado.</p>
       ) : (
         <div className="flex items-start gap-2 mt-2">
-          <span className={`hg-num text-ink ${compact ? 'text-6xl' : 'text-[5.5rem] xl:text-[7.5rem]'}`}>{fmt(heat.valueC)}</span>
-          <span className="font-display text-muted text-lg mt-2">°C</span>
+          <span className={`hg-num text-ink ${compact ? 'text-5xl' : 'text-6xl xl:text-7xl'}`}>{fmt(heat.valueC)}</span>
+          <span className="font-display text-muted text-base mt-1">°C</span>
         </div>
       )}
       <div className="relative mt-5">
@@ -34,7 +34,7 @@ export default function HeatGauge({ heat, compact = false }) {
       </div>
       <p className="font-display font-bold mt-2 text-[15px]" style={{ color: LEVEL_COLOR[heat.level] }}>
         {heat.source ? `Nivel ${heat.label.toLowerCase()}` : 'Sin datos de calor'}
-        {heat.source && factor > 1 && <span className="font-mono font-medium text-muted text-xs ml-2">la exposición sube ×{String(factor).replace('.', ',')}</span>}
+        {heat.source && factor > 1 && <span className="font-sans font-normal text-muted text-xs ml-2">la exposición sube ×{String(factor).replace('.', ',')}</span>}
       </p>
     </div>
   );
