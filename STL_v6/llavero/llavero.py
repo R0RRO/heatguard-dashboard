@@ -23,9 +23,14 @@ def cyl_y(r, y0, y1, x, z):
     return cq.Workplane(obj=cq.Solid.makeCylinder(r, y1 - y0, cq.Vector(x, y0, z), cq.Vector(0, 1, 0)))
 
 
-def text_y(s, size, x, z, y, depth, back=False):
+ARCHIVO = "/usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf"   # letra del OnePager
+
+
+def text_y(s, size, x, z, y, depth, back=False, font_path=None):
     """Texto en un plano paralelo al frente (back=True: legible desde el dorso)."""
     plane = cq.Plane(origin=(x, y, z), xDir=(-1, 0, 0) if back else (1, 0, 0), normal=(0, 1, 0) if back else (0, -1, 0))
+    if font_path and os.path.exists(font_path):
+        return cq.Workplane(plane).text(s, size, depth, halign='center', valign='center', fontPath=font_path)
     return cq.Workplane(plane).text(s, size, depth, halign='center', valign='center', font='Sans', kind='bold')
 
 
@@ -43,40 +48,49 @@ def export(parts, prefix):
 
 
 # ───────── A · Mini réplica 3D ─────────
+# Reglas para boquilla de 0,4 mm y capa de 0,16–0,2 mm: trazos y paredes ≥ 0,6 mm, agujeros ≥ Ø1 mm,
+# grabados ≥ 0,6 mm de hondo, letras ≥ 3,4 mm de alto en Archivo Black (trazo ≈ 0,7 mm).
 S = 0.42
 L, H, T = 74 * S, 48 * S, 22 * S            # 31,1 × 20,2 × 9,2
 F = -T / 2                                  # frente (−Y)
+DORSO = os.environ.get("HG_DORSO", "A")     # A: «HEATGUARD / CLIP» · B: «HEATGUARD» solo, más grande
 body = box(-L / 2, L / 2, -T / 2, T / 2, -H / 2, H / 2).edges().fillet(1.6)
-body = body.cut(box(-L / 2 - 1, L / 2 + 1, -0.15, 0.15, -H / 2 - 1, H / 2 + 1).cut(box(-L / 2 + 0.6, L / 2 - 0.6, -1, 1, -H / 2 + 0.6, H / 2 - 0.6)))  # línea de unión
-sx, sz = -25 * S, -1 * S                    # rejilla del sensor
-for i in range(-2, 3):
-    for j in range(-2, 3):
-        dx, dz = i * 1.35 + (0.675 if j % 2 else 0), j * 1.17
-        if math.hypot(dx, dz) <= 1.9:
-            body = body.cut(cyl_y(0.45, F - 1, F + 0.8, sx + dx, sz + dz))
-body = body.cut(cyl_y(2.75, F - 1, F + 0.25, sx, sz).cut(cyl_y(2.4, F - 2, F + 2, sx, sz)))
+sx, sz = -25 * S, -1 * S                    # rejilla del sensor: 7 agujeros de Ø1,2 y anillo de 0,6
+body = body.cut(cyl_y(0.6, F - 1, F + 0.8, sx, sz))
+for k in range(6):
+    a = math.radians(60 * k + 30)
+    body = body.cut(cyl_y(0.6, F - 1, F + 0.8, sx + 1.7 * math.cos(a), sz + 1.7 * math.sin(a)))
+body = body.cut(cyl_y(3.5, F - 1, F + 0.5, sx, sz).cut(cyl_y(2.9, F - 2, F + 2, sx, sz)))
 leds = [(-6.3 * S, 5.3 * S), (3.7 * S, 5.3 * S)]
-LED_R = 1.15
-for x, z in leds:                           # LEDs en relieve (mismo color del frente; se pueden pintar)
+LED_R = 1.3
+for x, z in leds:                           # LEDs en relieve de 0,6 mm (mismo color del frente; se pueden pintar)
     body = body.union(cyl_y(LED_R, F - 0.6, F + 0.5, x, z))
-# botón: pieza aparte que se pega en un hueco (0,15 mm de juego por lado)
-bx, G = -25 * S, 0.15
-body = body.cut(box(bx - 2.0 - G, bx + 2.0 + G, -1.5 - G, 1.5 + G, H / 2 - 1.2, H / 2 + 1))
-boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 1.2, H / 2 + 0.9).edges("|Z").fillet(0.6)
-# argolla: lengüeta en la esquina superior izquierda, pegada al plano de unión (lado espalda)
-# → al imprimir la espalda con la cara de unión sobre la cama, la lengüeta apoya entera: sin soportes
-ring = (cq.Workplane("XZ").center(-L / 2 - 1.2, H / 2 - 1.0).circle(3.2).circle(1.6).extrude(-2.4))
-body = body.union(ring)
-# dorso: logo y frase
+# dorso: letras grabadas 0,6 mm (al imprimir quedan arriba, en la última capa: salen nítidas)
 B = T / 2
-body = body.cut(text_y("HEATGUARD CLIP", 2.3, 0, 2.4, B, -0.4, back=True))
-body = body.cut(text_y("El calor no avisa.", 1.7, 0, -1.8, B, -0.35, back=True))
+if DORSO == "B":
+    body = body.cut(text_y("HEATGUARD", 3.7, 0, 0, B, -0.6, back=True, font_path=ARCHIVO))
+else:
+    body = body.cut(text_y("HEATGUARD", 3.6, 0, 2.6, B, -0.6, back=True, font_path=ARCHIVO))
+    body = body.cut(text_y("CLIP", 3.6, 0, -2.6, B, -0.6, back=True, font_path=ARCHIVO))
 # 3 piezas: frente (−Y) y espalda (+Y) partidos en la línea de unión, más el botón
 frente = body.intersect(box(-50, 50, -20, 0, -30, 30))
 espalda = body.intersect(box(-50, 50, 0, 20, -30, 30))
+# línea de unión: chaflán de 0,5 mm en el borde de cada mitad (forma una V de 1 mm al pegarlas;
+# además compensa el «pie de elefante» de la primera capa)
+frente = frente.faces(">Y").edges().chamfer(0.5)
+espalda = espalda.faces("<Y").edges().chamfer(0.5)
+# argolla: lengüeta en la esquina superior izquierda, pegada al plano de unión (lado espalda)
+# → al imprimir la espalda con la cara de unión sobre la cama, la lengüeta apoya entera: sin soportes
+ring = (cq.Workplane("XZ").center(-L / 2 - 1.4, H / 2 - 1.2).circle(3.4).circle(1.7).extrude(-2.4))
+espalda = espalda.union(ring)
+# botón: pieza aparte que se pega en un hueco (0,15 mm de juego por lado)
+bx, G = -25 * S, 0.15
+slot = box(bx - 2.0 - G, bx + 2.0 + G, -1.5 - G, 1.5 + G, H / 2 - 1.2, H / 2 + 1)
+frente, espalda = frente.cut(slot), espalda.cut(slot)
+boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 1.2, H / 2 + 0.9).edges("|Z").fillet(0.6)
 # centrado: agujeros de Ø2 en ambas mitades para un trozo de filamento de 1,75 mm (3 mm de largo)
 # (pasadores impresos chocarían con la cama, porque las dos mitades se imprimen con la cara de unión abajo)
-pins = [(-8.0, -5.0), (8.0, -5.0)]
+pins = [(-8.0, -6.0), (8.0, -6.0)]
 for x, z in pins:
     espalda = espalda.cut(cyl_y(1.0, -0.5, 1.6, x, z))
     frente = frente.cut(cyl_y(1.0, -1.6, 0.5, x, z))
