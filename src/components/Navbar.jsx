@@ -53,16 +53,16 @@ export default function Navbar() {
         </div>
 
         <div className="relative shrink-0 ml-auto sm:ml-0" ref={menuRef}>
-          <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title="Menú"
-            className={`flex items-center gap-2 rounded-full border border-line-2 h-10 w-10 justify-center sm:w-auto sm:justify-start sm:pl-3 sm:pr-2 cursor-pointer hover:bg-surface-2 ${gestion.some((g) => isActive(g.to)) ? 'text-accent' : 'text-ink'}`}>
-            <span className="hidden sm:block text-right leading-tight">
-              <span className="block text-xs font-bold">{user.name}</span>
-              <span className="block text-[10px] text-muted">{rol}</span>
-            </span>
+          <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title={`Menú · ${user.name} (${rol})`} aria-label="Menú"
+            className={`flex items-center justify-center rounded-full border border-line-2 h-10 w-10 cursor-pointer hover:bg-surface-2 ${gestion.some((g) => isActive(g.to)) ? 'text-accent' : 'text-ink'}`}>
             {open ? <X className="w-4 h-4" /> : <Settings2 className="w-4 h-4" />}
           </button>
           {open && (
             <div role="menu" className="absolute right-0 mt-2 w-64 hg-card shadow-xl p-2 text-sm hg-enter" style={{ '--d': '0ms' }}>
+              <div className="px-3 pt-2 pb-2.5 mb-1 border-b border-line leading-tight">
+                <p className="font-bold text-ink">{user.name}</p>
+                <p className="text-xs text-muted">{rol}</p>
+              </div>
               <p className="hg-label px-3 pt-2 pb-1">Gestión</p>
               {gestion.map((g) => (
                 <Link key={g.to} to={g.to} onClick={() => setOpen(false)} role="menuitem"
