@@ -38,9 +38,12 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-[1001] backdrop-blur-md bg-page/80 border-b border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
-        <div className="leading-tight shrink-0">
-          <Link to="/" className="no-underline hg-logo block text-[15px] text-ink">HEATGUARD <span className="text-accent">PANEL</span></Link>
-          <SitePicker site={site} setSite={setSite} sites={sites} total={crewCount} />
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link to="/" aria-hidden tabIndex={-1} className="shrink-0"><img src="/favicon.svg" alt="" className="h-9 w-auto" /></Link>
+          <div className="leading-tight">
+            <Link to="/" className="no-underline hg-logo block text-[15px] text-ink">HEATGUARD <span className="text-accent">PANEL</span></Link>
+            <SitePicker site={site} setSite={setSite} sites={sites} total={crewCount} />
+          </div>
         </div>
 
         <div className="order-last sm:order-none w-full sm:w-auto sm:flex-1 flex items-center sm:justify-center gap-1 overflow-x-auto">
