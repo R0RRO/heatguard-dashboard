@@ -91,8 +91,8 @@ for x, z in leds:                           # LEDs en relieve de 0,6 mm (mismo c
     body = body.union(cyl_y(LED_R, F - 0.6, F + 0.5, x, z))
 # dorso: letras grabadas 0,6 mm (al imprimir quedan arriba, en la última capa: salen nítidas)
 B = T / 2
-# texto en relieve de 0,6 mm sobre el dorso, como pieza aparte para imprimirla en negro: al imprimir queda
-# arriba de todo, así que basta un solo cambio de filamento a la altura del texto
+# texto en relieve de 0,6 mm sobre el dorso, del mismo color (se une a la espalda más abajo);
+# al imprimir queda arriba de todo y se imprime sin soportes
 # (texto, tamaño, espaciado extra entre letras, altura z) · comprobado con una simulación de boquilla de 0,4 mm
 texto = None
 for t, size, track, z in [("El calor no avisa.", 3.3, 0.2, 3.0), ("HEATGUARD sí.", 3.3, 0.25, -3.0)]:
@@ -121,13 +121,13 @@ pins = [(-11.0, -8.0), (11.0, -8.0)]
 for x, z in pins:
     espalda = espalda.cut(cyl_y(1.0, -0.5, 1.6, x, z))
     frente = frente.cut(cyl_y(1.0, -1.6, 0.5, x, z))
-partsA = {"frente": frente, "espalda": espalda, "texto": texto, "boton": boton}
+espalda = espalda.union(texto)
+partsA = {"frente": frente, "espalda": espalda, "boton": boton}
 export(partsA, "A_mini")
 # para imprimir: frente y espalda con la cara de unión sobre la cama; botón parado sobre su base
 imp = {
     "frente": frente.rotate((0, 0, 0), (1, 0, 0), -90).translate((-(L / 2 + 4), 0, 0)),
     "espalda": espalda.rotate((0, 0, 0), (1, 0, 0), 90).translate((L / 2 + 6, 0, 0)),
-    "texto": texto.rotate((0, 0, 0), (1, 0, 0), 90).translate((L / 2 + 6, 0, 0)),
     "boton": boton.translate((-bx, 0, -(H / 2 - 1.4))).translate((0, H / 2 + 6, 0)),
 }
 export(imp, "imprimir_A_mini")
@@ -155,12 +155,12 @@ for r in relief[1:]:
     relief_u = relief_u.union(r)
 leds_b = cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -12.5, 7.8).union(cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -8.5, 7.8))
 export({"placa": plate, "relieve": relief_u, "leds": leds_b}, "B_medalla")
-# 3MF: cama con las piezas del llavero A (texto con el filamento negro)
+# 3MF: cama con las piezas del llavero A
 try:
     import trimesh
     import trimesh.exchange.threemf
     sc = trimesh.Scene()
-    for n in ("frente", "espalda", "texto", "boton"):
+    for n in ("frente", "espalda", "boton"):
         sc.add_geometry(trimesh.load(os.path.join(OUT, f"imprimir_A_mini_{n}.stl")), node_name=n, geom_name=n)
     with open(os.path.join(OUT, "HeatGuard_llavero_A.3mf"), "wb") as fh:
         fh.write(trimesh.exchange.threemf.export_3MF(sc))
