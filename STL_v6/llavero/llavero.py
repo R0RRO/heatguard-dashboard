@@ -5,7 +5,8 @@ A · Mini réplica 3D del clip (escala ~0,42: 31 × 20 × 9 mm): carcasa con rej
 B · Medalla plana (42 × 28 × 4 mm) con el frente del clip en relieve y el logo; se imprime acostada, con cambio de
     color en la capa del relieve.
 
-Ejes como la carcasa: X largo, Z alto, Y espesor (frente en -Y). Piezas separadas por color para impresión multicolor.
+Ejes como la carcasa: X largo, Z alto, Y espesor (frente en -Y).
+A se imprime en 3 piezas (frente, espalda y botón) que se pegan; dos pasadores centran las mitades.
 """
 import math
 import os
@@ -56,27 +57,38 @@ for i in range(-2, 3):
 body = body.cut(cyl_y(2.75, F - 1, F + 0.25, sx, sz).cut(cyl_y(2.4, F - 2, F + 2, sx, sz)))
 leds = [(-6.3 * S, 5.3 * S), (3.7 * S, 5.3 * S)]
 LED_R = 1.15
-for x, z in leds:
-    body = body.cut(cyl_y(LED_R, F - 1, F + 1.0, x, z))
-# botón: hueco arriba y tapa aparte (azul)
-bx = -25 * S
-# (el hueco y la tapa tienen la misma medida: en la impresión multicolor la tapa rellena el hueco)
-body = body.cut(box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 0.6, H / 2 + 1))
-boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 0.6, H / 2 + 0.9).edges("|Z").fillet(0.6)
-# argolla: lengüeta con agujero de 3 mm en la esquina superior izquierda
-# (la lengüeta va a ras del dorso, que es la cara que se apoya en la cama: se imprime sin soportes)
-ring = (cq.Workplane("XZ").center(-L / 2 - 1.2, H / 2 - 1.0).circle(3.2).circle(1.6).extrude(2.4).translate((0, T / 2, 0)))
+for x, z in leds:                           # LEDs en relieve (mismo color del frente; se pueden pintar)
+    body = body.union(cyl_y(LED_R, F - 0.6, F + 0.5, x, z))
+# botón: pieza aparte que se pega en un hueco (0,15 mm de juego por lado)
+bx, G = -25 * S, 0.15
+body = body.cut(box(bx - 2.0 - G, bx + 2.0 + G, -1.5 - G, 1.5 + G, H / 2 - 1.2, H / 2 + 1))
+boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 1.2, H / 2 + 0.9).edges("|Z").fillet(0.6)
+# argolla: lengüeta en la esquina superior izquierda, pegada al plano de unión (lado espalda)
+# → al imprimir la espalda con la cara de unión sobre la cama, la lengüeta apoya entera: sin soportes
+ring = (cq.Workplane("XZ").center(-L / 2 - 1.2, H / 2 - 1.0).circle(3.2).circle(1.6).extrude(-2.4))
 body = body.union(ring)
 # dorso: logo y frase
 B = T / 2
 body = body.cut(text_y("HEATGUARD CLIP", 2.3, 0, 2.4, B, -0.4, back=True))
 body = body.cut(text_y("El calor no avisa.", 1.7, 0, -1.8, B, -0.35, back=True))
-led_status = cyl_y(LED_R, F - 0.6, F + 1.0, *leds[0])
-led_bat = cyl_y(LED_R, F - 0.6, F + 1.0, *leds[1])
-partsA = {"cuerpo": body, "boton": boton, "led_estado": led_status, "led_bateria": led_bat}
+# 3 piezas: frente (−Y) y espalda (+Y) partidos en la línea de unión, más el botón
+frente = body.intersect(box(-50, 50, -20, 0, -30, 30))
+espalda = body.intersect(box(-50, 50, 0, 20, -30, 30))
+# centrado: agujeros de Ø2 en ambas mitades para un trozo de filamento de 1,75 mm (3 mm de largo)
+# (pasadores impresos chocarían con la cama, porque las dos mitades se imprimen con la cara de unión abajo)
+pins = [(-8.0, -5.0), (8.0, -5.0)]
+for x, z in pins:
+    espalda = espalda.cut(cyl_y(1.0, -0.5, 1.6, x, z))
+    frente = frente.cut(cyl_y(1.0, -1.6, 0.5, x, z))
+partsA = {"frente": frente, "espalda": espalda, "boton": boton}
 export(partsA, "A_mini")
-# para imprimir: dorso sobre la cama (−90° en X: el dorso +Y queda abajo), las 4 piezas en el mismo lugar
-export({k: v.rotate((0, 0, 0), (1, 0, 0), -90).translate((0, 0, T / 2)) for k, v in partsA.items()}, "imprimir_A_mini")
+# para imprimir: frente y espalda con la cara de unión sobre la cama; botón parado sobre su base
+imp = {
+    "frente": frente.rotate((0, 0, 0), (1, 0, 0), -90).translate((-(L / 2 + 4), 0, 0)),
+    "espalda": espalda.rotate((0, 0, 0), (1, 0, 0), 90).translate((L / 2 + 6, 0, 0)),
+    "boton": boton.translate((-bx, 0, -(H / 2 - 1.2))).translate((0, H / 2 + 6, 0)),
+}
+export(imp, "imprimir_A_mini")
 
 # ───────── B · Medalla plana ─────────
 LB, HB, TB = 42.0, 28.0, 3.0
@@ -101,12 +113,12 @@ for r in relief[1:]:
     relief_u = relief_u.union(r)
 leds_b = cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -12.5, 7.8).union(cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -8.5, 7.8))
 export({"placa": plate, "relieve": relief_u, "leds": leds_b}, "B_medalla")
-# 3MF para Creality Print: un objeto con sus 4 piezas (asignar un filamento a cada una)
+# 3MF: cama con las 3 piezas del llavero A
 try:
     import trimesh
     import trimesh.exchange.threemf
     sc = trimesh.Scene()
-    for n in ("cuerpo", "boton", "led_estado", "led_bateria"):
+    for n in ("frente", "espalda", "boton"):
         sc.add_geometry(trimesh.load(os.path.join(OUT, f"imprimir_A_mini_{n}.stl")), node_name=n, geom_name=n)
     with open(os.path.join(OUT, "HeatGuard_llavero_A.3mf"), "wb") as fh:
         fh.write(trimesh.exchange.threemf.export_3MF(sc))
