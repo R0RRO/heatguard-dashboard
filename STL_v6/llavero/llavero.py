@@ -91,7 +91,7 @@ for x, z in leds:                           # LEDs en relieve de 0,6 mm (mismo c
 # dorso: letras grabadas 0,6 mm (al imprimir quedan arriba, en la última capa: salen nítidas)
 B = T / 2
 # (texto, tamaño, espaciado extra entre letras, altura z) · comprobado con una simulación de boquilla de 0,4 mm
-for t, size, track, z in [("HEATGUARD", 4.0, 0.3, 3.2), ("El calor no avisa.", 3.3, 0.2, -3.2)]:
+for t, size, track, z in [("El calor no avisa.", 3.3, 0.2, 3.0), ("HEATGUARD sí.", 3.3, 0.25, -3.0)]:
     body = body.cut(text_line(t, size, track, z, B, -0.6))
 # 3 piezas: frente (−Y) y espalda (+Y) partidos en la línea de unión, más el botón
 frente = body.intersect(box(-50, 50, -20, 0, -30, 30))
