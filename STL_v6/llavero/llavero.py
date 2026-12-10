@@ -1,6 +1,6 @@
 """Llaveros HeatGuard Clip para regalar en la feria (CadQuery: python3 llavero.py).
 
-A · Mini réplica 3D del clip (escala ~0,42: 31 × 20 × 9 mm): carcasa con rejilla del sensor, dos LEDs, botón y
+A · Mini réplica 3D del clip (escala ~0,55: 40 × 26 × 12 mm): carcasa con rejilla del sensor, dos LEDs, botón y
     logo grabado en el dorso; argolla en la esquina superior izquierda.
 B · Medalla plana (42 × 28 × 4 mm) con el frente del clip en relieve y el logo; se imprime acostada, con cambio de
     color en la capa del relieve.
@@ -34,6 +34,29 @@ def text_y(s, size, x, z, y, depth, back=False, font_path=None):
     return cq.Workplane(plane).text(s, size, depth, halign='center', valign='center', font='Sans', kind='bold')
 
 
+def text_line(s, size, track, zc, y, depth, back=True, font_path=ARCHIVO):
+    """Una línea de texto centrada en z=zc, con espaciado extra entre letras (track, mm).
+    Cada letra se ubica con las métricas de la fuente (PIL) para respetar el ancho de avance."""
+    from PIL import ImageFont
+    PX = 200
+    f = ImageFont.truetype(font_path, PX)
+    k = size / PX
+    adv = [f.getlength(c) * k for c in s]
+    total = sum(adv) + track * (len(s) - 1)
+    cap = f.getbbox("H", anchor="ls")                       # alto de mayúscula sobre la línea base
+    base = (cap[1] * k) / 2                                 # línea base para centrar las mayúsculas en zc
+    plane = cq.Plane(origin=(0, y, zc), xDir=(-1, 0, 0) if back else (1, 0, 0), normal=(0, 1, 0) if back else (0, -1, 0))
+    out, u = None, -total / 2
+    for c, a in zip(s, adv):
+        if c.strip():
+            bb = f.getbbox(c, anchor="ls")
+            g = (cq.Workplane(plane).center(u + bb[0] * k, base - bb[3] * k)
+                 .text(c, size, depth, halign='left', valign='bottom', fontPath=font_path))
+            out = g if out is None else out.union(g)
+        u += a + track
+    return out
+
+
 def export(parts, prefix):
     for name, obj in parts.items():
         path = os.path.join(OUT, f"{prefix}_{name}.stl")
@@ -50,29 +73,26 @@ def export(parts, prefix):
 # ───────── A · Mini réplica 3D ─────────
 # Reglas para boquilla de 0,4 mm y capa de 0,16–0,2 mm: trazos y paredes ≥ 0,6 mm, agujeros ≥ Ø1 mm,
 # grabados ≥ 0,6 mm de hondo, letras ≥ 3,4 mm de alto en Archivo Black (trazo ≈ 0,7 mm).
-S = 0.42
-L, H, T = 74 * S, 48 * S, 22 * S            # 31,1 × 20,2 × 9,2
+S = 0.546                                   # 30 % más grande que la primera versión (0,42), para que el texto se lea
+K = S / 0.42                                # factor para los detalles que se dibujaron a escala 0,42
+L, H, T = 74 * S, 48 * S, 22 * S            # 40,4 × 26,2 × 12,0
 F = -T / 2                                  # frente (−Y)
-DORSO = os.environ.get("HG_DORSO", "A")     # A: logo + frase en una línea · B: logo chico + frase en dos líneas
-body = box(-L / 2, L / 2, -T / 2, T / 2, -H / 2, H / 2).edges().fillet(1.6)
-sx, sz = -25 * S, -1 * S                    # rejilla del sensor: 7 agujeros de Ø1,2 y anillo de 0,6
-body = body.cut(cyl_y(0.6, F - 1, F + 0.8, sx, sz))
+body = box(-L / 2, L / 2, -T / 2, T / 2, -H / 2, H / 2).edges().fillet(1.6 * K)
+sx, sz = -25 * S, -1 * S                    # rejilla del sensor: 7 agujeros de Ø1,4 y anillo de 0,7
+body = body.cut(cyl_y(0.7, F - 1, F + 0.8, sx, sz))
 for k in range(6):
     a = math.radians(60 * k + 30)
-    body = body.cut(cyl_y(0.6, F - 1, F + 0.8, sx + 1.7 * math.cos(a), sz + 1.7 * math.sin(a)))
-body = body.cut(cyl_y(3.5, F - 1, F + 0.5, sx, sz).cut(cyl_y(2.9, F - 2, F + 2, sx, sz)))
+    body = body.cut(cyl_y(0.7, F - 1, F + 0.8, sx + 2.2 * math.cos(a), sz + 2.2 * math.sin(a)))
+body = body.cut(cyl_y(4.5, F - 1, F + 0.5, sx, sz).cut(cyl_y(3.8, F - 2, F + 2, sx, sz)))
 leds = [(-6.3 * S, 5.3 * S), (3.7 * S, 5.3 * S)]
-LED_R = 1.3
+LED_R = 1.6
 for x, z in leds:                           # LEDs en relieve de 0,6 mm (mismo color del frente; se pueden pintar)
     body = body.union(cyl_y(LED_R, F - 0.6, F + 0.5, x, z))
 # dorso: letras grabadas 0,6 mm (al imprimir quedan arriba, en la última capa: salen nítidas)
 B = T / 2
-TXT = {   # (texto, tamaño, altura z)
-    "A": [("HEATGUARD", 3.0, 2.3), ("El calor no avisa.", 2.6, -2.5)],
-    "B": [("HEATGUARD", 2.8, 4.4), ("El calor", 3.2, 0.0), ("no avisa.", 3.2, -4.0)],
-}[DORSO]
-for t, size, z in TXT:
-    body = body.cut(text_y(t, size, 0, z, B, -0.6, back=True, font_path=ARCHIVO))
+# (texto, tamaño, espaciado extra entre letras, altura z) · comprobado con una simulación de boquilla de 0,4 mm
+for t, size, track, z in [("HEATGUARD", 4.0, 0.3, 3.2), ("El calor no avisa.", 3.3, 0.2, -3.2)]:
+    body = body.cut(text_line(t, size, track, z, B, -0.6))
 # 3 piezas: frente (−Y) y espalda (+Y) partidos en la línea de unión, más el botón
 frente = body.intersect(box(-50, 50, -20, 0, -30, 30))
 espalda = body.intersect(box(-50, 50, 0, 20, -30, 30))
@@ -82,16 +102,17 @@ frente = frente.faces(">Y").edges().chamfer(0.5)
 espalda = espalda.faces("<Y").edges().chamfer(0.5)
 # argolla: lengüeta en la esquina superior izquierda, pegada al plano de unión (lado espalda)
 # → al imprimir la espalda con la cara de unión sobre la cama, la lengüeta apoya entera: sin soportes
-ring = (cq.Workplane("XZ").center(-L / 2 - 1.4, H / 2 - 1.2).circle(3.4).circle(1.7).extrude(-2.4))
+ring = (cq.Workplane("XZ").center(-L / 2 - 1.6, H / 2 - 1.5).circle(4.0).circle(2.0).extrude(-2.8))
 espalda = espalda.union(ring)
 # botón: pieza aparte que se pega en un hueco (0,15 mm de juego por lado)
 bx, G = -25 * S, 0.15
-slot = box(bx - 2.0 - G, bx + 2.0 + G, -1.5 - G, 1.5 + G, H / 2 - 1.2, H / 2 + 1)
+bw, bd = 2.6, 1.9                           # medio ancho y medio fondo del botón
+slot = box(bx - bw - G, bx + bw + G, -bd - G, bd + G, H / 2 - 1.4, H / 2 + 1)
 frente, espalda = frente.cut(slot), espalda.cut(slot)
-boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 1.2, H / 2 + 0.9).edges("|Z").fillet(0.6)
+boton = box(bx - bw, bx + bw, -bd, bd, H / 2 - 1.4, H / 2 + 1.1).edges("|Z").fillet(0.7)
 # centrado: agujeros de Ø2 en ambas mitades para un trozo de filamento de 1,75 mm (3 mm de largo)
 # (pasadores impresos chocarían con la cama, porque las dos mitades se imprimen con la cara de unión abajo)
-pins = [(-8.0, -6.0), (8.0, -6.0)]
+pins = [(-11.0, -8.0), (11.0, -8.0)]
 for x, z in pins:
     espalda = espalda.cut(cyl_y(1.0, -0.5, 1.6, x, z))
     frente = frente.cut(cyl_y(1.0, -1.6, 0.5, x, z))
@@ -101,7 +122,7 @@ export(partsA, "A_mini")
 imp = {
     "frente": frente.rotate((0, 0, 0), (1, 0, 0), -90).translate((-(L / 2 + 4), 0, 0)),
     "espalda": espalda.rotate((0, 0, 0), (1, 0, 0), 90).translate((L / 2 + 6, 0, 0)),
-    "boton": boton.translate((-bx, 0, -(H / 2 - 1.2))).translate((0, H / 2 + 6, 0)),
+    "boton": boton.translate((-bx, 0, -(H / 2 - 1.4))).translate((0, H / 2 + 6, 0)),
 }
 export(imp, "imprimir_A_mini")
 
