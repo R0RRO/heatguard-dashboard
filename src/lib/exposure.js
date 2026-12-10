@@ -26,10 +26,18 @@ export function exposureLevel(load) {
 export function timeToPause({ load, rate, resting = false, pauseLeftMin = 0 }) {
   if (resting) return pauseLeftMin > 0 ? { text: `${pauseLeftMin} min`, hint: 'de pausa', min: pauseLeftMin } : { text: 'Listo', hint: 'pausa cumplida', min: 0 };
   if (load >= 100) return { text: 'Ahora', hint: 'toca descansar', min: 0 };
-  if (rate == null || !Number.isFinite(rate)) return { text: '—', hint: 'calculando…', min: null };
+  if (rate == null || !Number.isFinite(rate)) return { text: '—', hint: 'calculando', min: null };
   const min = rate > 0 ? Math.round((100 - load) / rate) : Infinity;
   if (min > 120) return { text: '+2 h', hint: 'hasta tu pausa', min: Number.isFinite(min) ? min : 999 };
   return { text: `${min} min`, hint: 'hasta tu pausa', min };
+}
+
+// «pausa en unos 25 min», «pausa ahora», «pausa en más de 2 h» (sin signos como ~ o +)
+export function pausePhrase(t) {
+  if (t.min == null) return 'calculando la pausa';
+  if (t.text === 'Ahora') return 'pausa ahora';
+  if (t.text === '+2 h') return 'pausa en más de 2 h';
+  return `pausa en unos ${t.text}`;
 }
 
 // Ritmo de subida de la exposición (%/min) con las lecturas del clip de los últimos minutos (al menos 1 min)

@@ -38,7 +38,7 @@ function AppShell() {
         <Route path="/gestion/usuarios" element={token ? <Users /> : <Navigate to="/" replace />} />
         <Route path="/gestion/pausas" element={isAdmin ? <Settings /> : <Navigate to="/" replace />} />
         <Route path="/producto" element={presentation
-          ? <Suspense fallback={<div className="page-layout text-sm text-muted">Cargando…</div>}><Product /></Suspense>
+          ? <Suspense fallback={<div className="page-layout text-sm text-muted">Cargando</div>}><Product /></Suspense>
           : <Navigate to="/" replace />} />
         <Route path="/workers" element={<Navigate to="/cuadrilla" replace />} />
         <Route path="/workers/:workerId" element={<RedirectWorker />} />

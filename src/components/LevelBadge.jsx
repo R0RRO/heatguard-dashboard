@@ -12,7 +12,7 @@ const SIZE = {
 export default function LevelBadge({ load, size = 'md', className = '' }) {
   const lvl = exposureLevel(load);
   const s = SIZE[size];
-  const title = `Exposición: nivel ${lvl.level} de 10 · ${lvl.label.toLowerCase()}`;
+  const title = `Exposición: nivel ${lvl.level} de 10, ${lvl.label.toLowerCase()}`;
   if (lvl.tone === 'alert') {
     return (
       <span title={title} className={`inline-flex items-baseline bg-st-descanso text-white ${size === 'md' || size === 'lg' ? 'pulse-crit' : ''} ${s.chip} ${className}`}>

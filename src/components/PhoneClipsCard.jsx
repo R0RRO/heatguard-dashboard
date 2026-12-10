@@ -1,5 +1,6 @@
 import { Smartphone, Vibrate, Server } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { Sep } from './Glyphs';
 
 const LINK_TEXT = { connecting: 'conectando', connected: 'enlazado', reconnecting: 'reconectando' };
 
@@ -17,7 +18,7 @@ export default function PhoneClipsCard() {
         <div className="flex-1 min-w-[200px]">
           <p className="font-bold text-ink">Clips enlazados desde celulares</p>
           <p className="text-xs text-slate-500">
-            Servidor: {server.status === 'connected' ? 'en línea' : server.status === 'reconnecting' ? 'reconectando…' : 'desconectado'}
+            Servidor: {server.status === 'connected' ? 'en línea' : server.status === 'reconnecting' ? 'reconectando' : 'desconectado'}
           </p>
         </div>
       </div>
@@ -30,7 +31,7 @@ export default function PhoneClipsCard() {
               return (
                 <li key={c.workerId} className="py-2 flex items-center gap-3 flex-wrap text-sm">
                   <span className="font-semibold text-ink">{w?.name || c.workerId}</span>
-                  <span className="text-slate-500">{c.deviceName || 'clip'} · {LINK_TEXT[c.status] || c.status}{c.by ? ` · usuario ${c.by}` : ''}</span>
+                  <span className="text-slate-500">{c.deviceName || 'clip'}<Sep />{LINK_TEXT[c.status] || c.status}{c.by ? <><Sep />usuario {c.by}</> : ''}</span>
                   <button className="btn-secondary btn-sm ml-auto" onClick={() => identifyWorkerClip(c.workerId)} title="El clip parpadea y vibra"><Vibrate className="w-3.5 h-3.5" />Ubicar</button>
                 </li>
               );

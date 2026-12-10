@@ -10,6 +10,7 @@ import PauseBadge from '../components/PauseBadge';
 import { useStableOrder } from '../hooks/useStableOrder';
 import { heatLevel } from '../lib/risk';
 import LevelBadge from '../components/LevelBadge';
+import { Sep } from '../components/Glyphs';
 
 const FILTERS = [
   ['all', 'Todos'], ['descanso', 'Toca descanso'], ['cansancio', 'Cansancio'], ['normal', 'Óptimo'], ['pausa', 'En pausa'], ['offline', 'Sin señal'],
@@ -52,7 +53,7 @@ export default function Workers() {
         <div className="flex gap-2 flex-wrap">
           <div className="relative min-w-[220px]">
             <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input className="form-input pl-9" placeholder="Buscar nombre, oficio o clip…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="form-input pl-9" placeholder="Buscar nombre, oficio o clip" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <select className="form-select" value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Zona">
             <option value="all">Todas las zonas</option>
@@ -83,7 +84,7 @@ export default function Workers() {
               className={`grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(140px,1fr)_auto] gap-x-6 gap-y-2 items-center py-3.5 px-2 cursor-pointer hover:bg-surface-2/60 ${live ? 'live-row' : ''}`}>
               <div className="min-w-0">
                 <p className="font-display font-bold text-ink truncate">{w.name}{live && <span className="ml-2 align-middle hg-pill text-hs-teal">clip real</span>}</p>
-                <p className="text-xs text-muted truncate">{w.trade} · {zoneName}</p>
+                <p className="text-xs text-muted truncate">{w.trade}<Sep />{zoneName}</p>
               </div>
               <div className="hidden md:block">
                 {(w.resting || w.pauseReq) && st !== 'offline' ? <PauseBadge w={w} clock={clock} /> : <StatusBadge status={st} pulse />}

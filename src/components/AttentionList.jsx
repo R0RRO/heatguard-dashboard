@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { ZONES } from '../data/seed';
 import { STATUS } from '../lib/risk';
-import { timeToPause, workerRate } from '../lib/exposure';
+import { timeToPause, workerRate, pausePhrase } from '../lib/exposure';
 import LevelBadge from './LevelBadge';
+import { Sep } from './Glyphs';
 
 const zona = (id) => ZONES.find((z) => z.id === id)?.name || '';
 
@@ -21,12 +22,12 @@ export default function AttentionList({ items, more, clock, th, onPause, onCance
                 {w.name}
                 {liveIds.includes(w.id) && <span className="ml-2 align-middle hg-pill text-hs-teal">clip real</span>}
               </Link>
-              <p className="text-xs text-muted truncate">{w.trade} · {zona(w.zoneId)}</p>
+              <p className="text-xs text-muted truncate">{w.trade}<Sep />{zona(w.zoneId)}</p>
               <p className="mt-1.5 flex flex-wrap items-center gap-2">
                 <span className={`hg-pill ${w.status === 'cansancio' ? 'text-st-cansancio-text' : ''}`} style={w.status === 'cansancio' ? undefined : { color: st.hex }}>{st.label.toLowerCase()}</span>
                 {esperando != null
                   ? <span className="text-[11px] text-muted">pausa pedida por el {w.pauseReq.source === 'supervisor' ? 'supervisor' : 'clip'} hace {esperando} min</span>
-                  : th && <span className="text-[11px] text-muted">pausa en ~{timeToPause({ load: w.load, rate: workerRate(w, th) }).text}</span>}
+                  : th && <span className="text-[11px] text-muted">{pausePhrase(timeToPause({ load: w.load, rate: workerRate(w, th) }))}</span>}
               </p>
             </div>
             <div className="text-right">

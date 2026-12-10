@@ -3,6 +3,7 @@ import { Info, Radio, Check, CheckCheck, BellRing, Hourglass } from 'lucide-reac
 import { useApp } from '../context/AppContext';
 import { ZONES } from '../data/seed';
 import { fmtClock } from '../lib/format';
+import { Sep } from './Glyphs';
 
 const STATE_BADGE = {
   activa: 'bg-red-50 text-red-700 border-red-200',
@@ -30,9 +31,9 @@ export default function AlertItem({ alert, compact = false }) {
         </div>
         <p className="text-sm text-slate-600">{alert.reason}</p>
         <p className="meta-row mt-0.5">
-          <span>{zone?.name}</span><span>· {fmtClock(alert.createdAt)}</span>
-          {alert.kind === 'descanso' && <span>· exposición {alert.peak} %</span>}
-          {alert.action && <span className="text-green-700 font-medium">· {alert.action}</span>}
+          <span>{zone?.name}</span><Sep /><span>{fmtClock(alert.createdAt)}</span>
+          {alert.kind === 'descanso' && <><Sep /><span>exposición {alert.peak} %</span></>}
+          {alert.action && <><Sep /><span className="text-green-700 font-medium">{alert.action}</span></>}
         </p>
       </div>
       {!compact && alert.status !== 'resuelta' && (

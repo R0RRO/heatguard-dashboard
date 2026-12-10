@@ -56,7 +56,7 @@ export default function Navbar() {
         </div>
 
         <div className="relative shrink-0 ml-auto sm:ml-0" ref={menuRef}>
-          <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title={`Menú · ${user.name} (${rol})`} aria-label="Menú"
+          <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} title={`Menú de ${user.name} (${rol})`} aria-label="Menú"
             className={`flex items-center justify-center rounded-full border border-line-2 h-10 w-10 cursor-pointer hover:bg-surface-2 ${gestion.some((g) => isActive(g.to)) ? 'text-accent' : 'text-ink'}`}>
             {open ? <X className="w-4 h-4" /> : <Settings2 className="w-4 h-4" />}
           </button>

@@ -20,7 +20,7 @@ test('timeToPause: minutos estimados, «ahora» al límite y lo que queda de la 
   assert.deepEqual(timeToPause({ load: 100, rate: 2 }), { text: 'Ahora', hint: 'toca descansar', min: 0 });
   assert.deepEqual(timeToPause({ load: 40, rate: 0.2 }), { text: '+2 h', hint: 'hasta tu pausa', min: 300 });
   assert.equal(timeToPause({ load: 40, rate: 0 }).text, '+2 h');
-  assert.deepEqual(timeToPause({ load: 40, rate: null }), { text: '—', hint: 'calculando…', min: null });
+  assert.deepEqual(timeToPause({ load: 40, rate: null }), { text: '—', hint: 'calculando', min: null });
   assert.deepEqual(timeToPause({ resting: true, pauseLeftMin: 8 }), { text: '8 min', hint: 'de pausa', min: 8 });
   assert.deepEqual(timeToPause({ resting: true, pauseLeftMin: 0 }), { text: 'Listo', hint: 'pausa cumplida', min: 0 });
 });
@@ -38,4 +38,12 @@ test('workerRate: el mismo ritmo de la simulación (calor, movimiento y factor p
   const w = { env: { hi: 34 }, activity: 0.6, heightCm: 170, weightKg: 70 };
   assert.ok(workerRate(w, DEFAULT_THRESHOLDS) > 0);
   assert.ok(Math.abs(workerRate(w, DEFAULT_THRESHOLDS) - loadRate(34, 0.6, DEFAULT_THRESHOLDS, 1, null)) < 0.5);
+});
+
+test('pausePhrase: frase natural para «pausa en…»', async () => {
+  const { pausePhrase } = await import('./exposure.js');
+  assert.equal(pausePhrase({ text: '25 min', min: 25 }), 'pausa en unos 25 min');
+  assert.equal(pausePhrase({ text: 'Ahora', min: 0 }), 'pausa ahora');
+  assert.equal(pausePhrase({ text: '+2 h', min: 300 }), 'pausa en más de 2 h');
+  assert.equal(pausePhrase({ text: '—', min: null }), 'calculando la pausa');
 });

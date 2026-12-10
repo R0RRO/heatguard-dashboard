@@ -10,7 +10,7 @@ import { ZONES } from '../data/seed';
 import { fmtClock, fmtDuration } from '../lib/format';
 import { hiCategory, HI_REF_LINES } from '../lib/heatIndex';
 import { STATUS, loadRate, heatFactor, personalFactor } from '../lib/risk';
-import { exposureLevel, timeToPause } from '../lib/exposure';
+import { exposureLevel, timeToPause, pausePhrase } from '../lib/exposure';
 import LevelBadge from './LevelBadge';
 import SourceBadge from '../components/SourceBadge';
 import HeatIndexBadge from '../components/HeatIndexBadge';
@@ -20,6 +20,7 @@ import { buttonAction } from '../lib/buttonEvents';
 import { movLevel, signalDetail } from '../lib/format';
 import WbgtBadge from '../components/WbgtBadge';
 import { heatLevel, hasWbgt, HEAT_FACTOR, WBGT_REF_LINES } from '../lib/risk';
+import { Sep, Txt } from './Glyphs';
 
 // Detalle de un trabajador en un panel lateral (se cierra con Esc o tocando fuera)
 export default function WorkerDrawer({ workerId, onClose }) {
@@ -50,7 +51,7 @@ export default function WorkerDrawer({ workerId, onClose }) {
 
   return (
     <Shell onClose={onClose} title={w.name}>
-      <p className="text-sm text-muted -mt-3">{w.trade} · {w.crew} · {zone.name}</p>
+      <p className="text-sm text-muted -mt-3">{w.trade}<Sep />{w.crew}<Sep />{zone.name}</p>
       <div className="flex items-center gap-2 flex-wrap">
         <StatusBadge status={st} pulse /><SourceBadge source={w.source} /><PauseBadge w={w} clock={clock} />
       </div>
@@ -58,8 +59,8 @@ export default function WorkerDrawer({ workerId, onClose }) {
         <div>
           <p className="hg-label">Exposición</p>
           <LevelBadge load={w.load} size="lg" />
-          <p className="text-sm text-ink mt-1 font-semibold">{exposureLevel(w.load).label} · {w.resting ? 'en pausa' : `pausa en ~${timeToPause({ load: w.load, rate }).text}`}</p>
-          <p className="text-xs text-muted mt-0.5">{w.resting ? 'bajando durante la pausa' : `${Math.round(w.load)} % del límite · +${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`}</p>
+          <p className="text-sm text-ink mt-1 font-semibold">{exposureLevel(w.load).label}<Sep />{w.resting ? 'en pausa' : pausePhrase(timeToPause({ load: w.load, rate }))}</p>
+          <p className="text-xs text-muted mt-0.5"><Txt>{w.resting ? 'bajando durante la pausa' : `${Math.round(w.load)} % del límite · +${rate.toFixed(1)} %/min · factor personal ×${personal.toFixed(1)}`}</Txt></p>
         </div>
         <ClipLogo active={w.status} className="w-20" />
       </div>
@@ -72,10 +73,10 @@ export default function WorkerDrawer({ workerId, onClose }) {
 
       <div className="text-sm text-muted flex items-center gap-3 flex-wrap">
         <span className="font-semibold text-ink">LED del clip:</span>
-        <span style={{ color: STATUS[w.status].hex }} className="font-semibold">{STATUS[w.status].led}</span>
+        <span style={{ color: STATUS[w.status].hex }} className="font-semibold"><Txt>{STATUS[w.status].led}</Txt></span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 @xl:grid-cols-3 gap-3">
         <KpiCard icon={Timer} label="Hasta el límite" value={toLimit == null ? '—' : fmtDuration(toLimit)} tone="navy" hint={toLimit == null ? (w.resting ? 'en pausa' : 'límite alcanzado') : 'al ritmo actual'} />
         <KpiCard icon={Coffee} label="Pausas hoy" value={w.pausesToday} tone="blue" hint={w.resting ? `en pausa hace ${Math.max(0, clock - w.pauseStart)} min` : `última terminó hace ${Math.max(0, clock - w.lastPauseEnd)} min`} />
         {hasWbgt(w)
@@ -102,7 +103,7 @@ export default function WorkerDrawer({ workerId, onClose }) {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="grid gap-6 @2xl:grid-cols-2 items-start">
         <ProfileCard key={w.id} w={w} />
         <div className="card p-4 space-y-3">
           <h2 className="section-heading"><Radio className="w-4 h-4 text-ink-2" />Dispositivo</h2>
@@ -111,7 +112,7 @@ export default function WorkerDrawer({ workerId, onClose }) {
             <dt className="text-slate-500">Montaje</dt><dd className="capitalize">{w.mount}</dd>
             <dt className="text-slate-500">Batería</dt><dd><BatteryPill level={w.battery} /></dd>
             <dt className="text-slate-500">Datos</dt><dd><SourceBadge source={w.source} /></dd>
-            <dt className="text-slate-500">Señal BLE</dt><dd>{signalDetail(w.signal)}</dd>
+            <dt className="text-slate-500">Señal BLE</dt><dd><Txt>{signalDetail(w.signal)}</Txt></dd>
             <dt className="text-slate-500">Conexión</dt><dd>{w.online ? 'En línea' : 'Sin señal'}</dd>
             <dt className="text-slate-500">Exposición máx. hoy</dt><dd>{Math.round(w.peakLoad)} %</dd>
           </dl>
@@ -130,7 +131,7 @@ function Shell({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 z-[1100] flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-black/30 backdrop-blur-[2px] cursor-default" aria-label="Cerrar" onClick={onClose} />
-      <aside className="relative w-full md:w-[440px] h-full overflow-y-auto bg-page border-l border-line shadow-2xl p-6 space-y-6 hg-enter" style={{ '--d': '0ms' }}>
+      <aside className="@container relative w-full md:w-[min(760px,62vw)] h-full overflow-y-auto bg-page border-l border-line shadow-2xl p-6 space-y-6 hg-enter" style={{ '--d': '0ms' }}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-2xl font-bold text-ink">{title}</h2>
           <button onClick={onClose} className="p-2 -m-2 rounded-full hover:bg-surface-2 cursor-pointer text-ink" aria-label="Cerrar" autoFocus><X className="w-5 h-5" /></button>

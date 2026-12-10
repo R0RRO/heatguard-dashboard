@@ -14,7 +14,7 @@ export const HOTSPOTS = [
     desc: 'Al encender muestra 3 s el nivel: rojo parpadeante bajo 20 %, rojo hasta 50 %, verde parpadeante hasta 80 %, verde sobre 80 %. Con el USB enchufado entra en modo carga: un destello cada 10 s (rojo si está baja, verde si carga) y verde fijo sobre 95 %.' },
   { id: 'usb', n: 4, group: 'front', pos: [37.4, 4.1, -0.7], normal: [1, 0, 0],
     title: 'Puerto USB-C',
-    desc: 'Carga la batería y sirve para programar el firmware sin abrir la carcasa. Un collar impreso aparte fija el conector a la pared. La XIAO carga a ~100 mA; mientras carga, el clip apaga sensores, Bluetooth y motor.' },
+    desc: 'Carga la batería y sirve para programar el firmware sin abrir la carcasa. Un collar impreso aparte fija el conector a la pared. La XIAO carga a unos 100 mA; mientras carga, el clip apaga sensores, Bluetooth y motor.' },
   { id: 'switch', n: 5, group: 'front', pos: [22.8, 24.3, 3.75], normal: [0, 1, 0],
     title: 'Interruptor',
     desc: 'Interruptor deslizante que corta la batería. Con el clip apagado no carga.' },
@@ -44,10 +44,10 @@ export const LED_STATES = {
 };
 
 export const SPECS = [
-  { title: 'Medidas', rows: [['Carcasa', '74 × 48 × 22 mm'], ['Con clip de chaleco', '≈ 36 mm de espesor'], ['Material', 'PLA o PETG, color claro']] },
+  { title: 'Medidas', rows: [['Carcasa', '74 × 48 × 22 mm'], ['Con clip de chaleco', 'unos 36 mm de espesor'], ['Material', 'PLA o PETG, color claro']] },
   { title: 'Sensado', rows: [['Temperatura y humedad', 'AHT20 + BMP280'], ['Movimiento', 'MPU6050 (acelerómetro)'], ['Indicador térmico', 'Sensación térmica: Heat Index del NWS (auxiliar, no WBGT)'], ['Exposición acumulada', 'Calor × movimiento (regla sin validar)']] },
   { title: 'Alertas y entradas', rows: [['Estado', 'LED RGB: verde / amarillo / rojo / azul'], ['Batería', 'LED rojo / verde'], ['Aviso físico', 'Vibración'], ['Botón', 'Pausa · mantener 2 s']] },
-  { title: 'Conectividad y energía', rows: [['Radio', 'Bluetooth LE 5'], ['Batería', 'LiPo 3,7 V · 1000 mAh'], ['Carga', 'USB-C (~100 mA)']] },
+  { title: 'Conectividad y energía', rows: [['Radio', 'Bluetooth LE 5'], ['Batería', 'LiPo 3,7 V · 1000 mAh'], ['Carga', 'USB-C, unos 100 mA']] },
 ];
 
 export const COMPONENTS = [

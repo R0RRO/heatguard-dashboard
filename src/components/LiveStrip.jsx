@@ -7,6 +7,7 @@ import ClipLogo from './ClipLogo';
 import { LoadBar } from './Charts';
 import { movDetail } from '../lib/format';
 import { hasWbgt } from '../lib/risk';
+import { Sep, Txt } from './Glyphs';
 
 // Franja fija bajo la barra de navegación con los clips reales: visible en todas las páginas
 export default function LiveStrip() {
@@ -36,15 +37,15 @@ export default function LiveStrip() {
             </span>
             <Link to={`/cuadrilla/${w.id}`} className="font-semibold text-ink underline-offset-2 hover:underline">{w.name}</Link>
             {waiting ? (
-              <span className="text-muted">{c.status === 'connecting' ? 'Conectando…' : c.last && age <= 8 ? 'Recibiendo lecturas…' : c.via === 'celular' ? 'Sin lecturas recientes del celular…' : 'Se perdió el enlace, reconectando…'}</span>
+              <span className="text-muted">{c.status === 'connecting' ? 'Conectando' : c.last && age <= 8 ? 'Recibiendo lecturas' : c.via === 'celular' ? 'Sin lecturas recientes del celular' : 'Se perdió el enlace, reconectando'}</span>
             ) : (
               <>
                 <StatusBadge status={st} pulse />
                 <ClipLogo active={w.status} className="w-14" />
                 <LoadBar load={w.load} status={st} />
-                <span>{w.env.ok ? `${w.env.t.toFixed(1)} °C · ${Math.round(w.env.rh)} % · ${hasWbgt(w) ? `WBGT ${w.wbgt.c.toFixed(1)} °C (${w.wbgt.label.toLowerCase()})` : `sensación térmica (HI) ${w.env.hi.toFixed(1)} °C`}` : 'sensor ambiental sin respuesta'}</span>
+                <span><Txt>{w.env.ok ? `${w.env.t.toFixed(1)} °C · ${Math.round(w.env.rh)} % · ${hasWbgt(w) ? `WBGT ${w.wbgt.c.toFixed(1)} °C (${w.wbgt.label.toLowerCase()})` : `sensación térmica (HI) ${w.env.hi.toFixed(1)} °C`}` : 'sensor ambiental sin respuesta'}</Txt></span>
                 <span>movimiento {movDetail(w.activity * 100)}</span>
-                <span className="text-muted ml-auto">{c.via === 'celular' ? 'vía celular · ' : ''}lectura hace {age} s</span>
+                <span className="text-muted ml-auto">{c.via === 'celular' ? <>vía celular<Sep /></> : ''}lectura hace {age} s</span>
               </>
             )}
           </div>

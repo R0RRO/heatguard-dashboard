@@ -16,7 +16,7 @@ import { hiCategory } from './heatIndex.js';
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-// Factor de calor por nivel (0 … 4). El nivel sale del WBGT estimado por el motor Python
+// Factor de calor por nivel (0  4). El nivel sale del WBGT estimado por el motor Python
 // (motor_termico_python, modelo de Ono con meteorología Open-Meteo); si no hay WBGT, de la categoría del
 // Heat Index del NWS como respaldo.
 export const HEAT_FACTOR = [1, 1.5, 2, 3, 4];

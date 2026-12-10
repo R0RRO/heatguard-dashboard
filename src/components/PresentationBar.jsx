@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { fmtClock } from '../lib/format';
 import SimControls, { SpeedControl, HeatControl } from './SimControls';
 import { WBGT_INFO } from '../lib/wbgtInfo';
+import { Txt } from './Glyphs';
 
 const ic = 'shrink-0 w-8 h-8 grid place-items-center rounded-full border border-line-2 bg-surface text-ink cursor-pointer hover:bg-surface-2';
 
@@ -42,7 +43,7 @@ function MobileBar({ onHide }) {
           {(liveIds.length > 0 || wbgt) && (
             <div className="flex flex-wrap gap-1.5">
               {liveIds.length > 0 && <span className="badge bg-emerald-50 text-emerald-700 border-emerald-300">+ {liveIds.length} clip{liveIds.length > 1 ? 's' : ''} real{liveIds.length > 1 ? 'es' : ''}</span>}
-              {wbgt && <span className={`badge ${wbgt[1]}`}>{wbgt[0]}</span>}
+              {wbgt && <span className={`badge ${wbgt[1]}`}><Txt>{wbgt[0]}</Txt></span>}
             </div>
           )}
           <div>

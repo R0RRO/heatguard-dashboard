@@ -329,7 +329,7 @@ export default function ClipViewer({
       </div>
       {status !== 'ready' && (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-500">
-          {status === 'loading' ? 'Cargando modelo 3D…' : 'No se pudo cargar el modelo 3D.'}
+          {status === 'loading' ? 'Cargando modelo 3D' : 'No se pudo cargar el modelo 3D.'}
         </div>
       )}
     </div>

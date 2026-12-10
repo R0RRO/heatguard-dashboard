@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { fmtClock } from '../lib/format';
 import { WBGT_INFO } from '../lib/wbgtInfo';
 import { SPEED_MIN, SPEED_MAX } from '../lib/simulation';
+import { Txt } from './Glyphs';
 
 const PRESETS = [1, 3, 6];
 const fmtSpeed = (v) => (v === SPEED_MIN ? 'tiempo real' : `×${String(+v.toFixed(3)).replace('.', ',')}`);
@@ -51,7 +52,7 @@ export default function SimControls() {
     <div className="flex items-center gap-3 text-xs whitespace-nowrap">
       <span className="badge bg-surface-2 text-ink-2 border-line-2">Simulación</span>
       {liveIds.length > 0 && <span className="badge bg-emerald-50 text-emerald-700 border-emerald-300">+ {liveIds.length} clip{liveIds.length > 1 ? 's' : ''} real{liveIds.length > 1 ? 'es' : ''}</span>}
-      {wbgtInfo && <span className={`badge ${wbgtInfo[1]}`}>{wbgtInfo[0]}</span>}
+      {wbgtInfo && <span className={`badge ${wbgtInfo[1]}`}><Txt>{wbgtInfo[0]}</Txt></span>}
       <span className="font-mono font-semibold text-ink text-sm">{fmtClock(clock)}</span>
       <button onClick={() => setRunning(!running)} className="btn-secondary btn-sm" title={running ? 'Pausar' : 'Reanudar'}>
         {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}

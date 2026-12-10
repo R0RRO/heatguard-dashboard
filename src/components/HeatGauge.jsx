@@ -1,4 +1,5 @@
 import { HEAT_FACTOR } from '../lib/risk';
+import { Txt } from './Glyphs';
 
 const LEVEL_COLOR = ['var(--color-hs-teal)', 'var(--color-st-cansancio-text)', 'var(--color-hs-orange)', 'var(--color-hs-red)', 'var(--color-hs-red)'];
 // marcas de la escala: WBGT de 18 a 34 °C, sensación térmica de 20 a 54 °C
@@ -11,7 +12,7 @@ export default function HeatGauge({ heat, compact = false }) {
   const factor = HEAT_FACTOR[heat.level] ?? 1;
   return (
     <div>
-      <p className="hg-label">{{ hi: 'Sensación térmica de la obra', wbgt: 'Calor de la obra · WBGT estimado' }[heat.source] || 'Calor de la obra'}</p>
+      <p className="hg-label"><Txt>{{ hi: 'Sensación térmica de la obra', wbgt: 'Calor de la obra · WBGT estimado' }[heat.source] || 'Calor de la obra'}</Txt></p>
       {heat.valueC == null ? (
         <p className="mt-3 text-sm text-muted max-w-xs">Sin lecturas de calor: aparecen con el WBGT estimado del servidor o con un clip conectado.</p>
       ) : (

@@ -6,12 +6,13 @@ import HeatIndexBadge from './HeatIndexBadge';
 import StatusBadge from './StatusBadge';
 import { STATE_CODES } from '../lib/simulation';
 import { movDetail, signalDetail } from '../lib/format';
+import { Sep, NoData, Txt } from './Glyphs';
 
 const STATUS_TEXT = {
   off: 'Sin clip conectado',
-  connecting: 'Conectando…',
+  connecting: 'Conectando',
   connected: 'Conectado',
-  reconnecting: 'Se perdió el enlace, reconectando…',
+  reconnecting: 'Se perdió el enlace, reconectando',
 };
 
 // Conexión de un clip real por Bluetooth. Sus lecturas reemplazan a las simuladas del trabajador elegido.
@@ -30,8 +31,8 @@ export default function LiveClipCard() {
   const cell = (label, value, hint) => (
     <div className="bg-surface-2/60 rounded-lg px-3 py-2 min-w-[110px]">
       <p className="text-[11px] text-slate-500">{label}</p>
-      <p className="text-sm font-semibold text-ink">{value}</p>
-      {hint && <p className="text-[11px] text-slate-400">{hint}</p>}
+      <p className="text-sm font-semibold text-ink"><Txt>{value}</Txt></p>
+      {hint && <p className="text-[11px] text-slate-400"><Txt>{hint}</Txt></p>}
     </div>
   );
 
@@ -44,7 +45,7 @@ export default function LiveClipCard() {
         <div className="flex-1 min-w-[200px]">
           <h2 className="section-heading">Clip real por Bluetooth</h2>
           <p className="text-xs text-slate-500">
-            {STATUS_TEXT[clip.status]}{clip.deviceName && on ? ` · ${clip.deviceName}` : ''}
+            {STATUS_TEXT[clip.status]}{clip.deviceName && on ? <><Sep />{clip.deviceName}</> : ''}
             {clip.status === 'reconnecting' && <RefreshCw className="inline w-3 h-3 ml-1 animate-spin" />}
           </p>
         </div>
@@ -69,7 +70,7 @@ export default function LiveClipCard() {
           {cell('Humedad', m.env.ok ? `${m.env.rhPct.toFixed(0)} %` : '—', 'relativa')}
           <div className="bg-surface-2/60 rounded-lg px-3 py-2 min-w-[150px]">
             <p className="text-[11px] text-slate-500">Sensación térmica (Heat Index)</p>
-            <p className="text-sm font-semibold text-ink">{hi != null ? `${hi.toFixed(1)} °C` : '—'}</p>
+            <p className="text-sm font-semibold text-ink">{hi != null ? `${hi.toFixed(1)} °C` : <NoData />}</p>
             <HeatIndexBadge hi={hi} />
           </div>
           {cell('Movimiento', m.motion.ok ? movDetail(m.motion.index) : '—', m.motion.ok ? null : 'acelerómetro sin respuesta')}

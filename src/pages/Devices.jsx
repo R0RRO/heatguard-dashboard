@@ -9,6 +9,7 @@ import SourceBadge from '../components/SourceBadge';
 import { TELEMETRY_VERSION } from '../lib/telemetry';
 import { signalDetail } from '../lib/format';
 import { useStableOrder } from '../hooks/useStableOrder';
+import { Sep, NoData } from '../components/Glyphs';
 
 export default function Devices() {
   const { allWorkers: workers, sim, liveIds } = useApp();
@@ -45,7 +46,7 @@ export default function Devices() {
                 <td className="td capitalize text-slate-600">{w.mount}</td>
                 <td className="td"><BatteryPill level={w.battery} /></td>
                 <td className="td text-slate-600">{signalDetail(w.signal)}</td>
-                <td className="td text-slate-600">{w.source === 'clip' ? `heatguard_clip · contrato v${TELEMETRY_VERSION}` : '1.4.2 (simulado)'}</td>
+                <td className="td text-slate-600">{w.source === 'clip' ? <>heatguard_clip<Sep />contrato v{TELEMETRY_VERSION}</> : '1.4.2 (simulado)'}</td>
                 <td className="td"><SourceBadge source={w.source} compact /></td>
                 <td className="td">{w.online
                   ? <span className="badge bg-green-50 text-green-700 border-green-200">En línea</span>
@@ -55,9 +56,9 @@ export default function Devices() {
             {sim.spare.map((d) => (
               <tr key={d.id} className="border-b border-slate-50 bg-slate-50/50">
                 <td className="td font-mono font-semibold">{d.id}</td>
-                <td className="td text-slate-400">Sin asignar</td><td className="td text-slate-400">—</td>
-                <td className="td"><BatteryPill level={d.battery} /></td><td className="td text-slate-400">—</td>
-                <td className="td text-slate-600">{d.firmware} (simulado)</td><td className="td text-slate-400">—</td>
+                <td className="td text-slate-400">Sin asignar</td><td className="td text-slate-400"><NoData /></td>
+                <td className="td"><BatteryPill level={d.battery} /></td><td className="td text-slate-400"><NoData /></td>
+                <td className="td text-slate-600">{d.firmware} (simulado)</td><td className="td text-slate-400"><NoData /></td>
                 <td className="td"><span className="badge bg-slate-100 text-slate-600 border-slate-200">Bodega</span></td>
               </tr>
             ))}

@@ -1,6 +1,7 @@
 import LevelBadge from './LevelBadge';
 import { useState } from 'react';
 import { fmtClock } from '../lib/format';
+import { NoData } from './Glyphs';
 
 const W = 600;
 const H = 200;
@@ -88,7 +89,7 @@ export function LineChart({ data, lines, yDomain, refLines = [] }) {
           {lines.map((l) => (
             <p key={l.key} className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ background: l.color }} />
-              {l.label}: <b>{Number.isFinite(data[hover][l.key]) ? `${Math.round(data[hover][l.key] * 10) / 10}${l.unit || ''}` : '—'}</b>
+              {l.label}: <b>{Number.isFinite(data[hover][l.key]) ? `${Math.round(data[hover][l.key] * 10) / 10}${l.unit || ''}` : <NoData />}</b>
             </p>
           ))}
         </div>

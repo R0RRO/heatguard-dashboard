@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Sep } from './Glyphs';
 
 const ORDEN = ['descanso', 'cansancio', 'pausa', 'normal'];
 // colores por tema con contraste suficiente sobre el fondo (ver index.css)
@@ -28,10 +29,10 @@ export default function CrewDots({ dots, size = 22 }) {
   const count = Object.fromEntries(ORDEN.map((k) => [k, dots.filter((d) => d.status === k).length]));
   return (
     <div>
-      <p className="hg-label">Cuadrilla · {dots.length} en obra</p>
+      <p className="hg-label">Cuadrilla<Sep />{dots.length} en obra</p>
       <div className="flex flex-wrap gap-x-1.5 gap-y-2 mt-3" role="list" aria-label={ORDEN.map((k) => `${count[k]} ${NOMBRE[k]}`).join(', ')}>
         {dots.map((d) => (
-          <Link key={d.id} to={`/cuadrilla/${d.id}`} role="listitem" title={`${d.name || ''} · ${NOMBRE[d.status] || ''}`}
+          <Link key={d.id} to={`/cuadrilla/${d.id}`} role="listitem" title={`${d.name || ''}, ${NOMBRE[d.status] || ''}`}
             className="rounded-md hover:scale-110 focus-visible:outline-2 focus-visible:outline-accent transition-transform">
             <Persona color={PERSON[d.status] || 'var(--color-muted)'} size={size} paused={d.status === 'pausa'} />
           </Link>

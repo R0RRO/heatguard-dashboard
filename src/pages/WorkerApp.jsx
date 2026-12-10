@@ -13,8 +13,9 @@ import { movLevel } from '../lib/format';
 import { workerHeadline, pauseAction, pendingAfter } from '../lib/workerView';
 import { native, parseClipState } from '../lib/nativeBridge';
 import { exposureLevel, timeToPause, trendRate, LEVEL_COLOR } from '../lib/exposure';
+import { Sep, NoData, Txt } from '../components/Glyphs';
 
-const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip…', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando…' };
+const LINK_TEXT = { off: 'Clip sin vincular', connecting: 'Conectando con el clip', connected: 'Clip vinculado', reconnecting: 'Se perdió el clip, reconectando' };
 
 function sendConfig(link, th) {
   link.send(COMMAND.setLoadLimit, Math.min(250, th.loadLimit));
@@ -141,7 +142,7 @@ export default function WorkerApp() {
   const head = m && fresh ? workerHeadline(code, { reqBySupervisor: m.requestBySupervisor, pauseLeftMin: pauseLeft }) : null;
   const action = m && fresh && link.status === 'connected' ? pauseAction(code) : null;
   // el botón queda «enviando» hasta que el clip cambia de estado; a los 3 s sin cambio se indica usar el botón del clip
-  // cuando el clip cambia de estado, la pausa enviada deja de esperar (no vuelve a «Enviando…» si regresa al mismo estado)
+  // cuando el clip cambia de estado, la pausa enviada deja de esperar (no vuelve a «Enviando» si regresa al mismo estado)
   if (pending && !pendingAfter(pending, code)) setPending(null);
   const waiting = !!pendingAfter(pending, code);
   const slow = waiting && now - pending.at > 3000;
@@ -157,8 +158,8 @@ export default function WorkerApp() {
   const titleColor = head?.tone === 'alert' ? 'var(--color-accent)' : 'var(--color-ink)';
   const chip = (label, value) => (
     <div className="rounded-2xl border border-line-2 px-3 py-2.5 min-w-0">
-      <p className="text-[10px] text-muted truncate">{label}</p>
-      <p className="font-display font-bold text-[15px] text-ink truncate mt-0.5">{value}</p>
+      <p className="text-[10px] text-muted truncate"><Txt>{label}</Txt></p>
+      <p className="font-display font-bold text-[15px] text-ink truncate mt-0.5"><Txt>{value}</Txt></p>
     </div>
   );
 
@@ -169,7 +170,7 @@ export default function WorkerApp() {
         <span className="flex-1 truncate">{user.name}</span>
         <span className="inline-flex items-center gap-1.5">
           {link.status === 'connected' ? <Bluetooth className="w-3.5 h-3.5 text-hs-teal" /> : link.status === 'off' ? <BluetoothOff className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-          {link.status === 'connected' ? `clip${m ? ` · ${m.battery.pct} %` : ''}` : LINK_TEXT[link.status].toLowerCase()}
+          {link.status === 'connected' ? <>clip{m ? <><Sep />{m.battery.pct} %</> : ''}</> : LINK_TEXT[link.status].toLowerCase()}
         </span>
         <ThemeToggle />
         <button onClick={logout} className="p-2 -mr-2 rounded-full hover:bg-surface-2 cursor-pointer" title="Cerrar sesión" aria-label="Cerrar sesión"><LogOut className="w-4 h-4" /></button>
@@ -181,20 +182,20 @@ export default function WorkerApp() {
 
         <h1 className="mt-6 text-[2rem] leading-[1.05] font-bold hg-enter" style={{ color: titleColor }}>{head ? head.title : LINK_TEXT[link.status]}</h1>
         <p className="mt-2 text-xs text-muted leading-relaxed hg-enter" style={{ '--d': '60ms' }}>
-          {head ? head.hint : link.status === 'off' ? 'Vincula tu clip para ver tu exposición al calor.' : 'Esperando lecturas del clip…'}
+          {head ? head.hint : link.status === 'off' ? 'Vincula tu clip para ver tu exposición al calor.' : 'Esperando lecturas del clip'}
         </p>
 
         <div className="relative mx-auto mt-7 w-44 h-44 rounded-full grid place-items-center hg-enter" style={{ '--d': '120ms', background: `conic-gradient(${ringColor} 0 ${m && fresh ? lvl.level * 10 : 0}%, var(--color-line) 0)` }}>
           <div className="absolute inset-3 rounded-full bg-page" />
           <div className="relative text-center">
-            <p className="hg-num text-4xl text-ink">{m && fresh ? eta.text : '—'}</p>
+            <p className="hg-num text-4xl text-ink">{m && fresh ? eta.text : <NoData />}</p>
             <p className="text-[10px] tracking-[0.14em] text-muted mt-1.5 uppercase">{m && fresh ? eta.hint : 'exposición'}</p>
           </div>
         </div>
         {m && fresh && (
           <p className="text-center mt-3 text-sm hg-enter" style={{ '--d': '150ms' }}>
             <span className={`font-display font-bold ${lvl.tone === 'alert' ? 'bg-st-descanso text-white px-2.5 py-0.5 rounded-lg pulse-crit' : ''}`} >Nivel {lvl.level} de 10</span>
-            <span className="text-muted"> · {lvl.label.toLowerCase()}</span>
+            <span className="text-muted"><Sep />{lvl.label.toLowerCase()}</span>
           </p>
         )}
 
@@ -214,7 +215,7 @@ export default function WorkerApp() {
             </button>
           ) : action ? (
             <button className={`${head?.tone === 'alert' ? 'btn-primary' : 'btn-secondary'} w-full py-4 text-base font-display font-bold`} disabled={waiting} onClick={() => sendPause(action.arg)}>
-              {waiting ? 'Enviando…' : action.label}
+              {waiting ? 'Enviando' : action.label}
             </button>
           ) : null}
           {slow && <p className="text-xs text-center text-muted">Si no cambia, mantén el botón del clip 2 s.</p>}
@@ -228,8 +229,8 @@ export default function WorkerApp() {
           {link.error && <p className="text-xs text-st-descanso">{link.error}</p>}
           <p className="text-[11px] text-muted flex items-center gap-1.5 justify-center pt-1">
             <Server className="w-3 h-3" />
-            servidor {stream === 'connected' ? 'en línea' : 'reconectando…'}
-            {link.status !== 'off' && ` · ${sent.ok} lecturas enviadas${sent.fail ? `, ${sent.fail} fallidas` : ''}`}
+            servidor {stream === 'connected' ? 'en línea' : 'reconectando'}
+            {link.status !== 'off' && <><Sep />{sent.ok} lecturas enviadas{sent.fail ? `, ${sent.fail} fallidas` : ''}</>}
           </p>
         </div>
       </main>

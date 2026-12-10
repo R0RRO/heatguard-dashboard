@@ -1,3 +1,4 @@
+import { NoData, Txt } from './Glyphs';
 export default function KpiCard({ icon, label, value, unit, hint, tone = 'navy' }) {
   const IconEl = icon;
   const tones = {
@@ -13,9 +14,9 @@ export default function KpiCard({ icon, label, value, unit, hint, tone = 'navy' 
       <div className="min-w-0">
         <p className="text-xs font-medium text-slate-500">{label}</p>
         <p className="text-2xl font-bold text-ink leading-tight">
-          {value}{unit && <span className="text-sm font-semibold text-slate-400 ml-1">{unit}</span>}
+          {value === '—' ? <NoData /> : value}{unit && <span className="text-sm font-semibold text-slate-400 ml-1">{unit}</span>}
         </p>
-        {hint && <p className="text-xs text-slate-400 mt-0.5 truncate">{hint}</p>}
+        {hint && <p className="text-xs text-slate-400 mt-0.5 leading-snug"><Txt>{hint}</Txt></p>}
       </div>
     </div>
   );

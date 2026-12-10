@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { RotateCcw, Layers, Eye, Tag, MousePointerClick, Vibrate, BatteryLow, ArrowRight } from 'lucide-react';
 import ClipViewer from '../components/ClipViewer';
 import { HOTSPOTS, LED_STATES, SPECS, COMPONENTS, MOUNTS } from '../data/product';
+import { Sep, Txt } from '../components/Glyphs';
 
 function Toggle({ on, onClick, icon, label }) {
   const IconEl = icon;
@@ -48,13 +49,13 @@ export default function Product() {
     <div className="page-layout">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-xs font-bold tracking-widest text-heat-600 uppercase">Prototipo digital · v2</p>
+          <p className="text-xs font-bold tracking-widest text-heat-600 uppercase">Prototipo digital<Sep />v2</p>
           <h1 className="text-3xl font-extrabold text-ink">HeatGuard <span className="text-heat-500">Clip</span></h1>
           <p className="text-sm text-slate-500 max-w-2xl mt-1">
             Dispositivo que se fija al casco o al chaleco y mide la temperatura, la humedad y el movimiento alrededor del trabajador. Acumula la exposición al calor y al movimiento, pide pausas de hidratación y descanso con luz y vibración, y el trabajador las comienza y termina con un botón. Envía los datos por Bluetooth a este panel.
           </p>
         </div>
-        <span className="badge bg-surface-2 text-ink-2 border-line-2">Modelo 3D real · carcasa 74 × 48 × 22 mm</span>
+        <span className="badge bg-surface-2 text-ink-2 border-line-2">Modelo 3D real<Sep />carcasa 74 × 48 × 22 mm</span>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -73,7 +74,7 @@ export default function Product() {
               accessory={accessory} autoRotate={autoRotate} showLabels={labels} selected={selected}
               onSelect={select} resetKey={resetKey}
             />
-            <p className="absolute left-3 bottom-2 text-[11px] text-slate-400 pointer-events-none">Arrastra para girar · rueda para acercar</p>
+            <p className="absolute left-3 bottom-2 text-[11px] text-slate-400 pointer-events-none">Arrastra para girar<Sep />rueda para acercar</p>
           </div>
 
           <div className="p-3 border-t border-line space-y-3">
@@ -140,7 +141,7 @@ export default function Product() {
             {hotspot ? (
               <div className="rounded-lg bg-surface-2 border border-line p-3 text-sm">
                 <p className="font-semibold text-ink">{hotspot.title}</p>
-                <p className="text-slate-600 mt-0.5">{hotspot.desc}</p>
+                <p className="text-slate-600 mt-0.5"><Txt>{hotspot.desc}</Txt></p>
               </div>
             ) : null}
           </div>
@@ -157,7 +158,7 @@ export default function Product() {
                 {s.rows.map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-xs text-slate-500">{k}</dt>
-                    <dd className="text-sm font-medium text-ink">{v}</dd>
+                    <dd className="text-sm font-medium text-ink"><Txt>{v}</Txt></dd>
                   </div>
                 ))}
               </dl>
@@ -174,7 +175,7 @@ export default function Product() {
             <tbody>
               {COMPONENTS.map(([a, b, c]) => (
                 <tr key={a} className="border-b border-slate-50">
-                  <td className="td font-medium text-ink">{a}</td><td className="td text-slate-600 whitespace-normal">{b}</td><td className="td font-mono text-xs text-slate-600">{c}</td>
+                  <td className="td font-medium text-ink">{a}</td><td className="td text-slate-600 whitespace-normal">{b}</td><td className="td font-mono text-xs text-slate-600"><Txt>{c}</Txt></td>
                 </tr>
               ))}
             </tbody>

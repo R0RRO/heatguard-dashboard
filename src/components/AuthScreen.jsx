@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { SITE } from '../data/seed';
 import ClipLogo from './ClipLogo';
 import ThemeToggle from './ThemeToggle';
+import { Sep } from './Glyphs';
 
 // Inicio de sesión contra el servidor (server/index.js). El supervisor ve el panel; el trabajador, la app del clip.
 export default function AuthScreen() {
@@ -27,7 +28,7 @@ export default function AuthScreen() {
         <div className="space-y-3 pb-4">
           <p className="hg-logo text-xl text-ink">HEATGUARD <span className="text-accent">CLIP</span></p>
           <h1 className="text-3xl font-bold text-ink leading-tight">Calor bajo control en la obra.</h1>
-          <p className="text-sm text-muted">Prevención del estrés térmico · {SITE.name}</p>
+          <p className="text-sm text-muted">Prevención del estrés térmico<Sep />{SITE.name}</p>
           <ClipLogo active="normal" className="w-28" />
         </div>
 
@@ -41,7 +42,7 @@ export default function AuthScreen() {
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
 
-        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5"><LogIn className="w-4 h-4" />{busy ? 'Entrando…' : 'Entrar'}</button>
+        <button type="submit" disabled={busy} className="btn-primary w-full py-2.5"><LogIn className="w-4 h-4" />{busy ? 'Entrando' : 'Entrar'}</button>
         <p className="text-[11px] text-center text-muted">
           <button type="button" onClick={loginDemo} className="underline cursor-pointer">Modo demo sin servidor</button>
         </p>

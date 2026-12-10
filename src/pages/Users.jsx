@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { UserPlus, KeyRound, Trash2, Bluetooth } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { request } from '../lib/api';
+import { NoData } from '../components/Glyphs';
 
 const ROLE_LABEL = { admin: 'Administrador', supervisor: 'Supervisor', trabajador: 'Trabajador' };
 
@@ -61,10 +62,10 @@ export default function Users() {
                       <Bluetooth className="w-4 h-4 text-slate-400" />
                       <select className="form-select" value={u.workerId || ''} onChange={(e) => assign(u, e.target.value)}>
                         <option value="">Sin clip</option>
-                        {options(u.workerId).map((w) => <option key={w.id} value={w.id}>{w.deviceId} · {w.id === u.workerId ? u.name : `puesto de ${w.name}`}</option>)}
+                        {options(u.workerId).map((w) => <option key={w.id} value={w.id}>{w.deviceId}, {w.id === u.workerId ? u.name : `puesto de ${w.name}`}</option>)}
                       </select>
                     </label>
-                  ) : <span className="text-slate-400">—</span>}
+                  ) : <span className="text-slate-400"><NoData /></span>}
                 </td>
                 {isAdmin && (
                   <td className="td-c">
@@ -92,7 +93,7 @@ export default function Users() {
             {form.rol === 'trabajador' ? (
               <select className="form-select" value={form.workerId} onChange={(e) => setForm({ ...form, workerId: e.target.value })}>
                 <option value="">Sin clip</option>
-                {options(null).map((w) => <option key={w.id} value={w.id}>{w.deviceId} · puesto de {w.name}</option>)}
+                {options(null).map((w) => <option key={w.id} value={w.id}>{w.deviceId}, puesto de {w.name}</option>)}
               </select>
             ) : <div />}
             <input className="form-input" type="password" placeholder="Contraseña (mín. 10)" autoComplete="new-password" value={form.clave} onChange={(e) => setForm({ ...form, clave: e.target.value })} required minLength={10} />
