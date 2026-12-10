@@ -53,7 +53,7 @@ def export(parts, prefix):
 S = 0.42
 L, H, T = 74 * S, 48 * S, 22 * S            # 31,1 × 20,2 × 9,2
 F = -T / 2                                  # frente (−Y)
-DORSO = os.environ.get("HG_DORSO", "A")     # A: «HEATGUARD / CLIP» · B: «HEATGUARD» solo, más grande
+DORSO = os.environ.get("HG_DORSO", "A")     # A: logo + frase en una línea · B: logo chico + frase en dos líneas
 body = box(-L / 2, L / 2, -T / 2, T / 2, -H / 2, H / 2).edges().fillet(1.6)
 sx, sz = -25 * S, -1 * S                    # rejilla del sensor: 7 agujeros de Ø1,2 y anillo de 0,6
 body = body.cut(cyl_y(0.6, F - 1, F + 0.8, sx, sz))
@@ -67,11 +67,12 @@ for x, z in leds:                           # LEDs en relieve de 0,6 mm (mismo c
     body = body.union(cyl_y(LED_R, F - 0.6, F + 0.5, x, z))
 # dorso: letras grabadas 0,6 mm (al imprimir quedan arriba, en la última capa: salen nítidas)
 B = T / 2
-if DORSO == "B":
-    body = body.cut(text_y("HEATGUARD", 3.7, 0, 0, B, -0.6, back=True, font_path=ARCHIVO))
-else:
-    body = body.cut(text_y("HEATGUARD", 3.6, 0, 2.6, B, -0.6, back=True, font_path=ARCHIVO))
-    body = body.cut(text_y("CLIP", 3.6, 0, -2.6, B, -0.6, back=True, font_path=ARCHIVO))
+TXT = {   # (texto, tamaño, altura z)
+    "A": [("HEATGUARD", 3.0, 2.3), ("El calor no avisa.", 2.6, -2.5)],
+    "B": [("HEATGUARD", 2.8, 4.4), ("El calor", 3.2, 0.0), ("no avisa.", 3.2, -4.0)],
+}[DORSO]
+for t, size, z in TXT:
+    body = body.cut(text_y(t, size, 0, z, B, -0.6, back=True, font_path=ARCHIVO))
 # 3 piezas: frente (−Y) y espalda (+Y) partidos en la línea de unión, más el botón
 frente = body.intersect(box(-50, 50, -20, 0, -30, 30))
 espalda = body.intersect(box(-50, 50, 0, 20, -30, 30))
