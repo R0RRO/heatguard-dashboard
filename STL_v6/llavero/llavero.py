@@ -30,7 +30,15 @@ def text_y(s, size, x, z, y, depth, back=False):
 
 def export(parts, prefix):
     for name, obj in parts.items():
-        cq.exporters.export(obj, os.path.join(OUT, f"{prefix}_{name}.stl"), tolerance=0.01, angularTolerance=0.1)
+        path = os.path.join(OUT, f"{prefix}_{name}.stl")
+        cq.exporters.export(obj, path, tolerance=0.01, angularTolerance=0.1)
+        try:   # se quitan triángulos sueltos del teselado
+            import trimesh
+            m = trimesh.load(path, force='mesh')
+            m.merge_vertices()
+            max(m.split(only_watertight=False), key=lambda c: len(c.faces)).export(path)
+        except ImportError:
+            pass
 
 
 # ───────── A · Mini réplica 3D ─────────
@@ -47,23 +55,28 @@ for i in range(-2, 3):
             body = body.cut(cyl_y(0.45, F - 1, F + 0.8, sx + dx, sz + dz))
 body = body.cut(cyl_y(2.75, F - 1, F + 0.25, sx, sz).cut(cyl_y(2.4, F - 2, F + 2, sx, sz)))
 leds = [(-6.3 * S, 5.3 * S), (3.7 * S, 5.3 * S)]
+LED_R = 1.15
 for x, z in leds:
-    body = body.cut(cyl_y(1.15, F - 1, F + 1.0, x, z))
-body = body.cut(text_y("HEATGUARD", 2.0, 2.0, 15.5 * S, F, -0.4))
+    body = body.cut(cyl_y(LED_R, F - 1, F + 1.0, x, z))
 # botón: hueco arriba y tapa aparte (azul)
 bx = -25 * S
-body = body.cut(box(bx - 2.3, bx + 2.3, -1.8, 1.8, H / 2 - 0.6, H / 2 + 1))
+# (el hueco y la tapa tienen la misma medida: en la impresión multicolor la tapa rellena el hueco)
+body = body.cut(box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 0.6, H / 2 + 1))
 boton = box(bx - 2.0, bx + 2.0, -1.5, 1.5, H / 2 - 0.6, H / 2 + 0.9).edges("|Z").fillet(0.6)
 # argolla: lengüeta con agujero de 3 mm en la esquina superior izquierda
-ring = (cq.Workplane("XZ").center(-L / 2 - 1.2, H / 2 - 1.0).circle(3.2).circle(1.6).extrude(2.4).translate((0, 1.2, 0)))
+# (la lengüeta va a ras del dorso, que es la cara que se apoya en la cama: se imprime sin soportes)
+ring = (cq.Workplane("XZ").center(-L / 2 - 1.2, H / 2 - 1.0).circle(3.2).circle(1.6).extrude(2.4).translate((0, T / 2, 0)))
 body = body.union(ring)
 # dorso: logo y frase
 B = T / 2
 body = body.cut(text_y("HEATGUARD CLIP", 2.3, 0, 2.4, B, -0.4, back=True))
 body = body.cut(text_y("El calor no avisa.", 1.7, 0, -1.8, B, -0.35, back=True))
-led_status = cyl_y(1.1, F - 0.6, F + 1.0, *leds[0])
-led_bat = cyl_y(1.1, F - 0.6, F + 1.0, *leds[1])
-export({"cuerpo": body, "boton": boton, "led_estado": led_status, "led_bateria": led_bat}, "A_mini")
+led_status = cyl_y(LED_R, F - 0.6, F + 1.0, *leds[0])
+led_bat = cyl_y(LED_R, F - 0.6, F + 1.0, *leds[1])
+partsA = {"cuerpo": body, "boton": boton, "led_estado": led_status, "led_bateria": led_bat}
+export(partsA, "A_mini")
+# para imprimir: dorso sobre la cama (−90° en X: el dorso +Y queda abajo), las 4 piezas en el mismo lugar
+export({k: v.rotate((0, 0, 0), (1, 0, 0), -90).translate((0, 0, T / 2)) for k, v in partsA.items()}, "imprimir_A_mini")
 
 # ───────── B · Medalla plana ─────────
 LB, HB, TB = 42.0, 28.0, 3.0
@@ -88,4 +101,15 @@ for r in relief[1:]:
     relief_u = relief_u.union(r)
 leds_b = cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -12.5, 7.8).union(cyl_y(1.3, yb0 - 0.8, yb0 + 0.01, -8.5, 7.8))
 export({"placa": plate, "relieve": relief_u, "leds": leds_b}, "B_medalla")
+# 3MF para Creality Print: un objeto con sus 4 piezas (asignar un filamento a cada una)
+try:
+    import trimesh
+    import trimesh.exchange.threemf
+    sc = trimesh.Scene()
+    for n in ("cuerpo", "boton", "led_estado", "led_bateria"):
+        sc.add_geometry(trimesh.load(os.path.join(OUT, f"imprimir_A_mini_{n}.stl")), node_name=n, geom_name=n)
+    with open(os.path.join(OUT, "HeatGuard_llavero_A.3mf"), "wb") as fh:
+        fh.write(trimesh.exchange.threemf.export_3MF(sc))
+except ImportError:
+    pass
 print("OK", OUT)
