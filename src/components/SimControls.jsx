@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Play, Pause, RotateCcw, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { fmtClock } from '../lib/format';
+import { WBGT_INFO } from '../lib/wbgtInfo';
 import { SPEED_MIN, SPEED_MAX } from '../lib/simulation';
 
 const PRESETS = [1, 3, 6];
 const fmtSpeed = (v) => (v === SPEED_MIN ? 'tiempo real' : `×${String(+v.toFixed(3)).replace('.', ',')}`);
 
 // Velocidad del reloj simulado: ×1 = 1 minuto simulado cada 1,5 s; ×0,025 ≈ tiempo real
-function SpeedControl({ speed, setSpeed }) {
+export function SpeedControl({ speed, setSpeed }) {
   const [draft, setDraft] = useState(null);
   const apply = () => {
     const v = parseFloat(String(draft).replace(',', '.'));
@@ -32,13 +33,20 @@ function SpeedControl({ speed, setSpeed }) {
   );
 }
 
+export function HeatControl({ heatOffset, setHeatOffset }) {
+  return (
+    <label className="flex items-center gap-1.5 text-slate-600">
+      <Sun className="w-3.5 h-3.5 text-heat-500" /> Ola de calor
+      <input type="range" min="-4" max="8" step="1" value={heatOffset} onChange={(e) => setHeatOffset(+e.target.value)} className="accent-orange-500 w-24 flex-1 sm:flex-none" />
+      <b className="w-8 text-ink">{heatOffset > 0 ? '+' : ''}{heatOffset}°</b>
+    </label>
+  );
+}
+
+
 export default function SimControls() {
   const { running, setRunning, speed, setSpeed, heatOffset, setHeatOffset, clock, resetSim, liveIds, wbgtStatus } = useApp();
-  const wbgtInfo = {
-    ok: ['WBGT estimado activo', 'bg-emerald-50 text-emerald-700 border-emerald-300'],
-    sin_meteorologia: ['WBGT sin meteorología · se usa sensación térmica', 'bg-amber-50 text-amber-700 border-amber-300'],
-    caido: ['Motor WBGT no disponible · se usa sensación térmica', 'bg-amber-50 text-amber-700 border-amber-300'],
-  }[wbgtStatus];
+  const wbgtInfo = WBGT_INFO[wbgtStatus];
   return (
     <div className="flex items-center gap-3 text-xs whitespace-nowrap">
       <span className="badge bg-surface-2 text-ink-2 border-line-2">Simulación</span>
@@ -50,11 +58,7 @@ export default function SimControls() {
       </button>
       <SpeedControl speed={speed} setSpeed={setSpeed} />
       <>
-          <label className="flex items-center gap-1.5 text-slate-600">
-            <Sun className="w-3.5 h-3.5 text-heat-500" /> Ola de calor
-            <input type="range" min="-4" max="8" step="1" value={heatOffset} onChange={(e) => setHeatOffset(+e.target.value)} className="accent-orange-500 w-24" />
-            <b className="w-8 text-ink">{heatOffset > 0 ? '+' : ''}{heatOffset}°</b>
-          </label>
+          <HeatControl heatOffset={heatOffset} setHeatOffset={setHeatOffset} />
           <button onClick={resetSim} className="btn-secondary btn-sm" title="Reiniciar simulación"><RotateCcw className="w-3.5 h-3.5" /></button>
       </>
     </div>
